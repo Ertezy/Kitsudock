@@ -207,7 +207,10 @@ fn fetch_remote(url: &str, etag: Option<&str>) -> Remote {
     if !is_safe_https(url) {
         return Remote::Failed;
     }
-    let mut request = ureq::builder().redirects(0).build().get(url).timeout(REMOTE_TIMEOUT);
+    // Срок соединения — отдельно: общий на него не действует, и сервер, который
+    // молчит, держал бы запрос, пока не сдастся Windows, — 21 секунду.
+    let agent = ureq::builder().redirects(0).timeout_connect(REMOTE_TIMEOUT).build();
+    let mut request = agent.get(url).timeout(REMOTE_TIMEOUT);
     if let Some(tag) = etag {
         request = request.set("If-None-Match", tag);
     }

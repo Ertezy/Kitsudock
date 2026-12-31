@@ -222,6 +222,7 @@ pub fn run() {
             commands::get_config_dir,
             commands::launch_game,
             commands::get_hub,
+            commands::get_local_hub,
             commands::get_last_played,
             commands::cache_image,
             commands::scan_installed,

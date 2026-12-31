@@ -4,6 +4,7 @@ import { api } from "./lib/api";
 import { launchNote, wayChoices } from "./lib/launch";
 import { mainAction, type FocusSpot } from "./lib/keys";
 import { setMotion } from "./lib/motion";
+import { hubTooOld } from "./lib/panel";
 import { watchWindowActivity } from "./lib/windowActive";
 import { REFRESH_EVERY_MS, backgroundsKey, finishCheck, sameHub, startCheck, shouldRefreshOnShow, shouldRefreshOnOnline, type HubCheck } from "./lib/hubRefresh";
 import SidePanel from "./components/SidePanel";
@@ -80,6 +81,7 @@ export default function App() {
     try {
       const next = await api.getHub();
       if (hubRequestId.current !== requestId) return;
+      hubAnswered.current = true;
       lastHubCheck.current = finishCheck(lastHubCheck.current, next);
       // Побочный эффект здесь, а не внутри функции для `setHub`: та обязана быть
       // чистой, а React может вызвать её не один раз. Перечитываем только при
@@ -95,6 +97,24 @@ export default function App() {
       if (hubRequestId.current === requestId) lastHubCheck.current = finishCheck(lastHubCheck.current, null);
     }
   }, [reloadGames]);
+
+  // Запуск: панель заполняется тем, что уже лежит на диске, а не ждёт сеть — при
+  // плохой связи это секунды. Ответ `refreshHub` потом тихо заменит эти данные;
+  // успел раньше — диск уже не нужен. Старше недели — не показываются: панель
+  // сказала бы «данные устарели» и тут же поменяла бы ответ.
+  const hubAnswered = useRef(false);
+  const showLocalHub = useCallback(async () => {
+    try {
+      const local = await api.getLocalHub();
+      if (hubAnswered.current) return;
+      // Список игр собран по этому же файлу: перечитывать его ради фонов стоит,
+      // только если сервер пришлёт другие.
+      appliedBackgrounds.current = backgroundsKey(local);
+      if (!hubTooOld(local, Date.now() / 1000)) setHub((current) => current ?? local);
+    } catch {
+      // Не прочиталось — панель дождётся сети, как и без этого.
+    }
+  }, []);
 
   const load = useCallback(async () => {
     try {
@@ -175,6 +195,7 @@ export default function App() {
   }, [refreshHub]);
 
   useEffect(() => {
+    void showLocalHub();
     void (async () => {
       if (await api.needsFirstRun()) {
         // Свежая установка говорит на языке системы, если он у нас есть;
@@ -191,7 +212,7 @@ export default function App() {
       await load();
       setScreen("main");
     })();
-  }, [load]);
+  }, [load, showLocalHub]);
 
   // Тумблер «Анимация» читается один раз при запуске: дальше `motion.ts` сам
   // держит актуальное значение и рассылает его подписчикам при переключении

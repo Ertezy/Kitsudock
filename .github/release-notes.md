@@ -7,6 +7,7 @@
 - **Fixed: no pictures on the very first start.** Icons, backgrounds and banners used to appear only after a restart.
 - **Fixed: games installed through Epic Games** no longer offer "Launches directly": started that way, they hung and kept Epic from opening them. They now always start through Epic.
 - **Fixed: colours.** The colour picker no longer closes at the first touch, text stays readable on any background, and the light theme reaches the window's title bar.
+- Codes and banners are there as soon as the window opens, even on a slow connection: the saved data is shown first and refreshed right after.
 - Less memory while you play: the background video is unloaded after a minute out of focus.
 
 **Что нового в 0.1.9**
@@ -18,4 +19,5 @@
 - **Исправлено: первый запуск без картинок.** Иконки, фон и баннеры появлялись только после перезапуска.
 - **Исправлено: у игр из Epic Games** больше нет способа «Напрямую»: так они зависали и не давали Epic открыть их снова. Теперь они всегда запускаются через Epic.
 - **Исправлено: цвета.** Выбор цвета больше не закрывается от первого касания, текст читается на любом фоне, а светлая тема доходит и до заголовка окна.
+- Коды и баннеры видны сразу, как открылось окно, даже при плохом интернете: сначала показываются сохранённые данные, а следом обновляются.
 - Меньше памяти, пока вы играете: видео фона выгружается через минуту после ухода из окна.

@@ -113,6 +113,7 @@ const APP_COMMANDS = [
   "get_games",
   "get_config",
   "get_hub",
+  "get_local_hub",
   "get_last_played",
   "launch_game",
   "cache_image",
@@ -284,6 +285,13 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
         return withRelease(makeHub(now));
       };
       return scenario === "loading" ? after(LOADING_MS, make) : make();
+    },
+    // Файл на диске. В `loading` — слишком старый: сценарий показывает заглушки,
+    // а годный файл заполнил бы панель сразу. В остальных — прошлая проверка.
+    get_local_hub: () => {
+      const now = Math.floor(Date.now() / 1000);
+      if (scenario === "loading" || scenario === "stale") return makeHub(now, "bundled", BUNDLED_AGE_SEC);
+      return makeHub(now, "cache", scenario === "offline" ? CACHE_AGE_SEC : HOUR);
     },
     get_last_played: () => state.lastPlayed,
     // Как в Rust: запуск отвечает идентификатором игры.

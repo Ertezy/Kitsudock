@@ -18,6 +18,8 @@ export const api = {
    *  показывать его содержимое на экране нельзя. */
   getConfig: () => invoke<AppConfig>("get_config"),
   getHub: () => invoke<HubData>("get_hub"),
+  /** Данные с диска, без сети: ими панель заполняется, пока отвечает `getHub`. */
+  getLocalHub: () => invoke<HubData>("get_local_hub"),
   getLastPlayed: () => invoke<string | null>("get_last_played"),
   launchGame: (gameId: string) => invoke<string>("launch_game", { gameId }),
 

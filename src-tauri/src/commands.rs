@@ -250,6 +250,13 @@ pub async fn get_hub(app: AppHandle) -> Result<hub::HubData, String> {
     .await
 }
 
+/// Данные панели с диска, без сети: ими панель заполняется при запуске, пока
+/// `get_hub` ждёт ответа сервера. При плохой сети это секунды.
+#[tauri::command]
+pub async fn get_local_hub(app: AppHandle) -> hub::HubData {
+    hub::load_local(&app)
+}
+
 #[tauri::command]
 pub async fn get_last_played(app: AppHandle) -> Option<String> {
     config::load(&app).last_played
