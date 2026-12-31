@@ -4,6 +4,8 @@ import { NO_DAILIES, trackingOf, asDailies, dailiesNow, guessServer, isDone, las
 const at = (iso: string) => Date.parse(iso) / 1000;
 const on = (server: "europe" | "america" | "asia", done: Record<string, number> = {}): Dailies => ({ shown: true, done, servers: { hsr: server } });
 
+const HSR = { id: "hsr", contentId: "hsr" };
+
 beforeEach(() => setDailiesAll(NO_DAILIES));
 
 describe("сброс ежедневок", () => {
@@ -16,6 +18,16 @@ describe("сброс ежедневок", () => {
     expect(nextReset(now, "asia")).toBe(at("2027-01-10T20:00:00Z"));
   });
 
+  it("у Endfield Европа живёт по часам Америки, Азия — по своим", () => {
+    const now = at("2027-01-10T12:00:00Z");
+    expect(lastReset(now, "europe", "endfield")).toBe(at("2027-01-10T09:00:00Z"));
+    expect(lastReset(now, "america", "endfield")).toBe(at("2027-01-10T09:00:00Z"));
+    expect(lastReset(now, "asia", "endfield")).toBe(lastReset(now, "asia"));
+    const d: Dailies = { shown: true, done: { e: at("2027-01-10T04:00:00Z") }, servers: { e: "europe" } };
+    expect(isDone(d, { id: "e", contentId: "endfield" }, at("2027-01-10T08:59:00Z"))).toBe(true);
+    expect(isDone(d, { id: "e", contentId: "endfield" }, now)).toBe(false);
+  });
+
   it("в саму секунду сброса день уже новый", () => {
     const reset = at("2027-01-10T03:00:00Z");
     expect(lastReset(reset, "europe")).toBe(reset);
@@ -24,23 +36,23 @@ describe("сброс ежедневок", () => {
 
   it("отметка действует до сброса и сама перестаёт", () => {
     const d = on("europe", { hsr: at("2027-01-10T02:59:00Z") });
-    expect(isDone(d, "hsr", at("2027-01-10T02:59:30Z"))).toBe(true);
-    expect(isDone(d, "hsr", at("2027-01-10T03:00:00Z"))).toBe(false);
-    expect(isDone(d, "zzz", at("2027-01-10T02:59:30Z"))).toBe(false);
+    expect(isDone(d, HSR, at("2027-01-10T02:59:30Z"))).toBe(true);
+    expect(isDone(d, HSR, at("2027-01-10T03:00:00Z"))).toBe(false);
+    expect(isDone(d, { id: "zzz", contentId: "zzz" }, at("2027-01-10T02:59:30Z"))).toBe(false);
   });
 
   it("отметка из будущего (часы были сбиты) не действует", () => {
     const now = at("2027-01-10T12:00:00Z");
-    expect(isDone(on("europe", { hsr: at("2027-02-10T12:00:00Z") }), "hsr", now)).toBe(false);
+    expect(isDone(on("europe", { hsr: at("2027-02-10T12:00:00Z") }), HSR, now)).toBe(false);
     // Часы чуть спешат — отметка в пределах того же дня остаётся.
-    expect(isDone(on("europe", { hsr: now + 300 }), "hsr", now)).toBe(true);
+    expect(isDone(on("europe", { hsr: now + 300 }), HSR, now)).toBe(true);
   });
 
   it("одно и то же время — разные дни на разных серверах", () => {
     const done = { hsr: at("2027-01-10T04:00:00Z") };
     const now = at("2027-01-10T10:00:00Z");
-    expect(isDone(on("europe", done), "hsr", now)).toBe(true);
-    expect(isDone(on("america", done), "hsr", now)).toBe(false);
+    expect(isDone(on("europe", done), HSR, now)).toBe(true);
+    expect(isDone(on("america", done), HSR, now)).toBe(false);
   });
 });
 

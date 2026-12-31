@@ -24,14 +24,14 @@ export default function DailiesRow({ games: all, nowSec }: Props) {
   const games = all.filter((g) => trackingOf(dailies, g) !== "off");
   if (!dailies.shown || games.length === 0) return null;
 
-  const left = games.filter((g) => !isDone(dailies, g.id, nowSec)).length;
-  const reset = Math.min(...games.map((g) => nextReset(nowSec, serverOf(dailies, g.id))));
+  const left = games.filter((g) => !isDone(dailies, g, nowSec)).length;
+  const reset = Math.min(...games.map((g) => nextReset(nowSec, serverOf(dailies, g.id), g.contentId)));
 
   return (
     <PanelSection part="dailies" title={t.panel.dailies} count={left}>
       <div className="dailies">
         {games.map((g) => {
-          const done = isDone(dailies, g.id, nowSec);
+          const done = isDone(dailies, g, nowSec);
           return (
             <button
               key={g.id}

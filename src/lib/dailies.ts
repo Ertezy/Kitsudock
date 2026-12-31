@@ -18,8 +18,18 @@ export const TRACKINGS: readonly Tracking[] = ["off", ...SERVERS];
 /** Сдвиг часов сервера от UTC. Летнего времени у серверов нет. */
 const UTC_OFFSET: Record<Server, number> = { europe: 1, america: -5, asia: 8 };
 
+/** У Endfield серверов два: Азия и общий для Америки и Европы — по часам
+ *  Америки (так их сроки записаны на endfield.wiki.gg: «AM / EU, UTC−5»). */
+const OWN_OFFSET: Record<string, Partial<Record<Server, number>>> = { endfield: { europe: -5 } };
+
 /** Новый игровой день начинается в четыре утра по часам сервера. */
 const RESET_HOUR = 4;
+
+/** Что нужно знать об игре дока. */
+export interface DailyGame {
+  id: string;
+  contentId: string | null;
+}
 
 export interface Dailies {
   /** Показывать ли раздел на панели. */
@@ -46,14 +56,16 @@ export function asDailies(raw: unknown): Dailies {
   };
 }
 
-/** Начало текущего игрового дня, unix-секунды. */
-export function lastReset(nowSec: number, server: Server): number {
-  const shift = (RESET_HOUR - UTC_OFFSET[server]) * HOUR;
+/** Начало текущего игрового дня, unix-секунды. `contentId` — чья игра: у одной
+ *  из них серверы свои. */
+export function lastReset(nowSec: number, server: Server, contentId: string | null = null): number {
+  const offset = OWN_OFFSET[contentId ?? ""]?.[server] ?? UTC_OFFSET[server];
+  const shift = (RESET_HOUR - offset) * HOUR;
   return Math.floor((nowSec - shift) / DAY) * DAY + shift;
 }
 
-export function nextReset(nowSec: number, server: Server): number {
-  return lastReset(nowSec, server) + DAY;
+export function nextReset(nowSec: number, server: Server, contentId: string | null = null): number {
+  return lastReset(nowSec, server, contentId) + DAY;
 }
 
 /**
@@ -71,7 +83,7 @@ export function guessServer(east: number): Server {
  * играми, по которым есть данные, — да; остальное (`contentId` пуст) чаще всего
  * обычные игры без ежедневок, и звать их делать незачем.
  */
-export function trackingOf(d: Dailies, game: { id: string; contentId: string | null }): Tracking {
+export function trackingOf(d: Dailies, game: DailyGame): Tracking {
   return d.servers[game.id] ?? (game.contentId === null ? "off" : guessServer(-new Date().getTimezoneOffset() / 60));
 }
 
@@ -84,9 +96,9 @@ export function serverOf(d: Dailies, gameId: string): Server {
 /** Отметка годна только внутри текущего игрового дня. Время из будущего — след
  *  сбитых часов: без верхней границы такая игра числилась бы сделанной, пока
  *  это будущее не наступит. */
-export function isDone(d: Dailies, gameId: string, nowSec: number): boolean {
-  const at = d.done[gameId];
-  const from = lastReset(nowSec, serverOf(d, gameId));
+export function isDone(d: Dailies, game: DailyGame, nowSec: number): boolean {
+  const at = d.done[game.id];
+  const from = lastReset(nowSec, serverOf(d, game.id), game.contentId);
   return at !== undefined && at >= from && at < from + DAY;
 }
 

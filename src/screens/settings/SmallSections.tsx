@@ -98,7 +98,7 @@ function DailiesCard() {
                 <div className="settings-row-text">
                   <span className="settings-row-title">{g.title}</span>
                   <span className="settings-row-hint">
-                    {server === "off" ? texts.offHint : texts.serverHint(timeLeft(nextReset(nowSec, server), nowSec, lang))}
+                    {server === "off" ? texts.offHint : texts.serverHint(timeLeft(nextReset(nowSec, server, g.contentId), nowSec, lang))}
                   </span>
                 </div>
                 <div className="settings-row-control">
