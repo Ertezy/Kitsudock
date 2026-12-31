@@ -259,6 +259,8 @@ pub fn run() {
             commands::set_collapsed,
             commands::get_just_updated,
             commands::seen_update,
+            commands::get_savings,
+            commands::set_saving,
             commands::get_dailies,
             commands::set_daily,
             commands::set_dailies_shown,

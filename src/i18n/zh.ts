@@ -177,6 +177,18 @@ export const zh: Dictionary = {
     from: (d: string) => `${d} 开始`,
     emptyTitle: "暂无卡池",
     emptyHint: "启动栏中有数据的游戏，其卡池会显示在这里。",
+    pulls: (n: number) => `≈ ${n} 抽`,
+    countPulls: "计算抽数",
+    pullsByStart: (p: string) => `开始时${p}`,
+    pullsByEnd: (p: string) => `结束时${p}`,
+    saving: {
+      currency: "抽卡货币",
+      tickets: "抽卡券",
+      perDay: "每日获得",
+      save: "保存",
+      clear: "清除",
+      hint: (cost: number) => `${cost} 货币 = 1 抽。预测会加上每日收入，不包含活动奖励。`,
+    },
   },
   settings: {
     tabs: { games: "游戏", look: "外观", behaviour: "行为", data: "数据", about: "关于" },

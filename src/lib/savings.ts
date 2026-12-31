@@ -1,0 +1,97 @@
+// Прогноз круток: сколько их будет к началу баннера. Накопленное вписывает сам
+// человек — в игровой аккаунт приложение не входит. Дальше прогноз растёт
+// сам: к вписанному прибавляется доход за прошедшие дни.
+
+import { useSyncExternalStore } from "react";
+
+const DAY = 86400;
+
+/** Сколько валюты стоит крутка баннера персонажей. */
+const COST: Record<string, number> = { genshin: 160, hsr: 160, zzz: 160, wuthering: 160, endfield: 500 };
+
+/** Награда за ежедневные задания — с неё начинается поле «в день». Сколько
+ *  дают в Endfield, надёжно не известно, и число там вписывает сам человек. */
+const DAILY_REWARD: Record<string, number> = { genshin: 60, hsr: 60, zzz: 60, wuthering: 60 };
+
+/** Больше в поле не ввести: семь цифр хватает с запасом. */
+export const MAX_DIGITS = 7;
+
+/** Имена — как в Rust (`config::Saving`). */
+export interface Saving {
+  currency: number;
+  tickets: number;
+  perDay: number;
+  /** Когда вписано, unix-секунды. */
+  at: number;
+}
+
+export type Savings = Readonly<Record<string, Saving>>;
+
+/** Цена крутки; `null` — у этой игры она не известна, и прогноза нет. */
+export function pullCost(contentId: string | null): number | null {
+  return contentId === null ? null : (COST[contentId] ?? null);
+}
+
+export function dailyReward(contentId: string | null): number {
+  return contentId === null ? 0 : (DAILY_REWARD[contentId] ?? 0);
+}
+
+/** Ответ моста: чужое пропускается поштучно, страница из-за него не падает. */
+export function asSavings(raw: unknown): Savings {
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return {};
+  const whole = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0;
+  return Object.fromEntries(
+    Object.entries(raw).filter((e): e is [string, Saving] => {
+      const s = (e[1] ?? {}) as Partial<Saving>;
+      return whole(s.currency) && whole(s.tickets) && whole(s.perDay) && whole(s.at);
+    }),
+  );
+}
+
+/** Валюта к этому времени: вписанное и доход за полные дни после. */
+export function currencyAt(s: Saving, atSec: number): number {
+  return s.currency + s.perDay * Math.max(0, Math.floor((atSec - s.at) / DAY));
+}
+
+export function pullsAt(s: Saving, cost: number, atSec: number): number {
+  return s.tickets + Math.floor(currencyAt(s, atSec) / cost);
+}
+
+/** Введённое в поле: остаются только цифры. */
+export function digits(text: string): string {
+  return text.replace(/\D/g, "").slice(0, MAX_DIGITS);
+}
+
+let current: Savings = {};
+const listeners = new Set<() => void>();
+
+export function setSavingsAll(next: Savings): void {
+  current = next;
+  for (const l of listeners) l();
+}
+
+export function savingsNow(): Savings {
+  return current;
+}
+
+export function useSavings(): Savings {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => current,
+  );
+}
+
+/** Записывает накопленное (`null` — забыть). На экране — только после записи:
+ *  ошибку показывает форма, и введённое в ней остаётся. */
+export async function saveSaving(
+  gameId: string,
+  saving: Saving | null,
+  save: (gameId: string, saving: Saving | null) => Promise<void>,
+): Promise<void> {
+  await save(gameId, saving);
+  const { [gameId]: _old, ...rest } = current;
+  setSavingsAll(saving === null ? rest : { ...rest, [gameId]: saving });
+}

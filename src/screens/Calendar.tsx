@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import EmptyState from "../components/EmptyState";
 import { calendarOf } from "../lib/calendar";
@@ -6,9 +6,11 @@ import { tintOf } from "../lib/gradient";
 import { settingsAction } from "../lib/keys";
 import { useNow } from "../lib/now";
 import { hubTooOld, plainSpaces } from "../lib/panel";
+import { pullCost, pullsAt, useSavings } from "../lib/savings";
 import { useLang, useT } from "../i18n";
 import { dayMonth } from "../i18n/format";
 import type { GameView, HubData } from "../types";
+import SavingForm from "./SavingForm";
 
 interface Props {
   hub: HubData | null;
@@ -20,15 +22,27 @@ interface Props {
 
 /**
  * Баннеры всех игр дока на одной шкале дней (`lib/calendar.ts`): что идёт, что
- * кончается и что начнётся. Щелчок по полоске ведёт к своей игре.
+ * кончается и что начнётся. Щелчок по полоске ведёт к своей игре. Под названием
+ * игры — сколько в ней накоплено круток; вписано — полоски говорят, сколько их
+ * будет к началу баннера, а у идущего — к концу.
  */
 export default function Calendar({ hub, games, onClose, onPick }: Props) {
   const lang = useLang();
   const t = useT();
   const nowSec = useNow();
   const back = useRef<HTMLButtonElement>(null);
+  const grid = useRef<HTMLDivElement>(null);
+  const savings = useSavings();
+  /** Чьё накопленное сейчас вписывают. */
+  const [editing, setEditing] = useState<string | null>(null);
   const { rows, ticks, now } = calendarOf(hub, games, nowSec);
   const stale = hub !== null && hubTooOld(hub, nowSec);
+
+  // Форма закрылась — фокус возвращается на кнопку, которой её открыли.
+  const closeForm = (gameId: string) => {
+    setEditing(null);
+    grid.current?.querySelector<HTMLElement>(`[data-saving="${CSS.escape(gameId)}"]`)?.focus();
+  };
 
   // Кнопка, которой открыли календарь, пропала вместе с главным экраном.
   useEffect(() => back.current?.focus({ preventScroll: true }), []);
@@ -37,11 +51,12 @@ export default function Calendar({ hub, games, onClose, onPick }: Props) {
     const onKey = (e: KeyboardEvent) => {
       if (settingsAction(e, false) === null) return;
       e.preventDefault();
-      onClose();
+      if (editing !== null) closeForm(editing);
+      else onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [onClose, editing]);
 
   return (
     <div className="calendar">
@@ -60,7 +75,7 @@ export default function Calendar({ hub, games, onClose, onPick }: Props) {
         />
       ) : (
         <div className="calendar-scroll">
-          <div className="calendar-grid" style={{ "--now": now } as React.CSSProperties}>
+          <div className="calendar-grid" ref={grid} style={{ "--now": now } as React.CSSProperties}>
             <div className="calendar-dates" aria-hidden="true">
               {ticks.map((tick) => (
                 <span
@@ -72,48 +87,70 @@ export default function Calendar({ hub, games, onClose, onPick }: Props) {
                 </span>
               ))}
             </div>
-            {rows.map(({ game, lanes, bars }) => (
-              <section className="calendar-row" key={game.id} aria-label={game.title}>
-                <div className="calendar-game">
-                  {game.iconPath ? (
-                    <img className="soon-icon" src={convertFileSrc(game.iconPath)} alt="" />
-                  ) : (
-                    <span className="soon-icon soon-letter" style={{ background: tintOf(game.title) }} aria-hidden="true">
-                      {game.title.slice(0, 1).toUpperCase()}
+            {rows.map(({ game, lanes, bars }) => {
+              const cost = pullCost(game.contentId);
+              const saving = savings[game.id];
+              const pulls = (at: number) => (cost !== null && saving ? t.calendar.pulls(pullsAt(saving, cost, at)) : null);
+              return (
+                <section className="calendar-row" key={game.id} aria-label={game.title}>
+                  <div className="calendar-game">
+                    {game.iconPath ? (
+                      <img className="soon-icon" src={convertFileSrc(game.iconPath)} alt="" />
+                    ) : (
+                      <span className="soon-icon soon-letter" style={{ background: tintOf(game.title) }} aria-hidden="true">
+                        {game.title.slice(0, 1).toUpperCase()}
+                      </span>
+                    )}
+                    <span className="calendar-about">
+                      <span className="calendar-name" title={game.title}>{game.title}</span>
+                      {cost !== null && (
+                        <button
+                          type="button"
+                          className="link-button calendar-pulls"
+                          data-saving={game.id}
+                          aria-expanded={editing === game.id}
+                          onClick={() => setEditing(editing === game.id ? null : game.id)}
+                        >
+                          {pulls(nowSec) ?? t.calendar.countPulls}
+                        </button>
+                      )}
                     </span>
+                  </div>
+                  <div className="calendar-track" style={{ "--lanes": lanes } as React.CSSProperties}>
+                    {ticks.map((tick) => (
+                      <span key={tick.at} className="calendar-line" style={{ "--at": tick.pos } as React.CSSProperties} aria-hidden="true" />
+                    ))}
+                    {bars.map(({ key, banner, from, to, lane, state, cutStart, cutEnd }) => {
+                      const name = plainSpaces(banner.featured.join(" · ") || banner.title);
+                      const upcoming = state === "upcoming";
+                      const have = pulls(upcoming ? banner.startsAt : banner.endsAt);
+                      const dates = `${dayMonth(lang, banner.startsAt)} – ${dayMonth(lang, banner.endsAt)}`;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          className={`calendar-bar is-${state}${cutStart ? " cut-start" : ""}${cutEnd ? " cut-end" : ""}`}
+                          style={{ "--at": from, "--span": to - from, "--lane": lane } as React.CSSProperties}
+                          title={[name, plainSpaces(banner.title), dates, have && (upcoming ? t.calendar.pullsByStart(have) : t.calendar.pullsByEnd(have))].filter(Boolean).join("\n")}
+                          aria-label={[name, dates, have].filter(Boolean).join(", ")}
+                          onClick={() => onPick(game.id)}
+                        >
+                          <span className="calendar-who">{name}</span>
+                          <span className="calendar-when">
+                            {upcoming ? t.calendar.from(dayMonth(lang, banner.startsAt)) : t.calendar.until(dayMonth(lang, banner.endsAt))}
+                            {have && ` · ${have}`}
+                          </span>
+                        </button>
+                      );
+                    })}
+                    <span className="calendar-now" aria-hidden="true" />
+                  </div>
+                  {editing === game.id && cost !== null && (
+                    <SavingForm game={game} cost={cost} saved={saving} onDone={() => closeForm(game.id)} />
                   )}
-                  <span className="calendar-name">{game.title}</span>
-                </div>
-                <div className="calendar-track" style={{ "--lanes": lanes } as React.CSSProperties}>
-                  {ticks.map((tick) => (
-                    <span key={tick.at} className="calendar-line" style={{ "--at": tick.pos } as React.CSSProperties} aria-hidden="true" />
-                  ))}
-                  {bars.map(({ key, banner, from, to, lane, state, cutStart, cutEnd }) => {
-                    const name = plainSpaces(banner.featured.join(" · ") || banner.title);
-                    const dates = `${dayMonth(lang, banner.startsAt)} – ${dayMonth(lang, banner.endsAt)}`;
-                    return (
-                      <button
-                        key={key}
-                        type="button"
-                        className={`calendar-bar is-${state}${cutStart ? " cut-start" : ""}${cutEnd ? " cut-end" : ""}`}
-                        style={{ "--at": from, "--span": to - from, "--lane": lane } as React.CSSProperties}
-                        title={`${name}\n${plainSpaces(banner.title)}\n${dates}`}
-                        aria-label={`${name}, ${dates}`}
-                        onClick={() => onPick(game.id)}
-                      >
-                        <span className="calendar-who">{name}</span>
-                        <span className="calendar-when">
-                          {state === "upcoming"
-                            ? t.calendar.from(dayMonth(lang, banner.startsAt))
-                            : t.calendar.until(dayMonth(lang, banner.endsAt))}
-                        </span>
-                      </button>
-                    );
-                  })}
-                  <span className="calendar-now" aria-hidden="true" />
-                </div>
-              </section>
-            ))}
+                </section>
+              );
+            })}
           </div>
         </div>
       )}

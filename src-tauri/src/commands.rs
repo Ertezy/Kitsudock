@@ -669,6 +669,21 @@ pub async fn set_daily_server(app: AppHandle, game_id: String, server: config::S
     })
 }
 
+/// Накопленное на крутки по играм.
+#[tauri::command]
+pub async fn get_savings(app: AppHandle) -> std::collections::BTreeMap<String, config::Saving> {
+    config::load(&app).savings
+}
+
+/// Записать накопленное в игре; `None` — забыть.
+#[tauri::command]
+pub async fn set_saving(app: AppHandle, game_id: String, saving: Option<config::Saving>) -> Result<(), AppError> {
+    config::update(&app, |cfg| {
+        config::set_saving(cfg, game_id, saving);
+        Ok(())
+    })
+}
+
 /// Сохранить настройки в файл, который человек выбрал в окне Windows.
 #[tauri::command]
 pub async fn export_settings(app: AppHandle, path: String) -> Result<(), AppError> {

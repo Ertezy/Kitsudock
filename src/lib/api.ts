@@ -6,6 +6,7 @@ import type { About, AppConfig, Behaviour, FoundGame, GameView, HubData, LaunchW
 import { currentT, type Lang, type VideoLang } from "../i18n";
 import type { CollapsePart } from "./collapse";
 import type { Tracking } from "./dailies";
+import type { Saving } from "./savings";
 import type { Mode, Theme } from "./theme";
 
 /**
@@ -91,6 +92,9 @@ export const api = {
   /** Первый ли это запуск после обновления; `seenUpdate` убирает строку о нём. */
   getJustUpdated: () => invoke<boolean>("get_just_updated"),
   seenUpdate: () => invoke<void>("seen_update"),
+  /** Накопленное на крутки; разбирает `asSavings` (`lib/savings.ts`). */
+  getSavings: () => invoke<unknown>("get_savings"),
+  setSaving: (gameId: string, saving: Saving | null) => invoke<void>("set_saving", { gameId, saving }),
   /** Ежедневки; разбирает `asDailies` (`lib/dailies.ts`). */
   getDailies: () => invoke<unknown>("get_dailies"),
   /** `at` — когда отмечено; `null` снимает отметку. */

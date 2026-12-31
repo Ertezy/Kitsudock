@@ -210,6 +210,18 @@ export const ru: Dictionary = {
     from: (d: string) => `с ${d}`,
     emptyTitle: "Баннеров пока нет",
     emptyHint: "Здесь появятся баннеры игр из дока, по которым есть данные.",
+    pulls: (n: number) => `≈ ${n} ${plural("ru", n, { one: "крутка", few: "крутки", many: "круток", other: "крутки" })}`,
+    countPulls: "Посчитать крутки",
+    pullsByStart: (p: string) => `${p} к началу`,
+    pullsByEnd: (p: string) => `${p} к концу`,
+    saving: {
+      currency: "Валюта для круток",
+      tickets: "Билеты",
+      perDay: "Валюты в день",
+      save: "Сохранить",
+      clear: "Убрать",
+      hint: (cost: number) => `${cost} валюты = 1 крутка. Прогноз прибавляет доход за каждый день и не знает о наградах за события.`,
+    },
   },
   settings: {
     tabs: { games: "Игры", look: "Вид", behaviour: "Поведение", data: "Данные", about: "О программе" },

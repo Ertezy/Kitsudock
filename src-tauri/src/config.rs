@@ -362,6 +362,39 @@ impl Dailies {
     }
 }
 
+/// Сколько человек накопил на крутки — вписывает он сам: в игровой аккаунт
+/// приложение не входит. Прогноз считает страница (`lib/savings.ts`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Saving {
+    pub currency: u32,
+    pub tickets: u32,
+    /// Сколько валюты прибавляется за день.
+    pub per_day: u32,
+    /// Когда вписано, unix-секунды: от этого дня считается прибавка.
+    pub at: i64,
+}
+
+/// Из файла поштучно: чужая запись пропускается, остальные остаются.
+fn savings_from(raw: Option<&serde_json::Value>) -> BTreeMap<String, Saving> {
+    raw.and_then(|v| v.as_object())
+        .into_iter()
+        .flatten()
+        .filter_map(|(k, v)| Some((k.clone(), serde_json::from_value(v.clone()).ok()?)))
+        .collect()
+}
+
+/// Записывает накопленное или убирает его (`None`), а заодно — записи игр,
+/// которых больше нет.
+pub fn set_saving(cfg: &mut AppConfig, game_id: String, saving: Option<Saving>) {
+    match saving {
+        Some(saving) => cfg.savings.insert(game_id, saving),
+        None => cfg.savings.remove(&game_id),
+    };
+    let games = &cfg.games;
+    cfg.savings.retain(|id, _| games.iter().any(|g| &g.id == id));
+}
+
 /// Сколько забранных кодов помнит конфиг. Коды живут недели, а отметки иначе
 /// копились бы вечно; лишними становятся самые старые.
 const MAX_REDEEMED: usize = 500;
@@ -436,6 +469,9 @@ pub struct AppConfig {
     /// Ежедневки: отметки и серверы игр.
     #[serde(default)]
     pub dailies: Dailies,
+    /// Накопленное на крутки; ключ — идентификатор игры дока.
+    #[serde(default)]
+    pub savings: BTreeMap<String, Saving>,
     /// Версия приложения, которая запускалась последней, — чтобы после
     /// обновления один раз сказать, что нового.
     #[serde(default)]
@@ -464,6 +500,7 @@ impl Default for AppConfig {
             animation: true,
             dock_codes: true,
             dailies: Default::default(),
+            savings: Default::default(),
             last_version: None,
             language: Language::En,
             video_language: VideoLanguage::En,
@@ -556,6 +593,7 @@ pub fn migrate_v1(raw: &serde_json::Value) -> Option<AppConfig> {
         animation: true,
         dock_codes: true,
         dailies: Default::default(),
+        savings: Default::default(),
         last_version: None,
         language: Language::En,
         video_language: VideoLanguage::En,
@@ -611,6 +649,7 @@ pub fn migrate_v2(raw: &serde_json::Value) -> Option<AppConfig> {
         animation: true,
         dock_codes: true,
         dailies: Default::default(),
+        savings: Default::default(),
         last_version: None,
         language: Language::En,
         video_language: VideoLanguage::En,
@@ -809,6 +848,7 @@ fn assemble_current(raw: &serde_json::Value, version: u32, games: Vec<Game>) -> 
             .map(Theme::cleaned)
             .unwrap_or_default(),
         dailies: Dailies::from_raw(raw.get("dailies")),
+        savings: savings_from(raw.get("savings")),
         last_version: raw.get("lastVersion").and_then(|v| v.as_str()).map(str::to_string),
         redeemed: redeemed_from(raw.get("redeemed")),
         // Блок `look` от прежней настройки цвета намеренно не читается. У тех,
@@ -1071,6 +1111,7 @@ mod tests {
             animation: true,
             dock_codes: true,
             dailies: Default::default(),
+            savings: Default::default(),
             last_version: None,
             language: Language::En,
             video_language: VideoLanguage::En,
@@ -1215,6 +1256,7 @@ mod tests {
             animation: true,
             dock_codes: true,
             dailies: Default::default(),
+            savings: Default::default(),
             last_version: None,
             language: Language::En,
             video_language: VideoLanguage::En,
@@ -1538,6 +1580,27 @@ mod tests {
         assert!(note_version(&mut old, "0.1.9"));
         let saved = serde_json::to_value(&old).unwrap();
         assert!(!note_version(&mut assemble_current(&saved, 3, Vec::new()), "0.1.9"));
+    }
+
+    #[test]
+    fn savings_survive_a_reload_and_odd_or_orphaned_entries_go() {
+        let read = |raw: serde_json::Value| assemble_current(&raw, 3, Vec::new()).savings;
+        assert!(read(serde_json::json!({ "version": 3, "savings": [1] })).is_empty());
+        let hsr = Saving { currency: 3200, tickets: 7, per_day: 60, at: 100 };
+        let kept = read(serde_json::json!({ "version": 3, "savings": {
+            "hsr": { "currency": 3200, "tickets": 7, "perDay": 60, "at": 100 },
+            "zzz": { "currency": -5, "tickets": 0, "perDay": 0, "at": 100 },
+            "genshin": "много"
+        } }));
+        assert_eq!(kept, BTreeMap::from([("hsr".to_string(), hsr)]));
+
+        let mut cfg = AppConfig { savings: kept, games: vec![Game::manual("zzz".into(), "ZZZ".into())], ..AppConfig::default() };
+        assert_eq!(read(serde_json::to_value(&cfg).unwrap()), cfg.savings);
+        // Игры `hsr` в списке нет — её запись уходит при первой же правке.
+        set_saving(&mut cfg, "zzz".into(), Some(hsr));
+        assert_eq!(cfg.savings.keys().collect::<Vec<_>>(), ["zzz"]);
+        set_saving(&mut cfg, "zzz".into(), None);
+        assert!(cfg.savings.is_empty());
     }
 
     #[test]

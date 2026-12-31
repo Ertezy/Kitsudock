@@ -270,6 +270,7 @@ mod tests {
             animation: true,
             dock_codes: true,
             dailies: Default::default(),
+            savings: Default::default(),
             last_version: None,
             language: Language::En,
             video_language: VideoLanguage::En,

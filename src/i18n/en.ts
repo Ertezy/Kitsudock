@@ -200,6 +200,18 @@ export const en = {
     from: (d: string) => `from ${d}`,
     emptyTitle: "No banners to show",
     emptyHint: "Banners appear here for the games in your dock that we have data for.",
+    pulls: (n: number) => `≈ ${n} ${n === 1 ? "pull" : "pulls"}`,
+    countPulls: "Count my pulls",
+    pullsByStart: (p: string) => `${p} by the start`,
+    pullsByEnd: (p: string) => `${p} by the end`,
+    saving: {
+      currency: "Pull currency",
+      tickets: "Tickets",
+      perDay: "Currency per day",
+      save: "Save",
+      clear: "Clear",
+      hint: (cost: number) => `${cost} currency = 1 pull. The forecast adds the daily amount and knows nothing about event rewards.`,
+    },
   },
   settings: {
     tabs: { games: "Games", look: "Appearance", behaviour: "Behavior", data: "Data", about: "About" },

@@ -10,6 +10,7 @@ import type { About, AppConfig, AppRelease, Behaviour, FoundGame, GameView, HubD
 import type { Lang, VideoLang } from "../i18n/native";
 import type { CollapsePart, Collapsed } from "../lib/collapse";
 import type { Dailies, Tracking } from "../lib/dailies";
+import type { Saving } from "../lib/savings";
 import { artFromUrl } from "./art";
 import { baseArt, gameFromScan, makeGames, makeHub, makeScan, ownArt, ownIcon } from "./data";
 
@@ -144,6 +145,8 @@ const APP_COMMANDS = [
   "set_collapsed",
   "get_just_updated",
   "seen_update",
+  "get_savings",
+  "set_saving",
   "get_dailies",
   "set_daily",
   "set_dailies_shown",
@@ -253,6 +256,7 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
     redeemed: [] as string[],
     dockCodes: true,
     dailies: { shown: true, done: {}, servers: {} } as Dailies,
+    savings: {} as Record<string, Saving>,
     animation: settings.motion ?? DEFAULT_PARAMS.motion,
     storeArt: true,
     behaviour: { closeToTray: true, trayOnLaunch: false } as Behaviour,
@@ -436,6 +440,12 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
     },
     get_just_updated: () => false,
     seen_update: () => null,
+    get_savings: () => clone(state.savings),
+    set_saving: ({ gameId, saving }) => {
+      if (saving === null) delete state.savings[String(gameId)];
+      else state.savings[String(gameId)] = saving as Saving;
+      return null;
+    },
     get_dailies: () => clone(state.dailies),
     set_daily: ({ gameId, at }) => {
       if (at === null) delete state.dailies.done[String(gameId)];

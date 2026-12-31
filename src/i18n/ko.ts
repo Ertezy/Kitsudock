@@ -179,6 +179,18 @@ export const ko: Dictionary = {
     from: (d: string) => `${d}부터`,
     emptyTitle: "표시할 배너가 없습니다",
     emptyHint: "독에 있는 게임 중 데이터가 있는 게임의 배너가 여기에 표시됩니다.",
+    pulls: (n: number) => `≈ ${n}회`,
+    countPulls: "뽑기 횟수 계산",
+    pullsByStart: (p: string) => `시작 시 ${p}`,
+    pullsByEnd: (p: string) => `종료 시 ${p}`,
+    saving: {
+      currency: "뽑기 재화",
+      tickets: "티켓",
+      perDay: "하루 획득량",
+      save: "저장",
+      clear: "지우기",
+      hint: (cost: number) => `재화 ${cost}개 = 뽑기 1회. 예측에는 하루 획득량만 더해지며 이벤트 보상은 포함되지 않습니다.`,
+    },
   },
   settings: {
     tabs: { games: "게임", look: "화면", behaviour: "동작", data: "데이터", about: "정보" },

@@ -178,6 +178,18 @@ export const ja: Dictionary = {
     from: (d: string) => `${d} から`,
     emptyTitle: "表示できるガチャはありません",
     emptyHint: "ドックにあるゲームのうち、データのあるもののガチャがここに表示されます。",
+    pulls: (n: number) => `≈ ${n} 回`,
+    countPulls: "回数を計算",
+    pullsByStart: (p: string) => `開始時 ${p}`,
+    pullsByEnd: (p: string) => `終了時 ${p}`,
+    saving: {
+      currency: "ガチャ用の石",
+      tickets: "チケット",
+      perDay: "1 日の獲得量",
+      save: "保存",
+      clear: "消去",
+      hint: (cost: number) => `石 ${cost} 個 = 1 回。予測は毎日の獲得量だけを加算し、イベント報酬は含みません。`,
+    },
   },
   settings: {
     tabs: { games: "ゲーム", look: "外観", behaviour: "動作", data: "データ", about: "情報" },
