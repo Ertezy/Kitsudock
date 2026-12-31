@@ -110,6 +110,12 @@ unsigned (see [Install](#install)).*
   banners (the carousel slides on its own), and the latest official videos. Each
   section folds by its heading, and the official socials column hides behind a tab at
   the edge; what is folded stays folded for every game and after a restart.
+- **Codes you've redeemed:** tick a code and it moves out of the way. The number on a
+  game's icon in the dock shows how many are left, and it changes colour when one expires
+  within a day. The panel also reminds you about codes and banners ending within three days
+  in your other games.
+- **Dailies:** tick off each game when you're done for today. The ticks clear themselves at
+  4:00 server time; pick the server of each game in Settings → Behavior.
 - **Languages:** interface in English, Russian, Simplified Chinese, Japanese or Korean —
   on first start it follows the Windows language; videos in English or Japanese. Data
   such as code rewards and banner names comes from English wikis and stays in English.
@@ -121,6 +127,10 @@ unsigned (see [Install](#install)).*
   image or your own video.
 - **Tray:** closing the window can hide it to the tray; games can be launched from the
   tray menu.
+- **Keyboard:** `1`–`9` or the arrows pick a game, `Enter` launches it, `Ctrl`+`,` opens the
+  settings and `Esc` closes them.
+- **Moving to another computer:** Settings → Data saves your games, themes and marks to one
+  file and loads them back. The file says which programs to launch, so load only your own.
 - **Launch with Windows:** starts hidden in the tray and keeps the panel's data fresh.
 
 ## How it works
