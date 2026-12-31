@@ -60,8 +60,9 @@ export const ja: Dictionary = {
     soonIn: (time: string) => `まもなく開始 · あと${time}`,
     videos: "動画",
     premiere: "プレミア公開",
-    collapse: { codes: "コードを折りたたむ", banners: "ガチャを折りたたむ", videos: "動画を折りたたむ" },
-    expand: { codes: "コードを展開", banners: "ガチャを展開", videos: "動画を展開" },
+    soonElsewhere: "他のゲームでまもなく終了",
+    collapse: { soon: "他のゲームを折りたたむ", codes: "コードを折りたたむ", banners: "ガチャを折りたたむ", videos: "動画を折りたたむ" },
+    expand: { soon: "他のゲームを展開", codes: "コードを展開", banners: "ガチャを展開", videos: "動画を展開" },
   },
   main: {
     launch: {

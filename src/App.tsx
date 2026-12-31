@@ -331,6 +331,8 @@ export default function App() {
     <div className="screen" ref={mainRef}>
       <SidePanel
         hub={hub}
+        games={games}
+        onSelect={select}
         selectedContentId={selected?.contentId ?? null}
         selectedTitle={selected?.title ?? null}
         // Ошибка здесь бывает только от загрузки списка игр (`load`, `reloadGames`),

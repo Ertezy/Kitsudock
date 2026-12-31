@@ -72,8 +72,9 @@ export const ru: Dictionary = {
     videos: "Видео",
     premiere: "премьера",
     // Кнопка в заголовке раздела панели.
-    collapse: { codes: "Свернуть промокоды", banners: "Свернуть баннеры", videos: "Свернуть видео" },
-    expand: { codes: "Развернуть промокоды", banners: "Развернуть баннеры", videos: "Развернуть видео" },
+    soonElsewhere: "Скоро в других играх",
+    collapse: { soon: "Свернуть другие игры", codes: "Свернуть промокоды", banners: "Свернуть баннеры", videos: "Свернуть видео" },
+    expand: { soon: "Развернуть другие игры", codes: "Развернуть промокоды", banners: "Развернуть баннеры", videos: "Развернуть видео" },
   },
   // Строки главного экрана, дока игр и общих обёрток (было в App.tsx,
   // PlayButton.tsx, GameDock.tsx, lib/launch.ts, lib/background.ts, lib/api.ts).

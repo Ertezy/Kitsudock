@@ -6,11 +6,11 @@
 import { useEffect, useState } from "react";
 
 /** Что сворачивается; имена — как в Rust (`config::Fold`). */
-export type CollapsePart = "codes" | "banners" | "videos" | "socials";
+export type CollapsePart = "soon" | "codes" | "banners" | "videos" | "socials";
 
 export type Collapsed = Record<CollapsePart, boolean>;
 
-export const NOTHING_COLLAPSED: Collapsed = { codes: false, banners: false, videos: false, socials: false };
+export const NOTHING_COLLAPSED: Collapsed = { soon: false, codes: false, banners: false, videos: false, socials: false };
 
 let current: Collapsed = NOTHING_COLLAPSED;
 const listeners = new Set<(all: Collapsed) => void>();
@@ -20,7 +20,7 @@ const listeners = new Set<(all: Collapsed) => void>();
 export function asCollapsed(value: unknown): Collapsed {
   const raw = value !== null && typeof value === "object" ? (value as Record<string, unknown>) : {};
   const part = (key: CollapsePart) => raw[key] === true;
-  return { codes: part("codes"), banners: part("banners"), videos: part("videos"), socials: part("socials") };
+  return { soon: part("soon"), codes: part("codes"), banners: part("banners"), videos: part("videos"), socials: part("socials") };
 }
 
 export function isCollapsed(part: CollapsePart): boolean {

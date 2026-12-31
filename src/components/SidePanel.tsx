@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import EndingSoon from "./panel/EndingSoon";
 import PromoCodes from "./panel/PromoCodes";
 import Banners from "./panel/Banners";
 import Videos from "./panel/Videos";
@@ -13,10 +14,13 @@ import { availableUpdate, startUpdate, updateFailed, updateRow, type UpdateAttem
 import { useLang, useT } from "../i18n";
 import { errorText } from "../i18n/errors";
 import { useVideoLanguage } from "../lib/videoLanguage";
-import type { HubData } from "../types";
+import type { GameView, HubData } from "../types";
 
 interface Props {
   hub: HubData | null;
+  /** Все игры дока — ради сроков в тех, что не выбраны. */
+  games: GameView[];
+  onSelect: (id: string) => void;
   /** Игра, выбранная в доке. Коды, баннеры и видео — только по ней. */
   selectedContentId: string | null;
   /** Название выбранной игры; null — игр нет вовсе. Нужно пустой панели:
@@ -31,7 +35,7 @@ interface Props {
   appVersion: string | null;
 }
 
-export default function SidePanel({ hub, selectedContentId, selectedTitle, gamesFailed, onOpenSettings, appVersion }: Props) {
+export default function SidePanel({ hub, games, onSelect, selectedContentId, selectedTitle, gamesFailed, onOpenSettings, appVersion }: Props) {
   const lang = useLang();
   const t = useT();
   const videoLang = useVideoLanguage();
@@ -134,6 +138,7 @@ export default function SidePanel({ hub, selectedContentId, selectedTitle, games
           заглушки, а область помечена занятой. */}
       <div className="panel-scroll" aria-busy={!loaded}>
         {skeletonShown(loaded, selectedContentId) && <Skeleton />}
+        {hub && <EndingSoon hub={hub} games={games} selectedContentId={selectedContentId} nowSec={nowSec} onSelect={onSelect} />}
         {hub && <PromoCodes codes={codes} games={hub.games} nowSec={nowSec} />}
         <Banners banners={banners} nowSec={nowSec} />
         <Videos videos={videos} nowSec={nowSec} />

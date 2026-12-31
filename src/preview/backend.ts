@@ -61,7 +61,7 @@ export interface PreviewParams {
 }
 
 /** Всё, что сворачивается, в порядке экрана. */
-const COLLAPSE_PARTS: readonly CollapsePart[] = ["codes", "banners", "videos", "socials"];
+const COLLAPSE_PARTS: readonly CollapsePart[] = ["soon", "codes", "banners", "videos", "socials"];
 
 export const DEFAULT_PARAMS: PreviewParams = {
   scenario: "normal",

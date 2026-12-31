@@ -47,3 +47,11 @@ export function gradientFor(title: string): string {
   const hue2 = (hue + 30 + (h3 % 60)) % 360;
   return `linear-gradient(135deg, hsl(${hue} ${sat}% ${light}%), hsl(${hue2} ${sat + 8}% ${light + 22}%))`;
 }
+
+/** Цвет плашки с буквой вместо значка выводится из названия устойчиво: одна и та же игра всегда
+ *  получает один и тот же цвет, и соседние игры не сливаются. */
+export function tintOf(title: string): string {
+  let hash = 0;
+  for (const ch of title) hash = (hash * 31 + ch.charCodeAt(0)) % 360;
+  return `hsl(${hash} 42% 34%)`;
+}

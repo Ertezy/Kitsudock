@@ -8,7 +8,7 @@ import { useT } from "../../i18n";
 export const FoldedContext = createContext(false);
 
 interface Props {
-  part: "codes" | "banners" | "videos";
+  part: "soon" | "codes" | "banners" | "videos";
   title: string;
   /** Счётчик в заголовке; нет — заголовок без числа. */
   count?: number;

@@ -60,8 +60,9 @@ export const zh: Dictionary = {
     soonIn: (time: string) => `即将开启 · ${time}后`,
     videos: "视频",
     premiere: "首映",
-    collapse: { codes: "收起兑换码", banners: "收起卡池", videos: "收起视频" },
-    expand: { codes: "展开兑换码", banners: "展开卡池", videos: "展开视频" },
+    soonElsewhere: "其他游戏即将结束",
+    collapse: { soon: "收起其他游戏", codes: "收起兑换码", banners: "收起卡池", videos: "收起视频" },
+    expand: { soon: "展开其他游戏", codes: "展开兑换码", banners: "展开卡池", videos: "展开视频" },
   },
   main: {
     launch: {

@@ -6,6 +6,7 @@ afterEach(() => setCollapsedAll(NOTHING_COLLAPSED));
 describe("asCollapsed", () => {
   it("ответ моста читается как есть", () => {
     expect(asCollapsed({ codes: true, banners: false, videos: true, socials: true })).toEqual({
+      soon: false,
       codes: true,
       banners: false,
       videos: true,
@@ -22,7 +23,7 @@ describe("asCollapsed", () => {
   });
 
   it("по умолчанию развёрнуто всё", () => {
-    expect(Object.values(NOTHING_COLLAPSED)).toEqual([false, false, false, false]);
+    expect(Object.values(NOTHING_COLLAPSED)).toEqual([false, false, false, false, false]);
   });
 });
 

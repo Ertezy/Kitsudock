@@ -61,8 +61,9 @@ export const ko: Dictionary = {
     soonIn: (time: string) => `곧 시작 · ${time} 후`,
     videos: "영상",
     premiere: "최초 공개",
-    collapse: { codes: "코드 접기", banners: "배너 접기", videos: "영상 접기" },
-    expand: { codes: "코드 펼치기", banners: "배너 펼치기", videos: "영상 펼치기" },
+    soonElsewhere: "다른 게임에서 곧 종료",
+    collapse: { soon: "다른 게임 접기", codes: "코드 접기", banners: "배너 접기", videos: "영상 접기" },
+    expand: { soon: "다른 게임 펼치기", codes: "코드 펼치기", banners: "배너 펼치기", videos: "영상 펼치기" },
   },
   main: {
     launch: {

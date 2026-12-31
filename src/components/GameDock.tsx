@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { motionOn, subscribeMotion } from "../lib/motion";
 import { glassScale, nearness, shifts } from "../lib/dock";
+import { tintOf } from "../lib/gradient";
 import { useNow } from "../lib/now";
 import { codeBadges, useDockCodes, useRedeemed } from "../lib/redeemed";
 import { useT } from "../i18n";
@@ -17,14 +18,6 @@ interface Props {
 
 /** Докуда достаёт увеличение, в пикселях от курсора до центра иконки. */
 const REACH = 110;
-
-/** Цвет заглушки выводится из названия устойчиво: одна и та же игра всегда
- *  получает один и тот же цвет, и соседние игры не сливаются. */
-function tintOf(title: string): string {
-  let hash = 0;
-  for (const ch of title) hash = (hash * 31 + ch.charCodeAt(0)) % 360;
-  return `hsl(${hash} 42% 34%)`;
-}
 
 /** Ряд в покое: центры иконок, левый край ряда на экране, полный прирост одной
  *  иконки и ширина подложки — всё в точках. */

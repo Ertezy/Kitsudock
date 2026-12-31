@@ -197,6 +197,8 @@ pub enum VideoLanguage {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Collapsed {
+    /// Сроки в других играх.
+    pub soon: bool,
     pub codes: bool,
     pub banners: bool,
     pub videos: bool,
@@ -209,6 +211,7 @@ pub struct Collapsed {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Fold {
+    Soon,
     Codes,
     Banners,
     Videos,
@@ -218,6 +221,7 @@ pub enum Fold {
 impl Collapsed {
     pub fn set(&mut self, fold: Fold, collapsed: bool) {
         let field = match fold {
+            Fold::Soon => &mut self.soon,
             Fold::Codes => &mut self.codes,
             Fold::Banners => &mut self.banners,
             Fold::Videos => &mut self.videos,
@@ -1619,12 +1623,12 @@ mod tests {
         assert_eq!(fold, Fold::Videos);
         assert!(serde_json::from_str::<Fold>("\"everything\"").is_err());
         let mut folds = Collapsed::default();
-        for f in [Fold::Codes, Fold::Banners, Fold::Videos, Fold::Socials] {
+        for f in [Fold::Soon, Fold::Codes, Fold::Banners, Fold::Videos, Fold::Socials] {
             folds.set(f, true);
         }
         assert_eq!(
             serde_json::to_value(folds).unwrap(),
-            serde_json::json!({ "codes": true, "banners": true, "videos": true, "socials": true })
+            serde_json::json!({ "soon": true, "codes": true, "banners": true, "videos": true, "socials": true })
         );
     }
 

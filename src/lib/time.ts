@@ -58,6 +58,14 @@ export function codeTimer(
   return p.expiresIn(timeLeft(code.expiresAt, nowSec, lang));
 }
 
+/** Сколько осталось, без слов вокруг: «3 ч 52 мин», «2 дня». Известна только
+ *  дата — в последние сутки называет день, как и `codeTimer`. */
+export function shortLeft(untilSec: number, dayOnly: boolean, nowSec: number, lang: Lang): string {
+  return dayOnly && burnsToday(untilSec, nowSec)
+    ? relativeDays(lang, calendarDaysBetween(nowSec, untilSec))
+    : timeLeft(untilSec, nowSec, lang);
+}
+
 /** Сгорает ли код в ближайшие сутки. Уже истёкшие — нет. */
 export function burnsToday(untilSec: number, nowSec: number): boolean {
   const left = untilSec - nowSec;
