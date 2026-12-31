@@ -430,7 +430,7 @@ for (const [themeName, overrides] of THEMES) describe(`читаемость па
       get,
       grain: grainVeil(rawCss, get),
       labelOpacity: labelOpacity(rawCss),
-      surfaces: { bg, glass, card, burning, accent, settingsCard, hoveredRow, hoveredOption, segmentedTrack, segmentedTrackOnBg, copyFailed, plateOnArt, errorOnArt, bannerFoot, socialOnArt, hoveredSocial },
+      surfaces: { premiere: get("--premiere"), bg, glass, card, burning, accent, settingsCard, hoveredRow, hoveredOption, segmentedTrack, segmentedTrackOnBg, copyFailed, plateOnArt, errorOnArt, bannerFoot, socialOnArt, hoveredSocial },
     };
   };
 
@@ -457,6 +457,7 @@ for (const [themeName, overrides] of THEMES) describe(`читаемость па
     ["цвет действия как текст на горящей карточке кода", "--accent", "burning"],
     ["цвет опасного на стекле", "--danger", "glass"],
     ["текст действия на акценте", "--accent-ink", "accent"],
+    ["метка премьеры на превью видео", colourToken(ruleValue(rawCss, ".video-badge.premiere", "color")), "premiere"],
     ["приглушённый текст на строке настроек под курсором", "--ink-dim", "hoveredRow"],
     ["самый тихий текст на строке настроек под курсором", "--ink-faint", "hoveredRow"],
     ["приглушённый текст на варианте выбора под курсором", "--ink-dim", "hoveredOption"],
@@ -496,6 +497,17 @@ for (const [themeName, overrides] of THEMES) describe(`читаемость па
     expect(contrast(warn, surfaces.settingsCard)).toBeGreaterThanOrEqual(4.5);
     expect(underGrain(warn, surfaces.settingsCard, grain)).toBeGreaterThanOrEqual(4.5);
   });
+
+  // Картинка под текстом бывает любой, поэтому держит его тёмная тень, а не
+  // подложка: сам текст обязан быть светлым в любой теме.
+  it.each([".banner-names", ".banner-rarity", ".dock-letter", ".img-fallback-text"])(
+    "текст прямо на картинке светлый в любой теме: %s",
+    (selector) => {
+      const { get } = palette();
+      const text = over(get(colourToken(ruleValue(rawCss, selector, "color"))), [6, 1, 9, 1]);
+      expect(contrast(text, [6, 1, 9, 1])).toBeGreaterThanOrEqual(4.5);
+    },
+  );
 
   it("зерно светлое и еле заметное: 3–4 % цвета текста", () => {
     const { get, grain } = palette();

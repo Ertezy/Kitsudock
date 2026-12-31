@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { asTheme, colorsOf, DEFAULT_THEME, isHex, PRESETS, tokensFor } from "./theme";
+import { asTheme, colorsOf, DEFAULT_THEME, isHex, PRESETS, SWATCHES, tokensFor } from "./theme";
 
 describe("тема из конфига", () => {
   it("незнакомое — тёмная тема без своих цветов", () => {
@@ -24,6 +24,20 @@ describe("цвета темы", () => {
     expect(colorsOf({ mode: "light", colors: { accent: "#6aa8ff" } })).toEqual({ ...PRESETS.light, accent: "#6aa8ff" });
   });
 
+  it("свой фон приносит цвета под свою яркость: на светлом — тёмный текст, и наоборот", () => {
+    expect(colorsOf({ mode: "dark", colors: { bg: "#e4d9eb" } })).toEqual({ ...PRESETS.light, bg: "#e4d9eb" });
+    expect(colorsOf({ mode: "light", colors: { bg: "#1b1f2a" } })).toEqual({ ...PRESETS.dark, bg: "#1b1f2a" });
+  });
+
+  it("выбранный самим текст остаётся своим и на светлом фоне", () => {
+    expect(colorsOf({ mode: "dark", colors: { bg: "#ffffff", text: "#123456" } }).text).toBe("#123456");
+  });
+
+  it("цвета текста на картинках тема не трогает", () => {
+    const tokens = Object.keys(tokensFor(PRESETS.light));
+    for (const name of ["--on-art", "--on-art-content", "--fallback-ink", "--shadow-text"]) expect(tokens).not.toContain(name);
+  });
+
   it("тёмная тема даёт те же основные токены, что палитра в стилях", () => {
     const tokens = tokensFor(PRESETS.dark);
     expect(tokens["--bg"]).toBe("#0f0a12");
@@ -35,6 +49,20 @@ describe("цвета темы", () => {
   it("надпись на кнопке PLAY тёмная на светлом акценте и белая на тёмном", () => {
     expect(tokensFor({ ...PRESETS.dark, accent: "#ffd166" })["--accent-ink"]).not.toBe("#ffffff");
     expect(tokensFor({ ...PRESETS.dark, accent: "#1b1f2a" })["--accent-ink"]).toBe("#ffffff");
+  });
+
+  it("надпись на кнопке PLAY читается на любом готовом цвете", () => {
+    const lum = (hex: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => {
+        const s = parseInt(hex.slice(i, i + 2), 16) / 255;
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    for (const accent of SWATCHES) {
+      const [hi, lo] = [lum(accent), lum(tokensFor({ ...PRESETS.dark, accent })["--accent-ink"])].sort((x, y) => y - x);
+      expect((hi + 0.05) / (lo + 0.05), accent).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   it("подложки светлеют вместе с фоном: свой светлый фон в тёмной теме — светлые подложки", () => {

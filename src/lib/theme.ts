@@ -77,8 +77,17 @@ export function shadeOf(mode: Mode): Shade {
   return mode === "system" ? systemShade() : mode;
 }
 
+/** Светлый это фон или тёмный — по его яркости. */
+function shadeOfBg(bg: string): Shade {
+  return luminance(bg) > 0.4 ? "light" : "dark";
+}
+
+/** Цвета на экране: свои поверх готовых. Готовые берутся под яркость фона, а не
+ *  под выбранную тему: свой светлый фон в тёмной теме приносит и тёмный текст —
+ *  иначе надписи и кнопка сброса слились бы с фоном. */
 export function colorsOf(t: Theme): Colors {
-  return { ...PRESETS[shadeOf(t.mode)], ...t.colors };
+  const bg = t.colors.bg ?? PRESETS[shadeOf(t.mode)].bg;
+  return { ...PRESETS[shadeOfBg(bg)], ...t.colors, bg };
 }
 
 function rgb(hex: string): [number, number, number] {
@@ -106,12 +115,22 @@ function luminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** Надпись на цвете действия: белая или тёмная в его тон — та, что читается лучше. */
+function inkOn(accent: string): string {
+  const dark = mix(accent, "#000000", 0.82);
+  return contrast(accent, dark) > contrast(accent, "#ffffff") ? dark : "#ffffff";
+}
+
 /** Все токены палитры из крупных цветов. Светлый фон или тёмный — решает
  *  яркость фона, а не выбранная тема: свой тёмный фон в светлой теме даёт
  *  тёмные подложки. */
 export function tokensFor(c: Colors): Record<string, string> {
-  const light = luminance(c.bg) > 0.4;
-  const onAccent = luminance(c.accent) > 0.35 ? mix(c.accent, "#000000", 0.82) : "#ffffff";
+  const light = shadeOfBg(c.bg) === "light";
   return {
     "--bg": c.bg,
     "--glass": alpha(c.panel, light ? 0.72 : 0.55),
@@ -122,7 +141,7 @@ export function tokensFor(c: Colors): Record<string, string> {
     "--ink-dim": alpha(c.text, light ? 0.72 : 0.64),
     "--ink-faint": alpha(c.text, light ? 0.66 : 0.58),
     "--accent": c.accent,
-    "--accent-ink": onAccent,
+    "--accent-ink": inkOn(c.accent),
     "--content": c.content,
     "--content-soft": mix(c.content, c.bg, 0.15),
     // Подпись раздела приглушена прозрачностью; на светлом она ближе к тексту.
@@ -133,7 +152,6 @@ export function tokensFor(c: Colors): Record<string, string> {
     "--dot": alpha(c.text, 0.25),
     "--dot-dim": alpha(c.text, 0.12),
     "--scrollbar": alpha(c.text, 0.22),
-    "--fallback-ink": alpha(c.text, 0.55),
     "--skeleton": alpha(c.text, 0.08),
     "--hover": alpha(c.text, 0.06),
     "--plate": alpha(c.bg, 0.66),
@@ -141,7 +159,6 @@ export function tokensFor(c: Colors): Record<string, string> {
     "--plate-strong": alpha(c.bg, 0.7),
     "--plate-badge": alpha(c.bg, 0.75),
     "--glass-edge": `inset 0 1px 0 ${alpha(light ? "#ffffff" : c.text, light ? 0.5 : 0.07)}`,
-    "--shadow-text": `0 2px 8px ${alpha(c.bg, 0.6)}`,
   };
 }
 
@@ -150,7 +167,7 @@ const PAINTED = Object.keys(tokensFor(PRESETS.dark));
 function paint() {
   const root = document.documentElement;
   const colors = colorsOf(theme);
-  const shade = luminance(colors.bg) > 0.4 ? "light" : "dark";
+  const shade = shadeOfBg(colors.bg);
   root.dataset.shade = shade;
   root.style.colorScheme = shade;
   // Тёмная тема без своих цветов — палитра из стилей как есть.
@@ -202,10 +219,9 @@ export function startTheme() {
   paint();
   if (typeof matchMedia === "function") {
     matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => {
-      if (theme.mode === "system") {
-        paint();
-        for (const l of listeners) l();
-      }
+      // Новый объект, а не прежний: иначе экран настроек не увидел бы перемены
+      // и показывал бы цвета прошлой темы.
+      if (theme.mode === "system") show({ ...theme });
     });
   }
 }

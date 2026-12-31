@@ -121,7 +121,17 @@ export default function ColorPicker({ value, label, hexLabel, onChange }: Props)
         <span className="color-dot" style={{ background: value }} aria-hidden="true" />
         <span className="color-code">{value}</span>
       </button>
-      <div className={open ? "color-panel is-open" : "color-panel"} ref={panel} id={id} role="dialog" aria-label={label}>
+      {/* Панель принимает фокус сама (`tabIndex`): квадрат и полоса его не берут,
+          и без этого нажатие на них уводило бы фокус в никуда — выбор
+          закрывался бы от первого же касания, а Esc до него не доходил. */}
+      <div
+        className={open ? "color-panel is-open" : "color-panel"}
+        ref={panel}
+        id={id}
+        role="dialog"
+        aria-label={label}
+        tabIndex={-1}
+      >
         <div
           className="color-area"
           style={{ backgroundColor: toHex({ h: hsv.h, s: 1, v: 1 }) }}

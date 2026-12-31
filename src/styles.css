@@ -64,19 +64,25 @@
   --premiere: #c23345;
 
   /* Светлое поверх тёмного: дорожка полосы баннера и кольца часиков сроков,
-     точки карусели (обычная и будущего баннера), полоса прокрутки,
-     подпись-заглушка вместо картинки. */
+     точки карусели (обычная и будущего баннера), полоса прокрутки. */
   --track: rgba(247, 241, 249, 0.14);
   --dot: rgba(247, 241, 249, 0.25);
   --dot-dim: rgba(247, 241, 249, 0.12);
   --scrollbar: rgba(247, 241, 249, 0.22);
-  --fallback-ink: rgba(247, 241, 249, 0.55);
   /* Заглушки панели, пока грузятся данные и картинки: еле светлее стекла. */
   --skeleton: rgba(247, 241, 249, 0.08);
   /* Подсветка строки, вкладки или варианта под курсором — слой, который
      проявляется прозрачностью. Тоньше заглушки: даже самый тихий текст на
      подсвеченной строке не ниже 4.5:1 (`src/paletteContrast.test.ts`). */
   --hover: rgba(247, 241, 249, 0.06);
+
+  /* Текст прямо на картинке и на цветной плашке: имя персонажа на баннере, метка
+     премьеры, буква вместо значка, подпись вместо картинки. Под ним всегда
+     тёмное или насыщенное, какой бы ни была тема, поэтому цвета здесь
+     постоянные — тема их не меняет (`lib/theme.ts`). */
+  --on-art: #f7f1f9;
+  --on-art-content: #e4a6c9;
+  --fallback-ink: rgba(247, 241, 249, 0.55);
 
   /* Тёмные подложки поверх арта: мелкий текст и значки на картинке читаются на
      любом фоне. Подпись над кнопкой PLAY; стрелки карусели в покое и под
@@ -1704,7 +1710,7 @@ body::after {
   font-weight: 600;
   line-height: 1;
   font-size: calc(var(--dock-size) * 0.43);
-  color: var(--ink);
+  color: var(--on-art);
 }
 
 .dock-item.missing .dock-icon {
@@ -2148,10 +2154,11 @@ body::after {
 
 .banner-names {
   position: absolute; left: 10px; bottom: 8px;
+  color: var(--on-art);
   text-shadow: var(--shadow-text);
 }
 .banner-who { font-size: var(--text-md); font-weight: 600; }
-.banner-rarity { font-size: var(--text-xs); color: var(--content); }
+.banner-rarity { font-size: var(--text-xs); color: var(--on-art-content); }
 
 .banner-foot { padding: 8px 10px 9px; background: var(--card); }
 .banner-bar { height: 4px; border-radius: var(--r-pill); background: var(--track); overflow: hidden; }
@@ -2273,7 +2280,7 @@ body::after {
   padding: 1px 5px; font-size: var(--text-xs); letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
 }
-.video-badge.premiere { background: var(--premiere); }
+.video-badge.premiere { background: var(--premiere); color: var(--on-art); }
 
 /* Слово из данных без пробелов должно переноситься, а не раздвигать панель. */
 .video-title { font-size: var(--text-sm); margin-top: 6px; line-height: 1.35; overflow-wrap: anywhere; }
