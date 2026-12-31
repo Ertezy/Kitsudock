@@ -29,13 +29,15 @@ const STAGING_FILE: &str = "config.json.migrating";
 /// Делает это не более одного раза и ничего не затирает: если в новой папке
 /// конфиг уже есть (перенос состоялся раньше или человек уже пользуется новой
 /// версией), либо в старой его нет (чистая установка), возвращает `Ok(false)`
-/// и ничего не трогает. Новая папка создаётся, если её ещё нет. Старая папка
+/// и ничего не трогает. Конфиг, с которым экран первого запуска ещё не пройден,
+/// не в счёт: его приложение пишет само при первом же старте, и сорвавшийся
+/// перенос иначе не повторился бы никогда. Новая папка создаётся, если её ещё нет. Старая папка
 /// остаётся как была: её можно удалить вручную, а откат на старую версию
 /// сохранит прежние настройки.
 pub fn copy_old_config(old_dir: &Path, new_dir: &Path) -> io::Result<bool> {
     let old_config = old_dir.join(CONFIG_FILE);
     let new_config = new_dir.join(CONFIG_FILE);
-    if new_config.exists() || !old_config.is_file() {
+    if !old_config.is_file() || (new_config.exists() && !(not_set_up(&new_config) && !not_set_up(&old_config))) {
         return Ok(false);
     }
     fs::create_dir_all(new_dir)?;
@@ -51,6 +53,13 @@ pub fn copy_old_config(old_dir: &Path, new_dir: &Path) -> io::Result<bool> {
         return Err(e);
     }
     Ok(true)
+}
+
+/// Настройки, с которыми экран первого запуска ещё не пройден. Файл, который не
+/// прочитался, таким не считается: затирать непонятное нельзя.
+fn not_set_up(config: &Path) -> bool {
+    let read = fs::read(config).ok().and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok());
+    read.is_some_and(|v| v.get("seeded").and_then(|s| s.as_bool()) == Some(false))
 }
 
 /// Папка настроек старой установки по папке новой: рядом, в том же
@@ -114,6 +123,34 @@ mod tests {
         assert_eq!(std::fs::read(new.join("config.json")).unwrap(), br#"{"version":3}"#);
         // Старая папка не тронута.
         assert_eq!(std::fs::read(old.join("config.json")).unwrap(), br#"{"version":3}"#);
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn a_failed_copy_is_retried_until_the_first_run_is_over() {
+        let root = tempdir("retry");
+        let (old, new) = (root.join("old"), root.join("new"));
+        std::fs::create_dir_all(&old).unwrap();
+        std::fs::create_dir_all(&new).unwrap();
+        let used = br#"{"version":3,"seeded":true,"language":"ru"}"#;
+        let untouched = br#"{"version":3,"seeded":false}"#;
+        let put = |dir: &Path, text: &[u8]| std::fs::write(dir.join("config.json"), text).unwrap();
+
+        // Перенос сорвался, а приложение уже записало свой нетронутый конфиг.
+        put(&old, used);
+        put(&new, untouched);
+        assert!(copy_old_config(&old, &new).unwrap());
+        assert_eq!(std::fs::read(new.join("config.json")).unwrap(), used);
+
+        // Своё не затирается: ни настроенное, ни непонятное, ни таким же пустым.
+        for own in [&br#"{"version":3,"seeded":true}"#[..], &b"broken"[..]] {
+            put(&new, own);
+            assert!(!copy_old_config(&old, &new).unwrap());
+            assert_eq!(std::fs::read(new.join("config.json")).unwrap(), own);
+        }
+        put(&old, untouched);
+        put(&new, untouched);
+        assert!(!copy_old_config(&old, &new).unwrap());
         let _ = std::fs::remove_dir_all(&root);
     }
 
