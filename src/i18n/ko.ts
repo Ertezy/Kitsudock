@@ -264,7 +264,8 @@ export const ko: Dictionary = {
       shown: "패널에 일일 임무 표시",
       shownHint: "일일 임무를 마친 게임을 표시하세요. 표시는 서버 시간 4:00에 저절로 지워집니다.",
       serverHint: (t: string) => `서버. ${t} 후 초기화.`,
-      servers: { europe: "유럽", america: "아메리카", asia: "아시아" },
+      offHint: "일일 임무에 표시하지 않습니다.",
+      servers: { off: "없음", europe: "유럽", america: "아메리카", asia: "아시아" },
     },
     behaviour: {
       closeToTray: "창을 닫으면 트레이로 숨기기",

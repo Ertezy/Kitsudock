@@ -1,6 +1,6 @@
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { api } from "../../lib/api";
-import { isDone, markDaily, nextReset, serverOf, useDailies } from "../../lib/dailies";
+import { isDone, markDaily, nextReset, serverOf, trackingOf, useDailies } from "../../lib/dailies";
 import { tintOf } from "../../lib/gradient";
 import { timeLeft } from "../../lib/time";
 import { useLang, useT } from "../../i18n";
@@ -13,14 +13,15 @@ interface Props {
 }
 
 /**
- * Ежедневки всех игр одной строкой: щелчок по значку — «на сегодня сделано».
+ * Ежедневки игр, за которыми следят (`trackingOf`), одной строкой: щелчок по значку — «на сегодня сделано».
  * Отметки снимаются сами, когда на сервере игры начинается новый день
  * (`lib/dailies.ts`). Под значками — ближайший сброс среди этих игр.
  */
-export default function DailiesRow({ games, nowSec }: Props) {
+export default function DailiesRow({ games: all, nowSec }: Props) {
   const lang = useLang();
   const t = useT();
   const dailies = useDailies();
+  const games = all.filter((g) => trackingOf(dailies, g) !== "off");
   if (!dailies.shown || games.length === 0) return null;
 
   const left = games.filter((g) => !isDone(dailies, g.id, nowSec)).length;

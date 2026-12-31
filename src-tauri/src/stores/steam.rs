@@ -58,6 +58,11 @@ pub fn library_roots_from_vdf(vdf_text: &str, steam_root: &Path) -> Vec<PathBuf>
     roots
 }
 
+/// Записи библиотеки Steam, которые играми не являются: «Steamworks Common
+/// Redistributables» — служебные файлы, Steam ставит их сам, запускать там
+/// нечего.
+const NOT_GAMES: [u32; 1] = [228_980];
+
 /// Одна игра из содержимого `appmanifest_*.acf`.
 /// `library` — корень библиотеки, то есть папка, содержащая `steamapps`.
 pub fn game_from_manifest(acf_text: &str, library: &Path) -> Option<InstalledGame> {
@@ -137,7 +142,7 @@ fn installed_in(steam_roots: &[PathBuf]) -> Vec<InstalledGame> {
                 };
                 if let Some(game) = game_from_manifest(&text, &library) {
                     if let Launch::Steam { appid } = game.launch {
-                        if seen_appids.insert(appid) {
+                        if !NOT_GAMES.contains(&appid) && seen_appids.insert(appid) {
                             games.push(game);
                         }
                     }
@@ -250,6 +255,8 @@ mod tests {
         std::fs::write(root.join("steamapps").join("appmanifest_1.acf"), acf(1, 0)).unwrap();
         std::fs::write(root.join("steamapps").join("appmanifest_2.acf"), acf(2, big)).unwrap();
         std::fs::write(other.join("steamapps").join("appmanifest_3.acf"), acf(3, 0)).unwrap();
+        // Служебные файлы Steam лежат рядом с играми, но в список не попадают.
+        std::fs::write(root.join("steamapps").join("appmanifest_228980.acf"), acf(228_980, 0)).unwrap();
         let vdf_path = root.join("steamapps").join("libraryfolders.vdf");
         let roots = [root.clone()];
 

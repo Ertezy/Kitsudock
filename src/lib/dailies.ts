@@ -11,6 +11,10 @@ const DAY = 86400;
 export type Server = "europe" | "america" | "asia";
 export const SERVERS: readonly Server[] = ["europe", "america", "asia"];
 
+/** Выбор в настройках: сервер или «не следить». */
+export type Tracking = Server | "off";
+export const TRACKINGS: readonly Tracking[] = ["off", ...SERVERS];
+
 /** Сдвиг часов сервера от UTC. Летнего времени у серверов нет. */
 const UTC_OFFSET: Record<Server, number> = { europe: 1, america: -5, asia: 8 };
 
@@ -22,8 +26,8 @@ export interface Dailies {
   shown: boolean;
   /** Когда отмечено, unix-секунды; ключ — игра дока. */
   done: Record<string, number>;
-  /** Выбранный сервер игры; нет — угадывается по часовому поясу. */
-  servers: Record<string, Server>;
+  /** Что выбрано для игры; нет записи — решает `trackingOf`. */
+  servers: Record<string, Tracking>;
 }
 
 export const NO_DAILIES: Dailies = { shown: true, done: {}, servers: {} };
@@ -38,7 +42,7 @@ export function asDailies(raw: unknown): Dailies {
   return {
     shown: r.shown !== false,
     done: Object.fromEntries(entriesOf(r.done).filter((e): e is [string, number] => typeof e[1] === "number")),
-    servers: Object.fromEntries(entriesOf(r.servers).filter((e): e is [string, Server] => SERVERS.includes(e[1] as Server))),
+    servers: Object.fromEntries(entriesOf(r.servers).filter((e): e is [string, Tracking] => TRACKINGS.includes(e[1] as Tracking))),
   };
 }
 
@@ -62,8 +66,19 @@ export function guessServer(east: number): Server {
   return east < 6 ? "europe" : "asia";
 }
 
+/**
+ * Следить ли за игрой и по часам какого сервера. Пока человек не выбрал: за
+ * играми, по которым есть данные, — да; остальное (`contentId` пуст) чаще всего
+ * обычные игры без ежедневок, и звать их делать незачем.
+ */
+export function trackingOf(d: Dailies, game: { id: string; contentId: string | null }): Tracking {
+  return d.servers[game.id] ?? (game.contentId === null ? "off" : guessServer(-new Date().getTimezoneOffset() / 60));
+}
+
+/** Сервер игры, за которой следят. */
 export function serverOf(d: Dailies, gameId: string): Server {
-  return d.servers[gameId] ?? guessServer(-new Date().getTimezoneOffset() / 60);
+  const chosen = d.servers[gameId];
+  return chosen === undefined || chosen === "off" ? guessServer(-new Date().getTimezoneOffset() / 60) : chosen;
 }
 
 /** Отметка годна только внутри текущего игрового дня. Время из будущего — след

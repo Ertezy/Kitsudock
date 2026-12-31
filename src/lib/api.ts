@@ -5,7 +5,7 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import type { About, AppConfig, Behaviour, FoundGame, GameView, HubData, LaunchWay } from "../types";
 import { currentT, type Lang, type VideoLang } from "../i18n";
 import type { CollapsePart } from "./collapse";
-import type { Server } from "./dailies";
+import type { Tracking } from "./dailies";
 import type { Mode, Theme } from "./theme";
 
 /**
@@ -93,7 +93,7 @@ export const api = {
   /** `at` — когда отмечено; `null` снимает отметку. */
   setDaily: (gameId: string, at: number | null) => invoke<void>("set_daily", { gameId, at }),
   setDailiesShown: (shown: boolean) => invoke<void>("set_dailies_shown", { shown }),
-  setDailyServer: (gameId: string, server: Server) => invoke<void>("set_daily_server", { gameId, server }),
+  setDailyServer: (gameId: string, server: Tracking) => invoke<void>("set_daily_server", { gameId, server }),
 
   /** Сохранить настройки в файл. */
   exportSettings: (path: string) => invoke<void>("export_settings", { path }),

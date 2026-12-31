@@ -286,7 +286,8 @@ export const en = {
       shown: "Dailies on the panel",
       shownHint: "Mark each game when you've done its dailies. Marks clear themselves at 4:00 server time.",
       serverHint: (t: string) => `Server. Resets in ${t}.`,
-      servers: { europe: "Europe", america: "America", asia: "Asia" },
+      offHint: "Not shown in dailies.",
+      servers: { off: "None", europe: "Europe", america: "America", asia: "Asia" },
     },
     behaviour: {
       closeToTray: "Closing the window hides it to the tray",

@@ -227,9 +227,11 @@ export default function App() {
   useEffect(() => watchWindowActivity(), []);
 
   // Экран первого запуска закрывается — список игр мог измениться.
-  const finishFirstRun = useCallback(() => {
+  // Сначала список, потом экран: иначе панель на миг сказала бы «игр пока нет»
+  // тому, кто только что их добавил.
+  const finishFirstRun = useCallback(async () => {
+    await load();
     setScreen("main");
-    void load();
   }, [load]);
 
   const selected = games.find((g) => g.id === selectedId) ?? games[0] ?? null;

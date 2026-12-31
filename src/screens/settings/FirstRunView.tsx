@@ -9,7 +9,8 @@ import EmptyState from "../../components/EmptyState";
 import type { FoundGame } from "../../types";
 
 interface Props {
-  onDone: () => void;
+  /** Экран больше не нужен. Кнопки ждут, пока вызывающий всё подготовит. */
+  onDone: () => void | Promise<void>;
 }
 
 export default function FirstRunView({ onDone }: Props) {
@@ -82,7 +83,7 @@ export default function FirstRunView({ onDone }: Props) {
   // осознанный выбор, и повторно спрашивать нельзя.
   const markSeededAndClose = async () => {
     await api.markSeeded();
-    onDone();
+    await onDone();
   };
 
   // Отметка пишется в конфиг, а на этом экране нет ни кнопки «назад», ни
@@ -179,8 +180,10 @@ export default function FirstRunView({ onDone }: Props) {
                   try {
                     // Установка ищется по ключу из того же поиска, что
                     // заполнил список.
+                    // Порядок — как на экране: он станет порядком в доке, и первой
+                    // откроется игра, по которой есть коды и баннеры.
                     await addChecked(
-                      scanned,
+                      [...known, ...rest],
                       checked,
                       (g) => api.addGameFromScan(g.key, g.title),
                       markAdded,

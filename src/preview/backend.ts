@@ -9,7 +9,7 @@ import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import type { About, AppConfig, AppRelease, Behaviour, FoundGame, GameView, HubData, LaunchWay } from "../types";
 import type { Lang, VideoLang } from "../i18n/native";
 import type { CollapsePart, Collapsed } from "../lib/collapse";
-import type { Dailies, Server } from "../lib/dailies";
+import type { Dailies, Tracking } from "../lib/dailies";
 import { artFromUrl } from "./art";
 import { baseArt, gameFromScan, makeGames, makeHub, makeScan, ownArt, ownIcon } from "./data";
 
@@ -443,7 +443,7 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
       return null;
     },
     set_daily_server: ({ gameId, server }) => {
-      state.dailies.servers[String(gameId)] = server as Server;
+      state.dailies.servers[String(gameId)] = server as Tracking;
       return null;
     },
     export_settings: () => null,

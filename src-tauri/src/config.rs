@@ -321,6 +321,8 @@ pub enum Server {
     Europe,
     America,
     Asia,
+    /// Не следить за этой игрой: ежедневок в ней нет или они не нужны.
+    Off,
 }
 
 /// Ежедневки: показывать ли раздел, когда какая игра отмечена (unix-секунды) и
@@ -1493,11 +1495,11 @@ mod tests {
         assert_eq!(read(serde_json::json!({ "version": 3, "dailies": 7 })), Dailies::default());
         let kept = read(serde_json::json!({
             "version": 3,
-            "dailies": { "shown": false, "done": { "hsr": 100, "zzz": "x" }, "servers": { "hsr": "asia", "zzz": "mars" } }
+            "dailies": { "shown": false, "done": { "hsr": 100, "zzz": "x" }, "servers": { "hsr": "asia", "zzz": "mars", "dota": "off" } }
         }));
         assert!(!kept.shown);
         assert_eq!(kept.done, BTreeMap::from([("hsr".to_string(), 100)]));
-        assert_eq!(kept.servers, BTreeMap::from([("hsr".to_string(), Server::Asia)]));
+        assert_eq!(kept.servers, BTreeMap::from([("dota".to_string(), Server::Off), ("hsr".to_string(), Server::Asia)]));
         let cfg = AppConfig { dailies: kept.clone(), ..AppConfig::default() };
         assert_eq!(read(serde_json::to_value(&cfg).unwrap()), kept);
     }

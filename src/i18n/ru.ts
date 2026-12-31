@@ -297,7 +297,8 @@ export const ru: Dictionary = {
       shown: "Ежедневки на панели",
       shownHint: "Отмечайте игры, где ежедневные задания уже сделаны. Отметки снимаются сами в 4:00 по времени сервера.",
       serverHint: (t: string) => `Сервер. Сброс через ${t}.`,
-      servers: { europe: "Европа", america: "Америка", asia: "Азия" },
+      offHint: "В ежедневках не показывается.",
+      servers: { off: "Нет", europe: "Европа", america: "Америка", asia: "Азия" },
     },
     behaviour: {
       closeToTray: "Крестик прячет окно в трей",

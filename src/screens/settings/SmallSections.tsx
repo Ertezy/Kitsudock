@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { confirm } from "@tauri-apps/plugin-dialog";
 import { api } from "../../lib/api";
-import { SERVERS, nextReset, serverOf, setDailiesAll, useDailies, type Server } from "../../lib/dailies";
+import { TRACKINGS, nextReset, setDailiesAll, trackingOf, useDailies, type Tracking } from "../../lib/dailies";
 import { useNow } from "../../lib/now";
 import { dataStatus } from "../../lib/panel";
 import { timeLeft } from "../../lib/time";
@@ -92,16 +92,18 @@ function DailiesCard() {
         </div>
         {dailies.shown &&
           games.map((g) => {
-            const server = serverOf(dailies, g.id);
+            const server = trackingOf(dailies, g);
             return (
               <div className="settings-row" key={g.id}>
                 <div className="settings-row-text">
                   <span className="settings-row-title">{g.title}</span>
-                  <span className="settings-row-hint">{texts.serverHint(timeLeft(nextReset(nowSec, server), nowSec, lang))}</span>
+                  <span className="settings-row-hint">
+                    {server === "off" ? texts.offHint : texts.serverHint(timeLeft(nextReset(nowSec, server), nowSec, lang))}
+                  </span>
                 </div>
                 <div className="settings-row-control">
-                  <Segmented<Server>
-                    options={SERVERS.map((value) => ({ value, label: texts.servers[value] }))}
+                  <Segmented<Tracking>
+                    options={TRACKINGS.map((value) => ({ value, label: texts.servers[value] }))}
                     value={server}
                     label={g.title}
                     onChange={(next) =>

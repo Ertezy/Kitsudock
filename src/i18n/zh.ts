@@ -262,7 +262,8 @@ export const zh: Dictionary = {
       shown: "在侧边栏显示每日任务",
       shownHint: "完成每日任务后标记对应的游戏。标记会在服务器时间 4:00 自动清除。",
       serverHint: (t: string) => `服务器。${t} 后重置。`,
-      servers: { europe: "欧洲", america: "美洲", asia: "亚洲" },
+      offHint: "不在每日任务中显示。",
+      servers: { off: "无", europe: "欧洲", america: "美洲", asia: "亚洲" },
     },
     behaviour: {
       closeToTray: "关闭窗口时隐藏到托盘",

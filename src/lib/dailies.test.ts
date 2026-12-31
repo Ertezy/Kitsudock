@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { NO_DAILIES, asDailies, dailiesNow, guessServer, isDone, lastReset, markDaily, nextReset, setDailiesAll, type Dailies } from "./dailies";
+import { NO_DAILIES, trackingOf, asDailies, dailiesNow, guessServer, isDone, lastReset, markDaily, nextReset, setDailiesAll, type Dailies } from "./dailies";
 
 const at = (iso: string) => Date.parse(iso) / 1000;
 const on = (server: "europe" | "america" | "asia", done: Record<string, number> = {}): Dailies => ({ shown: true, done, servers: { hsr: server } });
@@ -49,6 +49,17 @@ describe("сервер по часовому поясу", () => {
     expect([-8, -5, -3].map(guessServer)).toEqual(["america", "america", "america"]);
     expect([0, 1, 3, 5].map(guessServer)).toEqual(["europe", "europe", "europe", "europe"]);
     expect([7, 8, 9].map(guessServer)).toEqual(["asia", "asia", "asia"]);
+  });
+});
+
+describe("за какими играми следить", () => {
+  it("за играми с данными — сразу, за остальными — только если попросили", () => {
+    const hsr = { id: "hsr", contentId: "hsr" };
+    const dota = { id: "dota2", contentId: null };
+    expect(trackingOf(NO_DAILIES, hsr)).not.toBe("off");
+    expect(trackingOf(NO_DAILIES, dota)).toBe("off");
+    const chosen: Dailies = { ...NO_DAILIES, servers: { hsr: "off", dota2: "asia" } };
+    expect([trackingOf(chosen, hsr), trackingOf(chosen, dota)]).toEqual(["off", "asia"]);
   });
 });
 

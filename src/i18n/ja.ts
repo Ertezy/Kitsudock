@@ -263,7 +263,8 @@ export const ja: Dictionary = {
       shown: "パネルにデイリーを表示",
       shownHint: "デイリーを終えたゲームに印を付けます。印はサーバー時間の 4:00 に自動で消えます。",
       serverHint: (t: string) => `サーバー。あと ${t} でリセット。`,
-      servers: { europe: "ヨーロッパ", america: "アメリカ", asia: "アジア" },
+      offHint: "デイリーに表示しません。",
+      servers: { off: "なし", europe: "ヨーロッパ", america: "アメリカ", asia: "アジア" },
     },
     behaviour: {
       closeToTray: "ウィンドウを閉じるとトレイに隠す",
