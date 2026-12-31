@@ -4,6 +4,7 @@ import { gradientFor } from "../lib/gradient";
 import { layerFor, layerKey, type Layer } from "../lib/background";
 import { isOwnEnter, isShown, markReady, pushLayer, settleAll, settleLayer, type ArtEntry } from "../lib/artLayers";
 import { motionOn, useMotionOn } from "../lib/motion";
+import { PARK_AFTER_MS, forget, freeze, restore, unload } from "../lib/videoPark";
 import { useWindowActive } from "../lib/windowActive";
 import type { GameView } from "../types";
 
@@ -149,29 +150,60 @@ function ArtVideo({
   onReady: () => void;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const stillRef = useRef<HTMLCanvasElement>(null);
+  // Место, на котором ролик выгружен (`lib/videoPark.ts`); `null` — загружен.
+  const parkedAt = useRef<number | null>(null);
+  const src = convertFileSrc(layer.path);
 
   // Ролик не крутится впустую, пока окно в трее или свёрнуто, и стоит, пока
-  // окно не в фокусе — человек в игре.
-  // Вернулся — ролик идёт дальше с того же кадра.
+  // окно не в фокусе — человек в игре. Долго стоит — выгружается, а на его месте
+  // остаётся снимок кадра. Вернулся — ролик идёт дальше с того же кадра.
   useEffect(() => {
     const video = ref.current;
-    if (!video) return;
-    if (active) void video.play().catch(() => {});
-    else video.pause();
-  }, [active]);
+    const still = stillRef.current;
+    if (!video || !still) return;
+    if (active) {
+      const play = () => void video.play().catch(() => {});
+      if (parkedAt.current === null) {
+        play();
+        return;
+      }
+      return restore(video, src, parkedAt.current, () => {
+        parkedAt.current = null;
+        still.hidden = true;
+        forget(still);
+        play();
+      });
+    }
+    video.pause();
+    const timer = window.setTimeout(() => {
+      // Уже выгружен, а возврат оборвали на полпути: снимок прежний.
+      if (parkedAt.current === null) {
+        const time = freeze(video, still, window.devicePixelRatio);
+        if (time === null) return;
+        parkedAt.current = time;
+        still.hidden = false;
+      }
+      unload(video);
+    }, PARK_AFTER_MS);
+    return () => window.clearTimeout(timer);
+  }, [active, src]);
 
   return (
-    <video
-      ref={ref}
-      className="art-video"
-      src={convertFileSrc(layer.path)}
-      poster={layer.still ? convertFileSrc(layer.still) : undefined}
-      muted
-      loop
-      playsInline
-      autoPlay
-      onLoadedData={onReady}
-      onError={onReady}
-    />
+    <>
+      <video
+        ref={ref}
+        className="art-video"
+        src={src}
+        poster={layer.still ? convertFileSrc(layer.still) : undefined}
+        muted
+        loop
+        playsInline
+        autoPlay
+        onLoadedData={onReady}
+        onError={onReady}
+      />
+      <canvas ref={stillRef} className="art-video" hidden />
+    </>
   );
 }
