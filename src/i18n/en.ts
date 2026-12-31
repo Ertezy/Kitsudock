@@ -323,7 +323,7 @@ export const en = {
       logHint: (path: string) => `Located at ${path}. If something isn't working, attach it to your bug report.`,
       showLog: "Show log",
       feedback: "Feedback",
-      feedbackHint: "Opens GitHub in your browser; you'll need an account there. The versions of Kitsudock and Windows are filled in for you, and nothing is sent until you press the button on the page.",
+      feedbackHint: "Opens GitHub in your browser; you'll need an account there. The problem report link carries only your Kitsudock and Windows versions, and nothing is posted until you submit the form.",
       idea: "Question or idea",
       reportProblem: "Report a problem",
       disclaimer: "The app isn't affiliated with the games' developers. Names, images and other materials belong to their rights holders. Genshin Impact, Honkai: Star Rail and Zenless Zone Zero: © All rights reserved by HoYoverse.",

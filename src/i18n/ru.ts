@@ -334,7 +334,7 @@ export const ru: Dictionary = {
       logHint: (path: string) => `Лежит в ${path}. Если что-то не работает, приложите его к сообщению о проблеме.`,
       showLog: "Показать журнал",
       feedback: "Обратная связь",
-      feedbackHint: "Откроется GitHub в браузере, там нужен аккаунт. Версии Kitsudock и Windows подставятся сами; ничего не отправится, пока вы не нажмёте кнопку на странице.",
+      feedbackHint: "Откроется GitHub в браузере, там нужен аккаунт. Со ссылкой на форму передаются только версии Kitsudock и Windows, а само сообщение появится, лишь когда вы отправите форму.",
       idea: "Вопрос или идея",
       reportProblem: "Сообщить о проблеме",
       disclaimer: "Приложение не связано с разработчиками игр. Названия, изображения и другие материалы принадлежат правообладателям. Genshin Impact, Honkai: Star Rail и Zenless Zone Zero: © All rights reserved by HoYoverse.",

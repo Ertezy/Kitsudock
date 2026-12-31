@@ -301,7 +301,7 @@ export const ko: Dictionary = {
       logHint: (path: string) => `위치: ${path}. 문제가 있으면 버그 제보에 첨부해 주세요.`,
       showLog: "로그 보기",
       feedback: "피드백",
-      feedbackHint: "브라우저에서 GitHub를 엽니다. GitHub 계정이 필요합니다. Kitsudock과 Windows 버전은 자동으로 입력되며, 페이지에서 버튼을 누르기 전에는 아무것도 전송되지 않습니다.",
+      feedbackHint: "브라우저에서 GitHub를 엽니다. GitHub 계정이 필요합니다. 문제 신고 링크에는 Kitsudock과 Windows 버전만 담기며, 양식을 제출하기 전에는 아무것도 게시되지 않습니다.",
       idea: "질문 또는 아이디어",
       reportProblem: "문제 신고",
       disclaimer: "이 앱은 게임 개발사와 관련이 없습니다. 이름, 이미지 및 기타 자료의 권리는 각 권리자에게 있습니다. Genshin Impact, Honkai: Star Rail, Zenless Zone Zero: © All rights reserved by HoYoverse.",

@@ -300,7 +300,7 @@ export const ja: Dictionary = {
       logHint: (path: string) => `場所：${path}。うまく動かないときは、不具合報告に添付してください。`,
       showLog: "ログを表示",
       feedback: "フィードバック",
-      feedbackHint: "ブラウザーで GitHub を開きます。GitHub のアカウントが必要です。Kitsudock と Windows のバージョンは自動で入力され、ページのボタンを押すまで何も送信されません。",
+      feedbackHint: "ブラウザーで GitHub を開きます。GitHub のアカウントが必要です。問題報告のリンクに含まれるのは Kitsudock と Windows のバージョンだけで、フォームを送信するまで何も投稿されません。",
       idea: "質問・アイデア",
       reportProblem: "問題を報告",
       disclaimer: "このアプリはゲーム開発元とは関係ありません。名称、画像、その他の素材の権利は各権利者に帰属します。Genshin Impact、Honkai: Star Rail、Zenless Zone Zero：© All rights reserved by HoYoverse.",

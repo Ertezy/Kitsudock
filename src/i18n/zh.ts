@@ -299,7 +299,7 @@ export const zh: Dictionary = {
       logHint: (path: string) => `位于 ${path}。如果遇到问题，请在反馈时附上它。`,
       showLog: "显示日志",
       feedback: "反馈",
-      feedbackHint: "将在浏览器中打开 GitHub，需要 GitHub 账号。Kitsudock 和 Windows 的版本会自动填好；在您点击页面上的按钮之前，不会发送任何内容。",
+      feedbackHint: "将在浏览器中打开 GitHub，需要 GitHub 账号。问题反馈链接只包含 Kitsudock 和 Windows 的版本；在您提交表单之前，不会发布任何内容。",
       idea: "问题或建议",
       reportProblem: "反馈问题",
       disclaimer: "本应用与游戏开发商无关。名称、图片及其他素材归其权利人所有。Genshin Impact、Honkai: Star Rail 和 Zenless Zone Zero：© All rights reserved by HoYoverse.",
