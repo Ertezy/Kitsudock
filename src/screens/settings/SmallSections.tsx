@@ -11,6 +11,36 @@ interface Props {
   tab: "behaviour" | "data" | "about";
 }
 
+/** Подсказка: какие клавиши что делают (`lib/keys.ts`). Названия клавиш — как
+ *  на самой клавиатуре, на всех языках одинаково. */
+function Keys() {
+  const t = useT().settings.keys;
+  const rows: [string, string[]][] = [
+    [t.pick, ["1", "…", "9"]],
+    [t.step, ["←", "→"]],
+    [t.launch, ["Enter"]],
+    [t.settings, ["Ctrl", ","]],
+    [t.back, ["Esc"]],
+  ];
+  return (
+    <>
+      <div className="settings-card-caption">{t.title}</div>
+      <div className="settings-card">
+        {rows.map(([what, keys]) => (
+          <div className="settings-row" key={what}>
+            <div className="settings-row-text">
+              <span className="settings-row-title">{what}</span>
+            </div>
+            <div className="settings-row-control key-row">
+              {keys.map((k) => (k === "…" ? <span key={k}>{k}</span> : <kbd key={k}>{k}</kbd>))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
 function Behaviours() {
   const [b, setB] = useState<Behaviour | null>(null);
   const [error, setError] = useState("");
@@ -101,6 +131,7 @@ function Behaviours() {
           </div>
         </div>
       </div>
+      <Keys />
     </div>
   );
 }

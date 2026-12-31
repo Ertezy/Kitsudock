@@ -243,6 +243,14 @@ export const ko: Dictionary = {
         hex: "색상 코드",
       },
     },
+    keys: {
+      title: "키보드",
+      pick: "독 순서 번호로 게임 선택",
+      step: "이전 또는 다음 게임",
+      launch: "선택한 게임 실행",
+      settings: "설정 열기",
+      back: "설정 닫기",
+    },
     behaviour: {
       closeToTray: "창을 닫으면 트레이로 숨기기",
       closeToTrayHint: "앱은 계속 실행됩니다. 트레이 아이콘에서 창을 다시 열 수 있습니다.",

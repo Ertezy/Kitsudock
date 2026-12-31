@@ -3894,6 +3894,26 @@ select.input {
   box-shadow: 0 0 0 2px var(--ink);
 }
 
+/* Клавиши в подсказке — маленькие кнопки, как на клавиатуре. */
+.key-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-dim);
+}
+
+.key-row kbd {
+  min-width: 26px;
+  padding: 3px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
 /* Подпись над карточкой — «Language · Язык · 语言 · 言語 · 언어». */
 .settings-card-caption {
   margin: 0 0 8px;

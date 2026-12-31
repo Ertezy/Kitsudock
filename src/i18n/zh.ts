@@ -241,6 +241,14 @@ export const zh: Dictionary = {
         hex: "颜色代码",
       },
     },
+    keys: {
+      title: "键盘",
+      pick: "按游戏栏中的序号选择游戏",
+      step: "上一个或下一个游戏",
+      launch: "启动所选游戏",
+      settings: "打开设置",
+      back: "关闭设置",
+    },
     behaviour: {
       closeToTray: "关闭窗口时隐藏到托盘",
       closeToTrayHint: "应用会继续运行，可以从托盘图标重新打开窗口。",

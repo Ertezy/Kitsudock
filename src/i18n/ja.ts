@@ -242,6 +242,14 @@ export const ja: Dictionary = {
         hex: "カラーコード",
       },
     },
+    keys: {
+      title: "キーボード",
+      pick: "ドックの番号でゲームを選ぶ",
+      step: "前または次のゲーム",
+      launch: "選んだゲームを起動",
+      settings: "設定を開く",
+      back: "設定を閉じる",
+    },
     behaviour: {
       closeToTray: "ウィンドウを閉じるとトレイに隠す",
       closeToTrayHint: "アプリは動き続けます。トレイのアイコンからウィンドウを戻せます。",

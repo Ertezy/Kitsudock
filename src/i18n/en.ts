@@ -265,6 +265,14 @@ export const en = {
         hex: "Color code",
       },
     },
+    keys: {
+      title: "Keyboard",
+      pick: "Choose a game by its number in the dock",
+      step: "Previous or next game",
+      launch: "Launch the chosen game",
+      settings: "Open settings",
+      back: "Close settings",
+    },
     behaviour: {
       closeToTray: "Closing the window hides it to the tray",
       closeToTrayHint: "The app keeps running; bring the window back from the tray icon.",

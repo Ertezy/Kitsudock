@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { api } from "./lib/api";
 import { launchNote, wayChoices } from "./lib/launch";
+import { mainAction, type FocusSpot } from "./lib/keys";
 import { setMotion } from "./lib/motion";
 import { watchWindowActivity } from "./lib/windowActive";
 import { REFRESH_EVERY_MS, backgroundsKey, finishCheck, sameHub, startCheck, shouldRefreshOnShow, shouldRefreshOnOnline, type HubCheck } from "./lib/hubRefresh";
@@ -272,6 +273,38 @@ export default function App() {
     if (active && active !== document.body) return;
     mainRef.current?.querySelector<HTMLElement>(".panel-gear")?.focus({ preventScroll: true });
   }, [screen]);
+
+  // Клавиши главного экрана (`lib/keys.ts`). Запуск — нажатием самой кнопки
+  // «Играть»: пока игра запускается, она выключена, и второй раз не нажмётся.
+  useEffect(() => {
+    if (screen !== "main") return;
+    const onKey = (e: KeyboardEvent) => {
+      const active = document.activeElement;
+      const icon = active?.closest<HTMLElement>(".dock-item") ?? null;
+      const focus: FocusSpot =
+        !active || active === document.body ? "none"
+        : icon === null ? "other"
+        : icon.getAttribute("aria-current") === "true" ? "current"
+        : "dock";
+      const action = mainAction(e, focus, games.length, games.findIndex((g) => g.id === selected?.id));
+      if (action === null) return;
+      e.preventDefault();
+      if (action.kind === "settings") {
+        setScreen("settings");
+        return;
+      }
+      if (action.kind === "launch") {
+        mainRef.current?.querySelector<HTMLElement>(".play")?.click();
+        return;
+      }
+      setSelectedId(games[action.index].id);
+      // Фокус идёт за выбором, где бы ни стоял: следующий Enter должен
+      // запустить эту игру, а не нажать прежнюю иконку или шестерёнку.
+      mainRef.current?.querySelectorAll<HTMLElement>(".dock-item")[action.index]?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [screen, games, selected?.id]);
 
   if (screen === "loading") {
     return <div className="screen" />;

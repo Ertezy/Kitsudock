@@ -3,6 +3,7 @@ import GamesSection from "./settings/GamesSection";
 import LookSection from "./settings/LookSection";
 import SmallSections from "./settings/SmallSections";
 import { useSlots } from "./settings/useSlots";
+import { settingsAction } from "../lib/keys";
 import { pillPlacement } from "../lib/pill";
 import { useT } from "../i18n";
 
@@ -42,6 +43,22 @@ export default function Settings({ onClose }: Props) {
     if (active && active !== document.body) return;
     tabs.current?.querySelector<HTMLElement>(".settings-tab.active")?.focus({ preventScroll: true });
   }, []);
+
+  // Esc закрывает настройки. Открытые списки и выбор цвета забирают его себе и
+  // сюда не пускают.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const active = document.activeElement as HTMLElement | null;
+      const inField = active?.matches("select, textarea, input:not([type=checkbox])") ?? false;
+      const action = settingsAction(e, inField);
+      if (action === null) return;
+      e.preventDefault();
+      if (action === "leaveField") active?.blur();
+      else onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
 
   // Новая вкладка начинается сверху: её содержимое поднимается на место, а
   // прокрутка прежней вкладки к ней отношения не имеет. До отрисовки — без
