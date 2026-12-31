@@ -168,6 +168,7 @@ export const ko: Dictionary = {
     title: "창을 표시하지 못했습니다",
     hint: "새로고침해 보세요. 대부분 이걸로 해결됩니다. 게임과 설정은 그대로이며, 자세한 내용은 로그에 있습니다.",
     reload: "새로고침",
+    report: "문제 신고",
   },
   settings: {
     tabs: { games: "게임", look: "화면", behaviour: "동작", data: "데이터", about: "정보" },
@@ -299,6 +300,9 @@ export const ko: Dictionary = {
       log: "로그",
       logHint: (path: string) => `위치: ${path}. 문제가 있으면 버그 제보에 첨부해 주세요.`,
       showLog: "로그 보기",
+      feedback: "피드백",
+      feedbackHint: "브라우저에서 GitHub를 엽니다. GitHub 계정이 필요합니다. Kitsudock과 Windows 버전은 자동으로 입력되며, 페이지에서 버튼을 누르기 전에는 아무것도 전송되지 않습니다.",
+      idea: "질문 또는 아이디어",
       reportProblem: "문제 신고",
       disclaimer: "이 앱은 게임 개발사와 관련이 없습니다. 이름, 이미지 및 기타 자료의 권리는 각 권리자에게 있습니다. Genshin Impact, Honkai: Star Rail, Zenless Zone Zero: © All rights reserved by HoYoverse.",
     },

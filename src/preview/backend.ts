@@ -483,6 +483,7 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
     },
     get_about: (): About => ({
       version: STAND_VERSION,
+      windows: "Windows 11 25H2 (build 26200.1)",
       logPath: "C:\\Users\\you\\AppData\\Roaming\\Kitsudock\\logs",
     }),
     open_log_folder: () => null,

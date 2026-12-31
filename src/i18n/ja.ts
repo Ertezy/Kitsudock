@@ -167,6 +167,7 @@ export const ja: Dictionary = {
     title: "ウィンドウを表示できませんでした",
     hint: "再読み込みしてください。たいていはこれで直ります。ゲームと設定はそのままです。詳しくはログにあります。",
     reload: "再読み込み",
+    report: "問題を報告",
   },
   settings: {
     tabs: { games: "ゲーム", look: "外観", behaviour: "動作", data: "データ", about: "情報" },
@@ -298,6 +299,9 @@ export const ja: Dictionary = {
       log: "ログ",
       logHint: (path: string) => `場所：${path}。うまく動かないときは、不具合報告に添付してください。`,
       showLog: "ログを表示",
+      feedback: "フィードバック",
+      feedbackHint: "ブラウザーで GitHub を開きます。GitHub のアカウントが必要です。Kitsudock と Windows のバージョンは自動で入力され、ページのボタンを押すまで何も送信されません。",
+      idea: "質問・アイデア",
       reportProblem: "問題を報告",
       disclaimer: "このアプリはゲーム開発元とは関係ありません。名称、画像、その他の素材の権利は各権利者に帰属します。Genshin Impact、Honkai: Star Rail、Zenless Zone Zero：© All rights reserved by HoYoverse.",
     },

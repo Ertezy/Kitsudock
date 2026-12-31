@@ -5,6 +5,7 @@ import { SERVERS, nextReset, serverOf, setDailiesAll, useDailies, type Server } 
 import { useNow } from "../../lib/now";
 import { dataStatus } from "../../lib/panel";
 import { timeLeft } from "../../lib/time";
+import { IDEAS_URL, reportUrl } from "../../lib/report";
 import { availableUpdate } from "../../lib/update";
 import { useLang, useT } from "../../i18n";
 import { errorText } from "../../i18n/errors";
@@ -438,11 +439,18 @@ function AboutSection() {
             >
               {t.settings.about.showLog}
             </button>
-            <button
-              type="button"
-              className="button"
-              onClick={() => void api.openSafeUrl("https://github.com/Ertezy/Kitsudock/issues/new")}
-            >
+          </div>
+        </div>
+        <div className="settings-row">
+          <div className="settings-row-text">
+            <span className="settings-row-title">{t.settings.about.feedback}</span>
+            <span className="settings-row-hint">{t.settings.about.feedbackHint}</span>
+          </div>
+          <div className="settings-row-control">
+            <button type="button" className="button" onClick={() => void api.openSafeUrl(IDEAS_URL)}>
+              {t.settings.about.idea}
+            </button>
+            <button type="button" className="button accent" onClick={() => void api.openSafeUrl(reportUrl(about))}>
               {t.settings.about.reportProblem}
             </button>
           </div>

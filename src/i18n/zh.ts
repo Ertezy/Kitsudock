@@ -166,6 +166,7 @@ export const zh: Dictionary = {
     title: "无法显示窗口",
     hint: "请重新加载，通常就能解决。你的游戏和设置都没有受影响，详细信息在日志中。",
     reload: "重新加载",
+    report: "反馈问题",
   },
   settings: {
     tabs: { games: "游戏", look: "外观", behaviour: "行为", data: "数据", about: "关于" },
@@ -297,6 +298,9 @@ export const zh: Dictionary = {
       log: "日志",
       logHint: (path: string) => `位于 ${path}。如果遇到问题，请在反馈时附上它。`,
       showLog: "显示日志",
+      feedback: "反馈",
+      feedbackHint: "将在浏览器中打开 GitHub，需要 GitHub 账号。Kitsudock 和 Windows 的版本会自动填好；在您点击页面上的按钮之前，不会发送任何内容。",
+      idea: "问题或建议",
       reportProblem: "反馈问题",
       disclaimer: "本应用与游戏开发商无关。名称、图片及其他素材归其权利人所有。Genshin Impact、Honkai: Star Rail 和 Zenless Zone Zero：© All rights reserved by HoYoverse.",
     },

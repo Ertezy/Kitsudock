@@ -57,7 +57,8 @@ like any website.
 Data comes from GitHub Pages or your chosen address. Pictures and videos come from
 game wikis, YouTube, HoYoPlay, Steam and Epic servers; store artwork may also come
 from local caches. Media sources depend on the data file and installed launchers.
-Video and code redemption links open in your browser. When you click **Update**, the app
+Video and code redemption links open in your browser, and so does the problem report form,
+with your Kitsudock and Windows versions filled in. When you click **Update**, the app
 requests `latest.json` and the installer from this repository's GitHub releases.
 
 ## Is it safe?

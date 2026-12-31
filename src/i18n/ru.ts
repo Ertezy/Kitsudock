@@ -197,6 +197,7 @@ export const ru: Dictionary = {
     title: "Не удалось показать окно",
     hint: "Перезагрузите его — обычно это помогает. Игры и настройки в порядке, подробности — в журнале.",
     reload: "Перезагрузить",
+    report: "Сообщить о проблеме",
   },
   // Экран настроек и первый запуск (было в Settings.tsx и
   // src/screens/settings/*).
@@ -332,6 +333,9 @@ export const ru: Dictionary = {
       log: "Журнал",
       logHint: (path: string) => `Лежит в ${path}. Если что-то не работает, приложите его к сообщению о проблеме.`,
       showLog: "Показать журнал",
+      feedback: "Обратная связь",
+      feedbackHint: "Откроется GitHub в браузере, там нужен аккаунт. Версии Kitsudock и Windows подставятся сами; ничего не отправится, пока вы не нажмёте кнопку на странице.",
+      idea: "Вопрос или идея",
       reportProblem: "Сообщить о проблеме",
       disclaimer: "Приложение не связано с разработчиками игр. Названия, изображения и другие материалы принадлежат правообладателям. Genshin Impact, Honkai: Star Rail и Zenless Zone Zero: © All rights reserved by HoYoverse.",
     },

@@ -849,6 +849,8 @@ pub async fn clear_image_cache(app: AppHandle) -> Result<usize, AppError> {
 #[serde(rename_all = "camelCase")]
 pub struct About {
     pub version: String,
+    /// Версия Windows словами — для формы ошибки. Пусто — не прочиталась.
+    pub windows: String,
     pub log_path: String,
 }
 
@@ -861,6 +863,7 @@ pub async fn get_about(app: AppHandle) -> About {
         .unwrap_or_default();
     About {
         version: app.package_info().version.to_string(),
+        windows: crate::winver::version(),
         log_path,
     }
 }

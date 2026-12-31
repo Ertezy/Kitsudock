@@ -47,7 +47,8 @@ Windows 设置 → 应用 → 已安装的应用 → Kitsudock → 卸载。如�
 和访问任何网站一样，下载服务器能看到你的 IP 地址。
 
 数据来自 GitHub Pages 或你自己设置的地址。图片和视频来自游戏 Wiki、YouTube、HoYoPlay、
-Steam 和 Epic 的服务器；商店宣传图也可能来自本地缓存。视频和兑换码链接会在浏览器中打开。
+Steam 和 Epic 的服务器；商店宣传图也可能来自本地缓存。视频和兑换码链接会在浏览器中打开；
+问题反馈表单也是如此，其中会自动填入 Kitsudock 和 Windows 的版本。
 点击 **更新** 时，应用会从本仓库的 GitHub Releases 获取 `latest.json` 和安装程序。
 
 ## 安全吗？

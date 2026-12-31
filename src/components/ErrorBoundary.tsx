@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { currentT } from "../i18n";
 import { api } from "../lib/api";
+import { reportUrl } from "../lib/report";
 
 /**
  * Что видно вместо окна, если отрисовка упала. Без этого React убирает всё
@@ -13,6 +14,14 @@ import { api } from "../lib/api";
  */
 export function CrashScreen() {
   const t = currentT().crash;
+  // Версии спрашиваются по нажатию: до него экрану мост не нужен, а не ответил —
+  // форма откроется без них.
+  const report = () =>
+    void api
+      .getAbout()
+      .catch(() => null)
+      .then((about) => api.openSafeUrl(reportUrl(about)))
+      .catch(() => {});
   return (
     <div className="settings is-crash">
       <div className="settings-body">
@@ -22,6 +31,9 @@ export function CrashScreen() {
           <p className="settings-hint">{t.hint}</p>
           <button type="button" className="button accent" onClick={() => window.location.reload()}>
             {t.reload}
+          </button>
+          <button type="button" className="button" onClick={report}>
+            {t.report}
           </button>
         </div>
       </div>

@@ -48,7 +48,7 @@ Windows 설정 → 앱 → 설치된 앱 → Kitsudock → 제거. 설정과 캐
 
 데이터는 GitHub Pages나 직접 지정한 주소에서 가져옵니다. 이미지와 영상은 게임 위키, YouTube, HoYoPlay,
 Steam, Epic 서버에서 가져오며, 스토어 아트워크는 로컬 캐시에서 읽기도 합니다. 영상과 코드 교환 링크는
-브라우저에서 열립니다. **업데이트**를 누르면 이 저장소의 GitHub Releases에서 `latest.json`과 설치
+브라우저에서 열립니다. 문제 신고 양식도 브라우저에서 열리며 Kitsudock과 Windows 버전이 채워집니다. **업데이트**를 누르면 이 저장소의 GitHub Releases에서 `latest.json`과 설치
 프로그램을 가져옵니다.
 
 ## 안전한가요?

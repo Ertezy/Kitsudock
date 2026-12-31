@@ -149,6 +149,8 @@ export interface FoundGame {
 
 export interface About {
   version: string;
+  /** «Windows 11 26H2 (build 26300.10251)»; пусто — не прочиталась. */
+  windows: string;
   logPath: string;
 }
 

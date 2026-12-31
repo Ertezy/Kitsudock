@@ -21,6 +21,7 @@ mod storeart;
 mod transfer;
 mod tray;
 mod update;
+mod winver;
 mod vdf;
 
 use std::sync::{Arc, Mutex};
