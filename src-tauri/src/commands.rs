@@ -584,6 +584,29 @@ pub async fn set_theme(app: AppHandle, theme: Theme) -> Result<(), AppError> {
     })
 }
 
+/// Заголовок окна в тон теме. Страница зовёт сразу при выборе, не дожидаясь
+/// записи: цвет ещё могут менять, а окно должно оставаться цельным.
+#[tauri::command]
+pub async fn set_window_theme(app: AppHandle, mode: config::ThemeMode) {
+    paint_title_bar(&app, mode);
+}
+
+/// «Как в Windows» — `None`: заголовок снова следует системе. На Windows от
+/// заголовка зависит и то, какую тему видит страница (`prefers-color-scheme`),
+/// поэтому без `None` этот режим застрял бы на последней выбранной теме.
+pub fn paint_title_bar(app: &AppHandle, mode: config::ThemeMode) {
+    let theme = match mode {
+        config::ThemeMode::Dark => Some(tauri::Theme::Dark),
+        config::ThemeMode::Light => Some(tauri::Theme::Light),
+        config::ThemeMode::System => None,
+    };
+    if let Some(window) = app.get_webview_window("main") {
+        if let Err(e) = window.set_theme(theme) {
+            log::warn!("[theme] заголовок окна не перекрасить: {e}");
+        }
+    }
+}
+
 /// Что свёрнуто на главном экране. Страница спрашивает до первой отрисовки:
 /// свёрнутое после перезапуска сразу свёрнуто, без анимации.
 #[tauri::command]

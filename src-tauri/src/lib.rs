@@ -169,6 +169,9 @@ pub fn run() {
                 slot.handle = Some(handle.clone());
                 std::mem::take(&mut slot.pending)
             };
+            // Заголовок — в тон теме, пока окно ещё скрыто: иначе у светлой темы
+            // он на миг показался бы тёмным.
+            commands::paint_title_bar(&handle, config::load(&handle).theme.window_mode());
             // Окно создаётся скрытым (tauri.conf.json). Показать его, если это
             // не автозапуск, если трея нет, или если во время старта уже
             // пришла просьба показать окно — иначе приложение было бы нечем
@@ -221,6 +224,7 @@ pub fn run() {
             commands::set_video_language,
             commands::get_theme,
             commands::set_theme,
+            commands::set_window_theme,
             commands::get_collapsed,
             commands::set_collapsed,
             commands::get_dailies,

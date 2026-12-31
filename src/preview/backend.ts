@@ -138,6 +138,7 @@ const APP_COMMANDS = [
   "set_video_language",
   "get_theme",
   "set_theme",
+  "set_window_theme",
   "get_collapsed",
   "set_collapsed",
   "get_dailies",
@@ -410,6 +411,7 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
       state.videoLanguage = language as VideoLang;
       return null;
     },
+    set_window_theme: () => null,
     get_theme: () => clone(state.theme),
     set_theme: ({ theme }) => {
       state.theme = clone(theme);

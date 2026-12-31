@@ -277,7 +277,31 @@ fn is_hex_color(v: &str) -> bool {
     v.len() == 7 && v.starts_with('#') && v[1..].bytes().all(|b| b.is_ascii_hexdigit())
 }
 
+/// Светлый ли это фон: относительная яркость по WCAG. Тот же порог, что на
+/// странице (`shadeOfBg` в `lib/theme.ts`): заголовок окна и само окно не должны
+/// разойтись. Не цвет — не светлый.
+fn is_light(hex: &str) -> bool {
+    if !is_hex_color(hex) {
+        return false;
+    }
+    let part = |at: usize| {
+        let v = f64::from(u8::from_str_radix(&hex[at..at + 2], 16).unwrap_or(0)) / 255.0;
+        if v <= 0.03928 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
+    };
+    0.2126 * part(1) + 0.7152 * part(3) + 0.0722 * part(5) > 0.4
+}
+
 impl Theme {
+    /// Каким должен быть заголовок окна. Свой фон важнее выбранной темы: в
+    /// тёмной теме со светлым фоном всё окно светлое.
+    pub fn window_mode(&self) -> ThemeMode {
+        match self.colors.bg.as_deref() {
+            Some(bg) if is_light(bg) => ThemeMode::Light,
+            Some(_) => ThemeMode::Dark,
+            None => self.mode,
+        }
+    }
+
     /// Код не цвета выбрасывается, остальное приводится к строчным: в стили
     /// попадает только `#rrggbb`.
     pub fn cleaned(mut self) -> Self {
@@ -1403,6 +1427,24 @@ mod tests {
             serde_json::json!({ "version": 3, "games": [], "theme": 7 }),
         ] {
             assert_eq!(assemble_current(&raw, 3, Vec::new()).theme, Theme::default());
+        }
+    }
+
+    #[test]
+    fn the_title_bar_follows_the_background_and_then_the_mode() {
+        let theme = |mode, bg: Option<&str>| Theme {
+            mode,
+            colors: ThemeColors { bg: bg.map(Into::into), ..ThemeColors::default() },
+        };
+        for mode in [ThemeMode::Dark, ThemeMode::Light, ThemeMode::System] {
+            assert_eq!(theme(mode, None).window_mode(), mode);
+            // Те же цвета и ответы, что в `lib/theme.test.ts`.
+            for light in ["#f4eef6", "#ffffff", "#e4d9eb", "#ffd166"] {
+                assert_eq!(theme(mode, Some(light)).window_mode(), ThemeMode::Light, "{light}");
+            }
+            for dark in ["#0f0a12", "#1b1f2a", "#f56b76", "#6aa8ff"] {
+                assert_eq!(theme(mode, Some(dark)).window_mode(), ThemeMode::Dark, "{dark}");
+            }
         }
     }
 

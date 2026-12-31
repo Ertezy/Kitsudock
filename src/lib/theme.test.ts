@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { asTheme, colorsOf, DEFAULT_THEME, isHex, PRESETS, SWATCHES, tokensFor } from "./theme";
+import { asTheme, colorsOf, DEFAULT_THEME, isHex, PRESETS, SWATCHES, tokensFor, windowMode } from "./theme";
 
 describe("тема из конфига", () => {
   it("незнакомое — тёмная тема без своих цветов", () => {
@@ -16,6 +16,17 @@ describe("тема из конфига", () => {
   it("код цвета — только #rrggbb", () => {
     expect(["#a1b2c3", "#FFFFFF"].every(isHex)).toBe(true);
     expect(["a1b2c3", "#fff", "#gggggg", "#a1b2c3 "].some(isHex)).toBe(false);
+  });
+});
+
+describe("заголовок окна", () => {
+  it("следует фону, а без своего фона — выбранной теме", () => {
+    for (const mode of ["dark", "light", "system"] as const) {
+      expect(windowMode({ mode, colors: { accent: "#ffffff" } })).toBe(mode);
+      // Те же цвета и ответы, что в тесте Rust (`config.rs`).
+      for (const bg of ["#f4eef6", "#ffffff", "#e4d9eb", "#ffd166"]) expect(windowMode({ mode, colors: { bg } }), bg).toBe("light");
+      for (const bg of ["#0f0a12", "#1b1f2a", "#f56b76", "#6aa8ff"]) expect(windowMode({ mode, colors: { bg } }), bg).toBe("dark");
+    }
   });
 });
 

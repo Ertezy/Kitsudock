@@ -6,7 +6,7 @@ import type { About, AppConfig, Behaviour, FoundGame, GameView, HubData, LaunchW
 import { currentT, type Lang, type VideoLang } from "../i18n";
 import type { CollapsePart } from "./collapse";
 import type { Server } from "./dailies";
-import type { Theme } from "./theme";
+import type { Mode, Theme } from "./theme";
 
 /**
  * Типизированные обёртки над мостом Tauri.
@@ -107,6 +107,8 @@ export const api = {
   /** Тема и свои цвета; разбирает `asTheme` (`lib/theme.ts`). */
   getTheme: () => invoke<unknown>("get_theme"),
   setTheme: (theme: Theme) => invoke<void>("set_theme", { theme }),
+  /** Заголовок окна в тон теме; ничего не сохраняет. */
+  setWindowTheme: (mode: Mode) => invoke<void>("set_window_theme", { mode }),
   /** Что свёрнуто на главном экране; разбирает `asCollapsed` (`lib/collapse.ts`). */
   getCollapsed: () => invoke<unknown>("get_collapsed"),
   /** Одно поле, а не весь блок: два нажатия вплотную не затирают друг друга. */

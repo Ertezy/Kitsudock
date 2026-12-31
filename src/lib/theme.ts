@@ -115,6 +115,27 @@ function luminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+/**
+ * Каким должен быть заголовок окна; то же правило — в Rust (`Theme::window_mode`)
+ * для мига до загрузки страницы. Свой фон важнее выбранной темы.
+ */
+export function windowMode(t: Theme): Mode {
+  return t.colors.bg === undefined ? t.mode : shadeOfBg(t.colors.bg);
+}
+
+// Что окну уже сказано: пока тянешь цвет, тема меняется десятки раз в секунду, а
+// заголовок — только на границе светлого и тёмного.
+let told: Mode | null = null;
+
+function paintTitleBar() {
+  const mode = windowMode(theme);
+  if (mode === told) return;
+  told = mode;
+  api.setWindowTheme(mode).catch(() => {
+    told = null;
+  });
+}
+
 function contrast(a: string, b: string): number {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
@@ -202,6 +223,7 @@ function save(): Promise<void> {
 function show(next: Theme) {
   theme = next;
   paint();
+  paintTitleBar();
   for (const l of listeners) l();
 }
 
