@@ -117,6 +117,8 @@ unsigned (see [Install](#install)).*
   in your other games.
 - **Dailies:** tick off each game when you're done for today. The ticks clear themselves at
   4:00 server time; pick the server of each game in Settings → Behavior.
+- **Banner calendar:** the banners of all your games on one timeline — what's running, what
+  ends soon and what starts next. Click a bar to open its game.
 - **Languages:** interface in English, Russian, Simplified Chinese, Japanese or Korean —
   on first start it follows the Windows language; videos in English or Japanese. Data
   such as code rewards and banner names comes from English wikis and stays in English.

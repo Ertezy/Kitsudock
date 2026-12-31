@@ -33,11 +33,12 @@ interface Props {
   gamesFailed: boolean;
   /** Открыть экран настроек — вызывается по клику на шестерёнку. */
   onOpenSettings: () => void;
+  onOpenCalendar: () => void;
   /** Версия работающего приложения; null — ещё не узнали. */
   appVersion: string | null;
 }
 
-export default function SidePanel({ hub, games, onSelect, selectedContentId, selectedTitle, gamesFailed, onOpenSettings, appVersion }: Props) {
+export default function SidePanel({ hub, games, onSelect, selectedContentId, selectedTitle, gamesFailed, onOpenSettings, onOpenCalendar, appVersion }: Props) {
   const lang = useLang();
   const t = useT();
   const videoLang = useVideoLanguage();
@@ -163,27 +164,41 @@ export default function SidePanel({ hub, games, onSelect, selectedContentId, sel
         {/* Шестерёнка без подписи: значок узнаётся сам, а название есть во
             всплывающей подсказке и для экранного диктора. Зубцы — пунктир
             толстой обводки круга, без чужих иконок и зависимостей. */}
-        <button
-          type="button"
-          className="panel-gear"
-          onClick={onOpenSettings}
-          aria-label={t.panel.settingsAndGames}
-          title={t.panel.settingsAndGames}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle
-              cx="12"
-              cy="12"
-              r="8.2"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="3.2"
-              strokeDasharray="2.6 3.84"
-            />
-            <circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" strokeWidth="2" />
-            <circle cx="12" cy="12" r="2.3" fill="none" stroke="currentColor" strokeWidth="2" />
-          </svg>
-        </button>
+        <div className="panel-tools">
+          <button
+            type="button"
+            className="panel-gear"
+            onClick={onOpenSettings}
+            aria-label={t.panel.settingsAndGames}
+            title={t.panel.settingsAndGames}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle
+                cx="12"
+                cy="12"
+                r="8.2"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="3.2"
+                strokeDasharray="2.6 3.84"
+              />
+              <circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" strokeWidth="2" />
+              <circle cx="12" cy="12" r="2.3" fill="none" stroke="currentColor" strokeWidth="2" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className="panel-gear panel-calendar"
+            onClick={onOpenCalendar}
+            aria-label={t.calendar.title}
+            title={t.calendar.title}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
+              <path d="M8 3v4M16 3v4M7.5 11.5h6M10.5 16h6" />
+            </svg>
+          </button>
+        </div>
         {/* Одна строка во всех трёх видах: смена вида не сдвигает панель.
             Пока идёт загрузка, кнопки нет вовсе — нажать второй раз нечего. */}
         {updateLine && (

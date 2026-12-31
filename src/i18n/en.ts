@@ -193,6 +193,14 @@ export const en = {
   // Экран настроек и первый запуск. Термины — те же, что везде; повторяющиеся
   // надписи (вкладки, «Дополнительно», «Сохранить», «Найти заново»)
   // используются из одного поля в нескольких местах.
+  calendar: {
+    title: "Banner calendar",
+    today: "Today",
+    until: (d: string) => `until ${d}`,
+    from: (d: string) => `from ${d}`,
+    emptyTitle: "No banners to show",
+    emptyHint: "Banners appear here for the games in your dock that we have data for.",
+  },
   settings: {
     tabs: { games: "Games", look: "Appearance", behaviour: "Behavior", data: "Data", about: "About" },
     back: "← Back",

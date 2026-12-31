@@ -203,6 +203,14 @@ export const ru: Dictionary = {
   },
   // Экран настроек и первый запуск (было в Settings.tsx и
   // src/screens/settings/*).
+  calendar: {
+    title: "Календарь баннеров",
+    today: "Сегодня",
+    until: (d: string) => `до ${d}`,
+    from: (d: string) => `с ${d}`,
+    emptyTitle: "Баннеров пока нет",
+    emptyHint: "Здесь появятся баннеры игр из дока, по которым есть данные.",
+  },
   settings: {
     tabs: { games: "Игры", look: "Вид", behaviour: "Поведение", data: "Данные", about: "О программе" },
     back: "← Назад",

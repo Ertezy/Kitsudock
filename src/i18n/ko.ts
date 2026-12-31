@@ -172,6 +172,14 @@ export const ko: Dictionary = {
     reload: "새로고침",
     report: "문제 신고",
   },
+  calendar: {
+    title: "배너 일정",
+    today: "오늘",
+    until: (d: string) => `${d}까지`,
+    from: (d: string) => `${d}부터`,
+    emptyTitle: "표시할 배너가 없습니다",
+    emptyHint: "독에 있는 게임 중 데이터가 있는 게임의 배너가 여기에 표시됩니다.",
+  },
   settings: {
     tabs: { games: "게임", look: "화면", behaviour: "동작", data: "데이터", about: "정보" },
     back: "← 뒤로",

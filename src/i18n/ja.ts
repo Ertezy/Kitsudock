@@ -171,6 +171,14 @@ export const ja: Dictionary = {
     reload: "再読み込み",
     report: "問題を報告",
   },
+  calendar: {
+    title: "ガチャカレンダー",
+    today: "今日",
+    until: (d: string) => `${d} まで`,
+    from: (d: string) => `${d} から`,
+    emptyTitle: "表示できるガチャはありません",
+    emptyHint: "ドックにあるゲームのうち、データのあるもののガチャがここに表示されます。",
+  },
   settings: {
     tabs: { games: "ゲーム", look: "外観", behaviour: "動作", data: "データ", about: "情報" },
     back: "← 戻る",

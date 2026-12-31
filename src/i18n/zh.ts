@@ -170,6 +170,14 @@ export const zh: Dictionary = {
     reload: "重新加载",
     report: "反馈问题",
   },
+  calendar: {
+    title: "卡池日历",
+    today: "今天",
+    until: (d: string) => `${d} 截止`,
+    from: (d: string) => `${d} 开始`,
+    emptyTitle: "暂无卡池",
+    emptyHint: "启动栏中有数据的游戏，其卡池会显示在这里。",
+  },
   settings: {
     tabs: { games: "游戏", look: "外观", behaviour: "行为", data: "数据", about: "关于" },
     back: "← 返回",

@@ -12,13 +12,14 @@ import GameArt from "./components/GameArt";
 import PlayButton from "./components/PlayButton";
 import GameDock from "./components/GameDock";
 import SocialLinks from "./components/SocialLinks";
+import Calendar from "./screens/Calendar";
 import Settings from "./screens/Settings";
 import FirstRunView from "./screens/settings/FirstRunView";
 import { currentLang, currentT, setLanguage, systemLang, useT } from "./i18n";
 import { errorText } from "./i18n/errors";
 import type { GameView, HubData, LaunchResult, LaunchWay } from "./types";
 
-type Screen = "loading" | "firstRun" | "main" | "settings";
+type Screen = "loading" | "firstRun" | "main" | "settings" | "calendar";
 
 export default function App() {
   const [games, setGames] = useState<GameView[]>([]);
@@ -293,22 +294,36 @@ export default function App() {
 
   // Возврат из настроек обязан перечитать список игр: человек мог там всё
   // поменять (добавить, убрать, переименовать, отвязать от хаба, сменить фон).
-  const backFromSettings = useRef(false);
+  // Куда встанет фокус, когда главный экран вернётся; null — возвращаться не откуда.
+  const returnFocus = useRef<string | null>(null);
   const closeSettings = useCallback(() => {
-    backFromSettings.current = true;
+    returnFocus.current = ".panel-gear";
     setScreen("main");
     void load();
   }, [load]);
 
-  // Кнопка «Назад» пропала вместе с настройками — фокус возвращается на
-  // шестерёнку, которой их открыли, а не теряется в начале страницы. Если фокус
+  const closeCalendar = useCallback(() => {
+    returnFocus.current = ".panel-calendar";
+    setScreen("main");
+  }, []);
+
+  // Игра выбрана в календаре: фокус — на её иконке, как после выбора в панели.
+  const pickFromCalendar = useCallback((id: string) => {
+    returnFocus.current = '.dock-item[aria-current="true"]';
+    setSelectedId(id);
+    setScreen("main");
+  }, []);
+
+  // Кнопка «Назад» пропала вместе с экраном — фокус возвращается на кнопку,
+  // которой его открыли, а не теряется в начале страницы. Если фокус
   // уже где-то стоит, его не трогаем.
   useEffect(() => {
-    if (screen !== "main" || !backFromSettings.current) return;
-    backFromSettings.current = false;
+    const target = returnFocus.current;
+    if (screen !== "main" || target === null) return;
+    returnFocus.current = null;
     const active = document.activeElement;
     if (active && active !== document.body) return;
-    mainRef.current?.querySelector<HTMLElement>(".panel-gear")?.focus({ preventScroll: true });
+    mainRef.current?.querySelector<HTMLElement>(target)?.focus({ preventScroll: true });
   }, [screen]);
 
   // Клавиши главного экрана (`lib/keys.ts`). Запуск — нажатием самой кнопки
@@ -361,6 +376,10 @@ export default function App() {
     return <Settings onClose={closeSettings} />;
   }
 
+  if (screen === "calendar") {
+    return <Calendar hub={hub} games={games} onClose={closeCalendar} onPick={pickFromCalendar} />;
+  }
+
   return (
     <div className="screen" ref={mainRef}>
       <SidePanel
@@ -373,6 +392,7 @@ export default function App() {
         // и удачная загрузка её снимает.
         gamesFailed={error !== ""}
         onOpenSettings={() => setScreen("settings")}
+        onOpenCalendar={() => setScreen("calendar")}
         appVersion={appVersion}
       />
       <main className="stage">

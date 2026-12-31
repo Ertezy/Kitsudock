@@ -426,11 +426,13 @@ for (const [themeName, overrides] of THEMES) describe(`читаемость па
     // курсором её светлит тонкий слой.
     const socialOnArt = over(get(colourToken(ruleValue(rawCss, ".social", "background"))), white);
     const hoveredSocial = over(get(colourToken(ruleValue(rawCss, ".social::before", "background"))), socialOnArt);
+    // Полоска календаря баннеров под курсором: в покое она контрастнее.
+    const calendarBar = over(get("--hover"), mixOf(ruleValue(rawCss, ".calendar-bar", "background"), get));
     return {
       get,
       grain: grainVeil(rawCss, get),
       labelOpacity: labelOpacity(rawCss),
-      surfaces: { premiere: get("--premiere"), badge: get(colourToken(ruleValue(rawCss, ".dock-badge", "background"))), bg, glass, card, burning, accent, settingsCard, hoveredRow, hoveredOption, segmentedTrack, segmentedTrackOnBg, copyFailed, plateOnArt, errorOnArt, bannerFoot, socialOnArt, hoveredSocial },
+      surfaces: { premiere: get("--premiere"), badge: get(colourToken(ruleValue(rawCss, ".dock-badge", "background"))), bg, glass, card, burning, accent, settingsCard, hoveredRow, hoveredOption, segmentedTrack, segmentedTrackOnBg, copyFailed, plateOnArt, errorOnArt, bannerFoot, socialOnArt, hoveredSocial, calendarBar },
     };
   };
 
@@ -440,6 +442,9 @@ for (const [themeName, overrides] of THEMES) describe(`читаемость па
   type Surface = keyof ReturnType<typeof palette>["surfaces"];
   const pairs: [string, string, Surface][] = [
     ["основной текст на фоне", "--ink", "bg"],
+    ["дата на полоске календаря", colourToken(ruleValue(rawCss, ".calendar-when", "color")), "calendarBar"],
+    ["дата на горящей полоске календаря", colourToken(ruleValue(rawCss, ".calendar-bar.is-hot .calendar-when", "color")), "calendarBar"],
+    ["«Сегодня» в календаре", colourToken(ruleValue(rawCss, ".calendar-date.is-today", "color")), "bg"],
     ["основной текст на стекле", "--ink", "glass"],
     ["приглушённый текст на стекле", "--ink-dim", "glass"],
     ["приглушённый текст на карточке поверх стекла", "--ink-dim", "card"],

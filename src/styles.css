@@ -2595,6 +2595,13 @@ img.daily-icon { display: block; }
   transform: none;
 }
 
+/* Кнопки внизу панели: настройки и календарь баннеров. */
+.panel-tools { display: flex; gap: 10px; }
+.panel-calendar svg { width: 24px; height: 24px; }
+/* Поворачивается только шестерёнка. */
+.panel-calendar:hover svg,
+.panel-calendar:focus-visible svg { transform: none; }
+
 .panel-stale { font-size: var(--text-xs); font-variant-numeric: tabular-nums; color: var(--ink-faint); }
 
 /* Строка «Вышла версия»: заметнее строки свежести, тише заголовков; ссылка —
@@ -2744,6 +2751,144 @@ img.daily-icon { display: block; }
 :root[data-motion="off"] .carousel-dots .dot:not(.active):active {
   transform: scale(0.8);
 }
+
+/* Календарь баннеров (`screens/Calendar.tsx`): слева игра, справа её полоски на
+   общей шкале дней. Место на шкале приходит долей ширины: --at и --span. */
+.calendar {
+  --s-tab: var(--text-md);
+  --s-control-radius: var(--r-md);
+  --cal-game: 190px;
+  --cal-gap: 16px;
+  --cal-lane: 46px;
+
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--bg);
+  animation: screen-in var(--move-slow) var(--ease-out);
+}
+.calendar-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 28px 14px 14px;
+}
+.calendar-top .settings-back { margin: 0; }
+.calendar-title { margin: 0; font-size: var(--text-xl); font-weight: 600; }
+.calendar-empty { margin: auto; }
+.calendar-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar) transparent;
+  padding: 0 18px 28px 28px;
+}
+.calendar-grid { min-width: 620px; }
+
+/* Даты остаются на виду, когда игр больше, чем помещается. */
+.calendar-dates {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-ui);
+  height: 30px;
+  margin-left: calc(var(--cal-game) + var(--cal-gap));
+  background: var(--bg);
+}
+.calendar-date {
+  position: absolute;
+  top: 6px;
+  left: calc(var(--at) * 100%);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ink-dim);
+}
+.calendar-date.is-today { font-weight: 600; color: var(--accent); }
+
+.calendar-row {
+  display: flex;
+  gap: var(--cal-gap);
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.calendar-game {
+  flex: none;
+  width: var(--cal-game);
+  height: var(--cal-lane);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.calendar-name { min-width: 0; font-size: var(--text-sm); font-weight: 500; }
+.calendar-track {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  min-width: 0;
+  height: calc(var(--lanes) * var(--cal-lane));
+}
+/* Линии дат и «сейчас» продолжаются через отступы строк. */
+.calendar-line,
+.calendar-now {
+  position: absolute;
+  top: -10px;
+  bottom: -10px;
+  width: 1px;
+  pointer-events: none;
+}
+.calendar-line { left: calc(var(--at) * 100%); z-index: var(--z-below); background: var(--line); }
+.calendar-now { left: calc(var(--now) * 100%); z-index: var(--z-below); background: var(--accent); }
+
+.calendar-bar {
+  position: absolute;
+  isolation: isolate;
+  top: calc(var(--lane) * var(--cal-lane) + 2px);
+  left: calc(var(--at) * 100%);
+  width: calc(var(--span) * 100%);
+  height: calc(var(--cal-lane) - 4px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  padding: 0 10px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--content) 45%, transparent);
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--content) 20%, var(--bg));
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--move) var(--ease-spring);
+}
+.calendar-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-below);
+  background: var(--hover);
+  opacity: 0;
+  transition: opacity var(--move) var(--ease-out);
+}
+.calendar-bar:hover::before { opacity: 1; }
+.calendar-bar:active { transform: scale(0.98); transition-duration: var(--move-fast); }
+.calendar-bar.is-hot { border-color: var(--accent); }
+.calendar-bar.is-upcoming { border-style: dashed; background: var(--bg); }
+/* Срок уходит за край шкалы — этот край не закрыт. */
+.calendar-bar.cut-start { border-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.calendar-bar.cut-end { border-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.calendar-who,
+.calendar-when { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.calendar-who { font-size: var(--text-sm); font-weight: 500; }
+.calendar-when { font-size: var(--text-xs); font-variant-numeric: tabular-nums; color: var(--ink-dim); }
+/* Срочность — рамкой: оранжевая дата на светлой теме здесь не дотягивает до
+   4.5:1 (`src/paletteContrast.test.ts`). */
+.calendar-bar.is-hot .calendar-when { color: var(--ink); }
+:root[data-motion="off"] .calendar-bar,
+:root[data-motion="off"] .calendar-bar::before { transition: none; }
 
 /* Экран настроек. Размеры — переменными здесь, а не числами по месту: так же
    сделано у дока. */
