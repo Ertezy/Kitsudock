@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
 import { confirm } from "@tauri-apps/plugin-dialog";
 import { api } from "../../lib/api";
+import { SERVERS, nextReset, serverOf, setDailiesAll, useDailies, type Server } from "../../lib/dailies";
+import { useNow } from "../../lib/now";
 import { dataStatus } from "../../lib/panel";
+import { timeLeft } from "../../lib/time";
 import { availableUpdate } from "../../lib/update";
 import { useLang, useT } from "../../i18n";
 import { errorText } from "../../i18n/errors";
-import type { About, Behaviour, HubData } from "../../types";
+import type { About, Behaviour, GameView, HubData } from "../../types";
+import Segmented from "./Segmented";
 import Switch from "./Switch";
 
 interface Props {
@@ -37,6 +41,76 @@ function Keys() {
             </div>
           </div>
         ))}
+      </div>
+    </>
+  );
+}
+
+/** Ежедневки: показывать ли раздел и на каком сервере каждая игра. Рядом —
+ *  сколько до сброса: по нему видно, тот ли сервер выбран. */
+function DailiesCard() {
+  const lang = useLang();
+  const t = useT();
+  const texts = t.settings.dailies;
+  const dailies = useDailies();
+  const nowSec = useNow();
+  const [games, setGames] = useState<GameView[]>([]);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    void api.getGames().then(setGames).catch(() => setGames([]));
+  }, []);
+
+  // Видно сразу; не сохранилось — возвращается, как было.
+  const change = (next: typeof dailies, save: Promise<void>) => {
+    setDailiesAll(next);
+    setError("");
+    save.catch((e: unknown) => {
+      setDailiesAll(dailies);
+      setError(errorText(t, e));
+    });
+  };
+
+  return (
+    <>
+      <div className="settings-card-caption">{t.panel.dailies}</div>
+      {error && <div className="settings-error">{error}</div>}
+      <div className="settings-card">
+        <div className="settings-row">
+          <div className="settings-row-text">
+            <span className="settings-row-title">{texts.shown}</span>
+            <span className="settings-row-hint">{texts.shownHint}</span>
+          </div>
+          <div className="settings-row-control">
+            <Switch
+              checked={dailies.shown}
+              label={texts.shown}
+              onChange={(shown) => change({ ...dailies, shown }, api.setDailiesShown(shown))}
+            />
+          </div>
+        </div>
+        {dailies.shown &&
+          games.map((g) => {
+            const server = serverOf(dailies, g.id);
+            return (
+              <div className="settings-row" key={g.id}>
+                <div className="settings-row-text">
+                  <span className="settings-row-title">{g.title}</span>
+                  <span className="settings-row-hint">{texts.serverHint(timeLeft(nextReset(nowSec, server), nowSec, lang))}</span>
+                </div>
+                <div className="settings-row-control">
+                  <Segmented<Server>
+                    options={SERVERS.map((value) => ({ value, label: texts.servers[value] }))}
+                    value={server}
+                    label={g.title}
+                    onChange={(next) =>
+                      change({ ...dailies, servers: { ...dailies.servers, [g.id]: next } }, api.setDailyServer(g.id, next))
+                    }
+                  />
+                </div>
+              </div>
+            );
+          })}
       </div>
     </>
   );
@@ -132,6 +206,7 @@ function Behaviours() {
           </div>
         </div>
       </div>
+      <DailiesCard />
       <Keys />
     </div>
   );

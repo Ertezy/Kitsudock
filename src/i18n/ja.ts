@@ -60,9 +60,13 @@ export const ja: Dictionary = {
     soonIn: (time: string) => `まもなく開始 · あと${time}`,
     videos: "動画",
     premiere: "プレミア公開",
+    dailies: "デイリー",
+    dailyDone: (title: string) => `${title}：今日は完了`,
+    dailiesReset: (t: string) => `あと ${t} でリセット`,
+    dailiesAllDone: (t: string) => `今日はすべて完了 · あと ${t} でリセット`,
     soonElsewhere: "他のゲームでまもなく終了",
-    collapse: { soon: "他のゲームを折りたたむ", codes: "コードを折りたたむ", banners: "ガチャを折りたたむ", videos: "動画を折りたたむ" },
-    expand: { soon: "他のゲームを展開", codes: "コードを展開", banners: "ガチャを展開", videos: "動画を展開" },
+    collapse: { dailies: "デイリーを折りたたむ", soon: "他のゲームを折りたたむ", codes: "コードを折りたたむ", banners: "ガチャを折りたたむ", videos: "動画を折りたたむ" },
+    expand: { dailies: "デイリーを展開", soon: "他のゲームを展開", codes: "コードを展開", banners: "ガチャを展開", videos: "動画を展開" },
   },
   main: {
     launch: {
@@ -253,6 +257,12 @@ export const ja: Dictionary = {
       launch: "選んだゲームを起動",
       settings: "設定を開く",
       back: "設定を閉じる",
+    },
+    dailies: {
+      shown: "パネルにデイリーを表示",
+      shownHint: "デイリーを終えたゲームに印を付けます。印はサーバー時間の 4:00 に自動で消えます。",
+      serverHint: (t: string) => `サーバー。あと ${t} でリセット。`,
+      servers: { europe: "ヨーロッパ", america: "アメリカ", asia: "アジア" },
     },
     behaviour: {
       closeToTray: "ウィンドウを閉じるとトレイに隠す",

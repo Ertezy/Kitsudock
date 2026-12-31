@@ -1,0 +1,116 @@
+// Ежедневки: что на сегодня уже сделано. Отмечает человек — в игровой аккаунт
+// приложение не входит. Отметка — это время, когда её поставили: наступил
+// новый игровой день — она сама перестаёт действовать, сбрасывать нечего.
+
+import { useSyncExternalStore } from "react";
+
+const HOUR = 3600;
+const DAY = 86400;
+
+/** Имена — как в Rust (`config::Server`). */
+export type Server = "europe" | "america" | "asia";
+export const SERVERS: readonly Server[] = ["europe", "america", "asia"];
+
+/** Сдвиг часов сервера от UTC. Летнего времени у серверов нет. */
+const UTC_OFFSET: Record<Server, number> = { europe: 1, america: -5, asia: 8 };
+
+/** Новый игровой день начинается в четыре утра по часам сервера. */
+const RESET_HOUR = 4;
+
+export interface Dailies {
+  /** Показывать ли раздел на панели. */
+  shown: boolean;
+  /** Когда отмечено, unix-секунды; ключ — игра дока. */
+  done: Record<string, number>;
+  /** Выбранный сервер игры; нет — угадывается по часовому поясу. */
+  servers: Record<string, Server>;
+}
+
+export const NO_DAILIES: Dailies = { shown: true, done: {}, servers: {} };
+
+function entriesOf(raw: unknown): [string, unknown][] {
+  return typeof raw === "object" && raw !== null && !Array.isArray(raw) ? Object.entries(raw) : [];
+}
+
+/** Ответ моста: чужое пропускается поштучно, страница из-за него не падает. */
+export function asDailies(raw: unknown): Dailies {
+  const r = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, unknown>;
+  return {
+    shown: r.shown !== false,
+    done: Object.fromEntries(entriesOf(r.done).filter((e): e is [string, number] => typeof e[1] === "number")),
+    servers: Object.fromEntries(entriesOf(r.servers).filter((e): e is [string, Server] => SERVERS.includes(e[1] as Server))),
+  };
+}
+
+/** Начало текущего игрового дня, unix-секунды. */
+export function lastReset(nowSec: number, server: Server): number {
+  const shift = (RESET_HOUR - UTC_OFFSET[server]) * HOUR;
+  return Math.floor((nowSec - shift) / DAY) * DAY + shift;
+}
+
+export function nextReset(nowSec: number, server: Server): number {
+  return lastReset(nowSec, server) + DAY;
+}
+
+/**
+ * Сервер по часовому поясу компьютера (`east` — часов к востоку от UTC).
+ * Граница Европы проведена за Уралом и Казахстаном: там чаще играют на
+ * европейском. Промах поправим выбором в настройках.
+ */
+export function guessServer(east: number): Server {
+  if (east < -2) return "america";
+  return east < 6 ? "europe" : "asia";
+}
+
+export function serverOf(d: Dailies, gameId: string): Server {
+  return d.servers[gameId] ?? guessServer(-new Date().getTimezoneOffset() / 60);
+}
+
+export function isDone(d: Dailies, gameId: string, nowSec: number): boolean {
+  const at = d.done[gameId];
+  return at !== undefined && at >= lastReset(nowSec, serverOf(d, gameId));
+}
+
+let current: Dailies = NO_DAILIES;
+const listeners = new Set<() => void>();
+
+export function setDailiesAll(next: Dailies): void {
+  current = next;
+  for (const l of listeners) l();
+}
+
+export function dailiesNow(): Dailies {
+  return current;
+}
+
+function without<T>(map: Record<string, T>, key: string): Record<string, T> {
+  const { [key]: _gone, ...rest } = map;
+  return rest;
+}
+
+/**
+ * Отметить игру (`at` — сейчас) или снять отметку (`null`) и сохранить (`save` —
+ * мост). Не сохранилось — возвращается прежнее: отметка, пропавшая после
+ * перезапуска, обманула бы.
+ */
+export async function markDaily(gameId: string, at: number | null, save: (gameId: string, at: number | null) => Promise<void>): Promise<void> {
+  const before = current.done[gameId];
+  const put = (value: number | null | undefined) =>
+    setDailiesAll({ ...current, done: value == null ? without(current.done, gameId) : { ...current.done, [gameId]: value } });
+  put(at);
+  try {
+    await save(gameId, at);
+  } catch {
+    put(before);
+  }
+}
+
+export function useDailies(): Dailies {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => current,
+  );
+}

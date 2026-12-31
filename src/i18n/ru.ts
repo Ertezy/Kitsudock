@@ -72,9 +72,13 @@ export const ru: Dictionary = {
     videos: "Видео",
     premiere: "премьера",
     // Кнопка в заголовке раздела панели.
+    dailies: "Ежедневки",
+    dailyDone: (title: string) => `${title}: на сегодня сделано`,
+    dailiesReset: (t: string) => `Сброс через ${t}`,
+    dailiesAllDone: (t: string) => `На сегодня всё · сброс через ${t}`,
     soonElsewhere: "Скоро в других играх",
-    collapse: { soon: "Свернуть другие игры", codes: "Свернуть промокоды", banners: "Свернуть баннеры", videos: "Свернуть видео" },
-    expand: { soon: "Развернуть другие игры", codes: "Развернуть промокоды", banners: "Развернуть баннеры", videos: "Развернуть видео" },
+    collapse: { dailies: "Свернуть ежедневки", soon: "Свернуть другие игры", codes: "Свернуть промокоды", banners: "Свернуть баннеры", videos: "Свернуть видео" },
+    expand: { dailies: "Развернуть ежедневки", soon: "Развернуть другие игры", codes: "Развернуть промокоды", banners: "Развернуть баннеры", videos: "Развернуть видео" },
   },
   // Строки главного экрана, дока игр и общих обёрток (было в App.tsx,
   // PlayButton.tsx, GameDock.tsx, lib/launch.ts, lib/background.ts, lib/api.ts).
@@ -287,6 +291,12 @@ export const ru: Dictionary = {
       launch: "Запустить выбранную игру",
       settings: "Открыть настройки",
       back: "Закрыть настройки",
+    },
+    dailies: {
+      shown: "Ежедневки на панели",
+      shownHint: "Отмечайте игры, где ежедневные задания уже сделаны. Отметки снимаются сами в 4:00 по времени сервера.",
+      serverHint: (t: string) => `Сервер. Сброс через ${t}.`,
+      servers: { europe: "Европа", america: "Америка", asia: "Азия" },
     },
     behaviour: {
       closeToTray: "Крестик прячет окно в трей",

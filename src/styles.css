@@ -1855,6 +1855,63 @@ body::after {
   transform: translateX(-50%);
 }
 
+/* Ежедневки: значки игр в ряд, сделанные — тусклые с галочкой в углу. */
+.dailies { display: flex; flex-wrap: wrap; gap: 9px; }
+.daily {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-md);
+  background: none;
+  cursor: pointer;
+  transition: transform var(--move) var(--ease-spring);
+}
+.daily:hover { transform: translateY(-2px); }
+.daily:active { transform: scale(0.92); transition-duration: var(--move-fast); }
+.daily-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-md);
+  object-fit: cover;
+  transition: opacity var(--move) var(--ease-out);
+}
+img.daily-icon { display: block; }
+.daily[aria-pressed="true"] .daily-icon { opacity: 0.4; }
+.daily-tick {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--r-pill);
+  background: var(--content);
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity var(--move-fast) var(--ease-out),
+    transform var(--move) var(--ease-spring);
+}
+.daily-tick::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 3px;
+  width: 3px;
+  height: 7px;
+  border: solid var(--bg);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.daily[aria-pressed="true"] .daily-tick { opacity: 1; transform: none; }
+.dailies-reset {
+  margin-top: 9px;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-dim);
+}
+
 /* Сроки в других играх: строка ведёт к своей игре. Слой под курсором выходит
    за края строки, чтобы текст стоял вровень с остальной панелью. */
 .soon-list { display: flex; flex-direction: column; gap: 2px; }

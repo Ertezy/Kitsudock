@@ -9,6 +9,7 @@
 //! Запись атомарная: во временный файл рядом, затем переименование поверх.
 
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::cell::Cell;
@@ -197,6 +198,7 @@ pub enum VideoLanguage {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Collapsed {
+    pub dailies: bool,
     /// Сроки в других играх.
     pub soon: bool,
     pub codes: bool,
@@ -211,6 +213,7 @@ pub struct Collapsed {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Fold {
+    Dailies,
     Soon,
     Codes,
     Banners,
@@ -221,6 +224,7 @@ pub enum Fold {
 impl Collapsed {
     pub fn set(&mut self, fold: Fold, collapsed: bool) {
         let field = match fold {
+            Fold::Dailies => &mut self.dailies,
             Fold::Soon => &mut self.soon,
             Fold::Codes => &mut self.codes,
             Fold::Banners => &mut self.banners,
@@ -282,6 +286,53 @@ impl Theme {
             *field = field.take().filter(|v| is_hex_color(v)).map(|v| v.to_ascii_lowercase());
         }
         self
+    }
+}
+
+/// Сервер, на котором человек играет: от него зависит, когда начинается новый
+/// игровой день. Сами часы сброса знает страница (`lib/dailies.ts`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Server {
+    Europe,
+    America,
+    Asia,
+}
+
+/// Ежедневки: показывать ли раздел, когда какая игра отмечена (unix-секунды) и
+/// на каком она сервере. Ключ — идентификатор игры дока.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Dailies {
+    pub shown: bool,
+    pub done: BTreeMap<String, i64>,
+    pub servers: BTreeMap<String, Server>,
+}
+
+impl Default for Dailies {
+    fn default() -> Self {
+        Dailies { shown: true, done: BTreeMap::new(), servers: BTreeMap::new() }
+    }
+}
+
+impl Dailies {
+    /// Из файла поштучно: чужая запись пропускается, остальные остаются.
+    fn from_raw(raw: Option<&serde_json::Value>) -> Self {
+        let field = |name: &str| raw.and_then(|v| v.get(name));
+        let entries = |name: &str| field(name).and_then(|v| v.as_object()).into_iter().flatten();
+        Dailies {
+            shown: field("shown").and_then(|v| v.as_bool()).unwrap_or(true),
+            done: entries("done").filter_map(|(k, v)| Some((k.clone(), v.as_i64()?))).collect(),
+            servers: entries("servers")
+                .filter_map(|(k, v)| Some((k.clone(), serde_json::from_value(v.clone()).ok()?)))
+                .collect(),
+        }
+    }
+
+    /// Убирает записи игр, которых больше нет: иначе они копились бы вечно.
+    pub fn keep_only(&mut self, games: &[Game]) {
+        let known = |id: &String| games.iter().any(|g| &g.id == id);
+        self.done.retain(|id, _| known(id));
+        self.servers.retain(|id, _| known(id));
     }
 }
 
@@ -356,6 +407,9 @@ pub struct AppConfig {
     /// Тема интерфейса и свои цвета.
     #[serde(default)]
     pub theme: Theme,
+    /// Ежедневки: отметки и серверы игр.
+    #[serde(default)]
+    pub dailies: Dailies,
     /// Промокоды, которые человек отметил забранными: «игра:код».
     #[serde(default)]
     pub redeemed: Vec<String>,
@@ -379,6 +433,7 @@ impl Default for AppConfig {
             store_art: true,
             animation: true,
             dock_codes: true,
+            dailies: Default::default(),
             language: Language::En,
             video_language: VideoLanguage::En,
             collapsed: Collapsed::default(),
@@ -469,6 +524,7 @@ pub fn migrate_v1(raw: &serde_json::Value) -> Option<AppConfig> {
         store_art: true,
         animation: true,
         dock_codes: true,
+        dailies: Default::default(),
         language: Language::En,
         video_language: VideoLanguage::En,
         collapsed: Collapsed::default(),
@@ -522,6 +578,7 @@ pub fn migrate_v2(raw: &serde_json::Value) -> Option<AppConfig> {
         store_art: true,
         animation: true,
         dock_codes: true,
+        dailies: Default::default(),
         language: Language::En,
         video_language: VideoLanguage::En,
         collapsed: Collapsed::default(),
@@ -709,6 +766,7 @@ fn assemble_current(raw: &serde_json::Value, version: u32, games: Vec<Game>) -> 
             .and_then(|v| serde_json::from_value::<Theme>(v.clone()).ok())
             .map(Theme::cleaned)
             .unwrap_or_default(),
+        dailies: Dailies::from_raw(raw.get("dailies")),
         redeemed: redeemed_from(raw.get("redeemed")),
         // Блок `look` от прежней настройки цвета намеренно не читается. У тех,
         // кто успел его сохранить, он просто исчезнет при следующей записи
@@ -969,6 +1027,7 @@ mod tests {
             store_art: true,
             animation: true,
             dock_codes: true,
+            dailies: Default::default(),
             language: Language::En,
             video_language: VideoLanguage::En,
             collapsed: Collapsed::default(),
@@ -1111,6 +1170,7 @@ mod tests {
             store_art: true,
             animation: true,
             dock_codes: true,
+            dailies: Default::default(),
             language: Language::En,
             video_language: VideoLanguage::En,
             collapsed: Collapsed::default(),
@@ -1382,6 +1442,34 @@ mod tests {
         assert_eq!(list[0], "hsr:3");
         mark_redeemed(&mut list, &"x".repeat(MAX_REDEEMED_LEN + 1), true);
         assert_eq!(list.len(), MAX_REDEEMED - 1);
+    }
+
+    #[test]
+    fn dailies_survive_a_reload_and_odd_entries_are_skipped() {
+        let read = |raw: serde_json::Value| assemble_current(&raw, 3, Vec::new()).dailies;
+        assert_eq!(read(serde_json::json!({ "version": 3 })), Dailies::default());
+        assert_eq!(read(serde_json::json!({ "version": 3, "dailies": 7 })), Dailies::default());
+        let kept = read(serde_json::json!({
+            "version": 3,
+            "dailies": { "shown": false, "done": { "hsr": 100, "zzz": "x" }, "servers": { "hsr": "asia", "zzz": "mars" } }
+        }));
+        assert!(!kept.shown);
+        assert_eq!(kept.done, BTreeMap::from([("hsr".to_string(), 100)]));
+        assert_eq!(kept.servers, BTreeMap::from([("hsr".to_string(), Server::Asia)]));
+        let cfg = AppConfig { dailies: kept.clone(), ..AppConfig::default() };
+        assert_eq!(read(serde_json::to_value(&cfg).unwrap()), kept);
+    }
+
+    #[test]
+    fn dailies_forget_games_that_are_gone() {
+        let mut d = Dailies::default();
+        for id in ["hsr", "gone"] {
+            d.done.insert(id.into(), 1);
+            d.servers.insert(id.into(), Server::Asia);
+        }
+        d.keep_only(&[Game::manual("hsr".into(), "Honkai: Star Rail".into())]);
+        assert_eq!(d.done.keys().collect::<Vec<_>>(), ["hsr"]);
+        assert_eq!(d.servers.keys().collect::<Vec<_>>(), ["hsr"]);
     }
 
     #[test]
@@ -1658,12 +1746,12 @@ mod tests {
         assert_eq!(fold, Fold::Videos);
         assert!(serde_json::from_str::<Fold>("\"everything\"").is_err());
         let mut folds = Collapsed::default();
-        for f in [Fold::Soon, Fold::Codes, Fold::Banners, Fold::Videos, Fold::Socials] {
+        for f in [Fold::Dailies, Fold::Soon, Fold::Codes, Fold::Banners, Fold::Videos, Fold::Socials] {
             folds.set(f, true);
         }
         assert_eq!(
             serde_json::to_value(folds).unwrap(),
-            serde_json::json!({ "soon": true, "codes": true, "banners": true, "videos": true, "socials": true })
+            serde_json::json!({ "dailies": true, "soon": true, "codes": true, "banners": true, "videos": true, "socials": true })
         );
     }
 

@@ -599,6 +599,42 @@ pub async fn set_collapsed(app: AppHandle, fold: Fold, collapsed: bool) -> Resul
     })
 }
 
+/// Ежедневки: отметки, серверы игр и показывать ли раздел.
+#[tauri::command]
+pub async fn get_dailies(app: AppHandle) -> config::Dailies {
+    config::load(&app).dailies
+}
+
+/// Отметить ежедневки игры (`at` — когда) или снять отметку (`None`).
+#[tauri::command]
+pub async fn set_daily(app: AppHandle, game_id: String, at: Option<i64>) -> Result<(), AppError> {
+    config::update(&app, |cfg| {
+        match at {
+            Some(at) => cfg.dailies.done.insert(game_id, at),
+            None => cfg.dailies.done.remove(&game_id),
+        };
+        cfg.dailies.keep_only(&cfg.games);
+        Ok(())
+    })
+}
+
+#[tauri::command]
+pub async fn set_dailies_shown(app: AppHandle, shown: bool) -> Result<(), AppError> {
+    config::update(&app, |cfg| {
+        cfg.dailies.shown = shown;
+        Ok(())
+    })
+}
+
+#[tauri::command]
+pub async fn set_daily_server(app: AppHandle, game_id: String, server: config::Server) -> Result<(), AppError> {
+    config::update(&app, |cfg| {
+        cfg.dailies.servers.insert(game_id, server);
+        cfg.dailies.keep_only(&cfg.games);
+        Ok(())
+    })
+}
+
 /// Сохранить настройки в файл, который человек выбрал в окне Windows.
 #[tauri::command]
 pub async fn export_settings(app: AppHandle, path: String) -> Result<(), AppError> {

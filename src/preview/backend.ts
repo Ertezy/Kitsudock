@@ -9,6 +9,7 @@ import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import type { About, AppConfig, AppRelease, Behaviour, FoundGame, GameView, HubData, LaunchWay } from "../types";
 import type { Lang, VideoLang } from "../i18n/native";
 import type { CollapsePart, Collapsed } from "../lib/collapse";
+import type { Dailies, Server } from "../lib/dailies";
 import { artFromUrl } from "./art";
 import { baseArt, gameFromScan, makeGames, makeHub, makeScan, ownArt, ownIcon } from "./data";
 
@@ -61,7 +62,7 @@ export interface PreviewParams {
 }
 
 /** Всё, что сворачивается, в порядке экрана. */
-const COLLAPSE_PARTS: readonly CollapsePart[] = ["soon", "codes", "banners", "videos", "socials"];
+const COLLAPSE_PARTS: readonly CollapsePart[] = ["dailies", "soon", "codes", "banners", "videos", "socials"];
 
 export const DEFAULT_PARAMS: PreviewParams = {
   scenario: "normal",
@@ -139,6 +140,10 @@ const APP_COMMANDS = [
   "set_theme",
   "get_collapsed",
   "set_collapsed",
+  "get_dailies",
+  "set_daily",
+  "set_dailies_shown",
+  "set_daily_server",
   "export_settings",
   "import_settings",
   "get_dock_codes",
@@ -243,6 +248,7 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
     collapsed: Object.fromEntries(COLLAPSE_PARTS.map((part) => [part, settings.collapsed?.includes(part) ?? false])) as Collapsed,
     redeemed: [] as string[],
     dockCodes: true,
+    dailies: { shown: true, done: {}, servers: {} } as Dailies,
     animation: settings.motion ?? DEFAULT_PARAMS.motion,
     storeArt: true,
     behaviour: { closeToTray: true, trayOnLaunch: false } as Behaviour,
@@ -414,6 +420,20 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
     set_collapsed: ({ fold, collapsed }) => {
       if (!COLLAPSE_PARTS.includes(fold as CollapsePart)) return Promise.reject(`unknown fold: ${String(fold)}`);
       state.collapsed[fold as CollapsePart] = Boolean(collapsed);
+      return null;
+    },
+    get_dailies: () => clone(state.dailies),
+    set_daily: ({ gameId, at }) => {
+      if (at === null) delete state.dailies.done[String(gameId)];
+      else state.dailies.done[String(gameId)] = Number(at);
+      return null;
+    },
+    set_dailies_shown: ({ shown }) => {
+      state.dailies.shown = Boolean(shown);
+      return null;
+    },
+    set_daily_server: ({ gameId, server }) => {
+      state.dailies.servers[String(gameId)] = server as Server;
       return null;
     },
     export_settings: () => null,

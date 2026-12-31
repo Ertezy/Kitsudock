@@ -11,6 +11,7 @@ import { asLang, setLanguage } from "./i18n";
 import { asVideoLang, setVideoLanguage } from "./lib/videoLanguage";
 import { NOTHING_COLLAPSED, asCollapsed, setCollapsedAll } from "./lib/collapse";
 import { asRedeemed, setDockCodes, setRedeemedAll } from "./lib/redeemed";
+import { NO_DAILIES, asDailies, setDailiesAll } from "./lib/dailies";
 import { DEFAULT_THEME, asTheme, setThemeAll, startTheme } from "./lib/theme";
 import "./styles.css";
 
@@ -26,7 +27,8 @@ void Promise.all([
   api.getTheme().then(asTheme, () => DEFAULT_THEME),
   api.getRedeemed().then(asRedeemed, () => []),
   api.getDockCodes().catch(() => true),
-]).then(([lang, videoLang, collapsed, theme, redeemed, dockCodes]) => {
+  api.getDailies().then(asDailies, () => NO_DAILIES),
+]).then(([lang, videoLang, collapsed, theme, redeemed, dockCodes, dailies]) => {
   setThemeAll(theme);
   startTheme();
   setLanguage(lang);
@@ -34,6 +36,7 @@ void Promise.all([
   setCollapsedAll(collapsed);
   setRedeemedAll(redeemed);
   setDockCodes(dockCodes);
+  setDailiesAll(dailies);
   // Предохранитель снаружи App: упавшая отрисовка не должна оставлять пустое
   // окно — вместо него короткое сообщение и кнопка перезагрузки.
   ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(

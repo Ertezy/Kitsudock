@@ -61,9 +61,13 @@ export const ko: Dictionary = {
     soonIn: (time: string) => `곧 시작 · ${time} 후`,
     videos: "영상",
     premiere: "최초 공개",
+    dailies: "일일 임무",
+    dailyDone: (title: string) => `${title}: 오늘 완료`,
+    dailiesReset: (t: string) => `${t} 후 초기화`,
+    dailiesAllDone: (t: string) => `오늘 모두 완료 · ${t} 후 초기화`,
     soonElsewhere: "다른 게임에서 곧 종료",
-    collapse: { soon: "다른 게임 접기", codes: "코드 접기", banners: "배너 접기", videos: "영상 접기" },
-    expand: { soon: "다른 게임 펼치기", codes: "코드 펼치기", banners: "배너 펼치기", videos: "영상 펼치기" },
+    collapse: { dailies: "일일 임무 접기", soon: "다른 게임 접기", codes: "코드 접기", banners: "배너 접기", videos: "영상 접기" },
+    expand: { dailies: "일일 임무 펼치기", soon: "다른 게임 펼치기", codes: "코드 펼치기", banners: "배너 펼치기", videos: "영상 펼치기" },
   },
   main: {
     launch: {
@@ -254,6 +258,12 @@ export const ko: Dictionary = {
       launch: "선택한 게임 실행",
       settings: "설정 열기",
       back: "설정 닫기",
+    },
+    dailies: {
+      shown: "패널에 일일 임무 표시",
+      shownHint: "일일 임무를 마친 게임을 표시하세요. 표시는 서버 시간 4:00에 저절로 지워집니다.",
+      serverHint: (t: string) => `서버. ${t} 후 초기화.`,
+      servers: { europe: "유럽", america: "아메리카", asia: "아시아" },
     },
     behaviour: {
       closeToTray: "창을 닫으면 트레이로 숨기기",

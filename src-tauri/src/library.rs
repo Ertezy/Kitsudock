@@ -269,6 +269,7 @@ mod tests {
             store_art: true,
             animation: true,
             dock_codes: true,
+            dailies: Default::default(),
             language: Language::En,
             video_language: VideoLanguage::En,
             collapsed: Collapsed::default(),

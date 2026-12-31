@@ -69,9 +69,13 @@ export const en = {
     videos: "Videos",
     premiere: "premiere",
     // Кнопка в заголовке раздела панели.
+    dailies: "Dailies",
+    dailyDone: (title: string) => `${title}: today's dailies are done`,
+    dailiesReset: (t: string) => `Resets in ${t}`,
+    dailiesAllDone: (t: string) => `All done for today · resets in ${t}`,
     soonElsewhere: "Ending soon in other games",
-    collapse: { soon: "Collapse other games", codes: "Collapse codes", banners: "Collapse banners", videos: "Collapse videos" },
-    expand: { soon: "Expand other games", codes: "Expand codes", banners: "Expand banners", videos: "Expand videos" },
+    collapse: { dailies: "Collapse dailies", soon: "Collapse other games", codes: "Collapse codes", banners: "Collapse banners", videos: "Collapse videos" },
+    expand: { dailies: "Expand dailies", soon: "Expand other games", codes: "Expand codes", banners: "Expand banners", videos: "Expand videos" },
   },
   // Главный экран, док игр и общие обёртки страницы.
   main: {
@@ -276,6 +280,12 @@ export const en = {
       launch: "Launch the chosen game",
       settings: "Open settings",
       back: "Close settings",
+    },
+    dailies: {
+      shown: "Dailies on the panel",
+      shownHint: "Mark each game when you've done its dailies. Marks clear themselves at 4:00 server time.",
+      serverHint: (t: string) => `Server. Resets in ${t}.`,
+      servers: { europe: "Europe", america: "America", asia: "Asia" },
     },
     behaviour: {
       closeToTray: "Closing the window hides it to the tray",

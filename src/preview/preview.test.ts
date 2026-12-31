@@ -130,9 +130,9 @@ describe("адрес стенда", () => {
     expect(toSearch(readParams("?collapsed=codes,socials"))).toContain("collapsed=codes%2Csocials");
     expect(toSearch(readParams(""))).not.toContain("collapsed");
     const stand = createHandlers("normal", { collapsed: ["banners"] });
-    expect(stand.get_collapsed({})).toEqual({ soon: false, codes: false, banners: true, videos: false, socials: false });
+    expect(stand.get_collapsed({})).toEqual({ dailies: false, soon: false, codes: false, banners: true, videos: false, socials: false });
     stand.set_collapsed({ fold: "videos", collapsed: true });
-    expect(stand.get_collapsed({})).toEqual({ soon: false, codes: false, banners: true, videos: true, socials: false });
+    expect(stand.get_collapsed({})).toEqual({ dailies: false, soon: false, codes: false, banners: true, videos: true, socials: false });
   });
 
   it("знает все пять состояний данных", async () => {

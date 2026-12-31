@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import DailiesRow from "./panel/DailiesRow";
 import EndingSoon from "./panel/EndingSoon";
 import PromoCodes from "./panel/PromoCodes";
 import Banners from "./panel/Banners";
@@ -137,6 +138,7 @@ export default function SidePanel({ hub, games, onSelect, selectedContentId, sel
           к низу. Пока данных нет, на месте секций стоят
           заглушки, а область помечена занятой. */}
       <div className="panel-scroll" aria-busy={!loaded}>
+        <DailiesRow games={games} nowSec={nowSec} />
         {skeletonShown(loaded, selectedContentId) && <Skeleton />}
         {hub && <EndingSoon hub={hub} games={games} selectedContentId={selectedContentId} nowSec={nowSec} onSelect={onSelect} />}
         {hub && <PromoCodes codes={codes} games={hub.games} nowSec={nowSec} />}

@@ -60,9 +60,13 @@ export const zh: Dictionary = {
     soonIn: (time: string) => `即将开启 · ${time}后`,
     videos: "视频",
     premiere: "首映",
+    dailies: "每日任务",
+    dailyDone: (title: string) => `${title}：今日已完成`,
+    dailiesReset: (t: string) => `${t} 后重置`,
+    dailiesAllDone: (t: string) => `今日全部完成 · ${t} 后重置`,
     soonElsewhere: "其他游戏即将结束",
-    collapse: { soon: "收起其他游戏", codes: "收起兑换码", banners: "收起卡池", videos: "收起视频" },
-    expand: { soon: "展开其他游戏", codes: "展开兑换码", banners: "展开卡池", videos: "展开视频" },
+    collapse: { dailies: "收起每日任务", soon: "收起其他游戏", codes: "收起兑换码", banners: "收起卡池", videos: "收起视频" },
+    expand: { dailies: "展开每日任务", soon: "展开其他游戏", codes: "展开兑换码", banners: "展开卡池", videos: "展开视频" },
   },
   main: {
     launch: {
@@ -252,6 +256,12 @@ export const zh: Dictionary = {
       launch: "启动所选游戏",
       settings: "打开设置",
       back: "关闭设置",
+    },
+    dailies: {
+      shown: "在侧边栏显示每日任务",
+      shownHint: "完成每日任务后标记对应的游戏。标记会在服务器时间 4:00 自动清除。",
+      serverHint: (t: string) => `服务器。${t} 后重置。`,
+      servers: { europe: "欧洲", america: "美洲", asia: "亚洲" },
     },
     behaviour: {
       closeToTray: "关闭窗口时隐藏到托盘",
