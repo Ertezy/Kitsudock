@@ -436,6 +436,10 @@ pub struct AppConfig {
     /// Ежедневки: отметки и серверы игр.
     #[serde(default)]
     pub dailies: Dailies,
+    /// Версия приложения, которая запускалась последней, — чтобы после
+    /// обновления один раз сказать, что нового.
+    #[serde(default)]
+    pub last_version: Option<String>,
     /// Промокоды, которые человек отметил забранными: «игра:код».
     #[serde(default)]
     pub redeemed: Vec<String>,
@@ -460,6 +464,7 @@ impl Default for AppConfig {
             animation: true,
             dock_codes: true,
             dailies: Default::default(),
+            last_version: None,
             language: Language::En,
             video_language: VideoLanguage::En,
             collapsed: Collapsed::default(),
@@ -551,6 +556,7 @@ pub fn migrate_v1(raw: &serde_json::Value) -> Option<AppConfig> {
         animation: true,
         dock_codes: true,
         dailies: Default::default(),
+        last_version: None,
         language: Language::En,
         video_language: VideoLanguage::En,
         collapsed: Collapsed::default(),
@@ -605,6 +611,7 @@ pub fn migrate_v2(raw: &serde_json::Value) -> Option<AppConfig> {
         animation: true,
         dock_codes: true,
         dailies: Default::default(),
+        last_version: None,
         language: Language::En,
         video_language: VideoLanguage::En,
         collapsed: Collapsed::default(),
@@ -720,6 +727,15 @@ fn games_from(raw: &serde_json::Value) -> Vec<Game> {
     games
 }
 
+/// Запоминает работающую версию и отвечает, сменилась ли она с прошлого запуска.
+/// Свежая установка — не обновление: первого запуска там ещё не было. Нет
+/// записи у того, кто уже пользовался, — он пришёл с версии, которая её не вела.
+pub fn note_version(cfg: &mut AppConfig, current: &str) -> bool {
+    let changed = cfg.last_version.as_deref() != Some(current);
+    cfg.last_version = Some(current.to_string());
+    changed && cfg.seeded
+}
+
 /// Конфиг текущей схемы из разобранного файла — для загрузки настроек
 /// (`transfer`): поле чужого вида получает умолчание, как и у своего файла.
 pub fn from_current(raw: &serde_json::Value) -> AppConfig {
@@ -793,6 +809,7 @@ fn assemble_current(raw: &serde_json::Value, version: u32, games: Vec<Game>) -> 
             .map(Theme::cleaned)
             .unwrap_or_default(),
         dailies: Dailies::from_raw(raw.get("dailies")),
+        last_version: raw.get("lastVersion").and_then(|v| v.as_str()).map(str::to_string),
         redeemed: redeemed_from(raw.get("redeemed")),
         // Блок `look` от прежней настройки цвета намеренно не читается. У тех,
         // кто успел его сохранить, он просто исчезнет при следующей записи
@@ -1054,6 +1071,7 @@ mod tests {
             animation: true,
             dock_codes: true,
             dailies: Default::default(),
+            last_version: None,
             language: Language::En,
             video_language: VideoLanguage::En,
             collapsed: Collapsed::default(),
@@ -1197,6 +1215,7 @@ mod tests {
             animation: true,
             dock_codes: true,
             dailies: Default::default(),
+            last_version: None,
             language: Language::En,
             video_language: VideoLanguage::En,
             collapsed: Collapsed::default(),
@@ -1502,6 +1521,23 @@ mod tests {
         assert_eq!(kept.servers, BTreeMap::from([("dota".to_string(), Server::Off), ("hsr".to_string(), Server::Asia)]));
         let cfg = AppConfig { dailies: kept.clone(), ..AppConfig::default() };
         assert_eq!(read(serde_json::to_value(&cfg).unwrap()), kept);
+    }
+
+    #[test]
+    fn an_update_is_noticed_once_and_a_new_install_is_not_one() {
+        let mut fresh = AppConfig::default();
+        assert!(!note_version(&mut fresh, "0.1.9"));
+        fresh.seeded = true;
+        assert!(!note_version(&mut fresh, "0.1.9"));
+        assert!(note_version(&mut fresh, "0.2.0"));
+        assert!(!note_version(&mut fresh, "0.2.0"));
+
+        // Настройки версии, которая номера ещё не записывала.
+        let raw = serde_json::json!({ "version": 3, "games": [], "seeded": true });
+        let mut old = assemble_current(&raw, 3, Vec::new());
+        assert!(note_version(&mut old, "0.1.9"));
+        let saved = serde_json::to_value(&old).unwrap();
+        assert!(!note_version(&mut assemble_current(&saved, 3, Vec::new()), "0.1.9"));
     }
 
     #[test]

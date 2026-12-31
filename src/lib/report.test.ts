@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import form from "../../.github/ISSUE_TEMPLATE/bug_report.yml?raw";
-import { reportUrl } from "./report";
+import { releaseUrl, reportUrl } from "./report";
 
 describe("сообщение об ошибке", () => {
   it("открывает форму с версиями, и поля с такими именами в ней есть", () => {
@@ -12,6 +12,10 @@ describe("сообщение об ошибке", () => {
       windows: "Windows 11 26H2 (build 26300.10251)",
     });
     for (const id of ["version", "windows"]) expect(form).toContain(`id: ${id}`);
+  });
+
+  it("описание версии — по её тегу", () => {
+    expect(releaseUrl("0.1.9")).toBe("https://github.com/Ertezy/Kitsudock/releases/tag/v0.1.9");
   });
 
   it("без версий форма всё равно открывается", () => {

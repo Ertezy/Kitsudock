@@ -688,9 +688,27 @@ pub async fn import_settings(app: AppHandle, path: String) -> Result<(), AppErro
             crate::catalog::relocate(game, &installed, &hub_games);
         }
     }
+    // Файл мог быть сохранён прежней версией — это не обновление.
+    cfg.last_version = Some(app.package_info().version.to_string());
     let own = config::config_path(&app).map_err(|e| AppError::with(code::CONFIG_SAVE_FAILED, e))?;
     config::replace_at(&own, &crate::transfer::backup_path(&own), &cfg)?;
     crate::tray::rebuild_menu(&app);
+    Ok(())
+}
+
+/// Первый ли это запуск после обновления (`config::note_version`). Живёт до
+/// закрытия приложения или до нажатия на строку в панели.
+#[derive(Default)]
+pub struct JustUpdated(pub std::sync::atomic::AtomicBool);
+
+#[tauri::command]
+pub async fn get_just_updated(updated: tauri::State<'_, JustUpdated>) -> Result<bool, AppError> {
+    Ok(updated.0.load(std::sync::atomic::Ordering::Relaxed))
+}
+
+#[tauri::command]
+pub async fn seen_update(updated: tauri::State<'_, JustUpdated>) -> Result<(), AppError> {
+    updated.0.store(false, std::sync::atomic::Ordering::Relaxed);
     Ok(())
 }
 

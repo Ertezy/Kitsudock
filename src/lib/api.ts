@@ -88,6 +88,9 @@ export const api = {
   getAnimation: () => invoke<boolean>("get_animation"),
   setAnimation: (enabled: boolean) => invoke<void>("set_animation", { enabled }),
 
+  /** Первый ли это запуск после обновления; `seenUpdate` убирает строку о нём. */
+  getJustUpdated: () => invoke<boolean>("get_just_updated"),
+  seenUpdate: () => invoke<void>("seen_update"),
   /** Ежедневки; разбирает `asDailies` (`lib/dailies.ts`). */
   getDailies: () => invoke<unknown>("get_dailies"),
   /** `at` — когда отмечено; `null` снимает отметку. */

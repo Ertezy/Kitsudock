@@ -39,6 +39,8 @@ export const en = {
     dataStatus: (source: string, freshness: string) => `Source: ${source}, ${freshness}.`,
     settingsAndGames: "Settings and games",
     disclaimer: "Not affiliated with the game developers. Content belongs to its rights holders.",
+    updatedTo: (v: string) => `Updated to ${v}`,
+    whatsNew: "What's new",
     updateAvailable: (v: string) => `Version ${v} is out`,
     // «Update» ставит новую версию само; «Download» только открывает страницу
     // релиза — она остаётся на случай, если обновиться кнопкой не вышло.

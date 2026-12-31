@@ -6,6 +6,11 @@ import type { About } from "../types";
 
 const REPO = "https://github.com/Ertezy/Kitsudock";
 
+/** Описание этой версии — «Что нового». */
+export function releaseUrl(version: string): string {
+  return `${REPO}/releases/tag/v${encodeURIComponent(version)}`;
+}
+
 /** Вопросы, идеи и отзывы. */
 export const IDEAS_URL = `${REPO}/discussions`;
 

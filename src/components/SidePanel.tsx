@@ -11,6 +11,7 @@ import { entryEnded, hubChanged, isEntryAnimation, panelMounted, skeletonShown }
 import { useNow } from "../lib/now";
 import { hubFreshness } from "../lib/time";
 import { api } from "../lib/api";
+import { releaseUrl } from "../lib/report";
 import { availableUpdate, startUpdate, updateFailed, updateRow, type UpdateAttempt } from "../lib/update";
 import { useLang, useT } from "../i18n";
 import { errorText } from "../i18n/errors";
@@ -117,6 +118,17 @@ export default function SidePanel({ hub, games, onSelect, selectedContentId, sel
   // отказ (`lib/update.ts`, `updateRow`).
   const update = availableUpdate(hub, appVersion);
   const updateLine = updateRow(update, updateAttempt);
+  // Первый запуск после обновления: строка «Что нового» на том же месте. Вышла
+  // версия ещё новее — важнее предложение обновиться.
+  const [justUpdated, setJustUpdated] = useState(false);
+  useEffect(() => {
+    api.getJustUpdated().then(setJustUpdated, () => {});
+  }, []);
+  const openNews = (version: string) => {
+    setJustUpdated(false);
+    void api.seenUpdate().catch(() => {});
+    void api.openSafeUrl(releaseUrl(version)).catch(() => {});
+  };
   const installUpdate = () => {
     // Два щелчка подряд успевают раньше перерисовки, поэтому решает
     // попытка из ref, а не из состояния отрисовки.
@@ -195,6 +207,15 @@ export default function SidePanel({ hub, games, onSelect, selectedContentId, sel
                 </button>
               </>
             )}
+          </div>
+        )}
+        {!updateLine && justUpdated && appVersion !== null && (
+          <div className="panel-update">
+            {t.panel.updatedTo(appVersion)}
+            {" · "}
+            <button type="button" className="link-button" onClick={() => openNews(appVersion)}>
+              {t.panel.whatsNew}
+            </button>
           </div>
         )}
         {hub && (

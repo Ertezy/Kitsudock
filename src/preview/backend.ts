@@ -142,6 +142,8 @@ const APP_COMMANDS = [
   "set_window_theme",
   "get_collapsed",
   "set_collapsed",
+  "get_just_updated",
+  "seen_update",
   "get_dailies",
   "set_daily",
   "set_dailies_shown",
@@ -432,6 +434,8 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
       state.collapsed[fold as CollapsePart] = Boolean(collapsed);
       return null;
     },
+    get_just_updated: () => false,
+    seen_update: () => null,
     get_dailies: () => clone(state.dailies),
     set_daily: ({ gameId, at }) => {
       if (at === null) delete state.dailies.done[String(gameId)];

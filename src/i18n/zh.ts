@@ -34,6 +34,8 @@ export const zh: Dictionary = {
     dataStatus: (source: string, freshness: string) => `来源：${source}，${freshness}。`,
     settingsAndGames: "设置与游戏",
     disclaimer: "与游戏开发商无关。内容归其权利人所有。",
+    updatedTo: (v: string) => `已更新到 ${v}`,
+    whatsNew: "更新内容",
     updateAvailable: (v: string) => `新版本 ${v} 已发布`,
     update: "更新",
     updating: "正在下载更新…",

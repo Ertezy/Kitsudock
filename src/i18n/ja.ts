@@ -34,6 +34,8 @@ export const ja: Dictionary = {
     dataStatus: (source: string, freshness: string) => `取得元：${source}、${freshness}。`,
     settingsAndGames: "設定とゲーム",
     disclaimer: "ゲーム開発元とは関係ありません。コンテンツの権利は各権利者に帰属します。",
+    updatedTo: (v: string) => `${v} に更新しました`,
+    whatsNew: "新機能",
     updateAvailable: (v: string) => `バージョン ${v} が公開されました`,
     update: "アップデート",
     updating: "アップデートをダウンロード中…",

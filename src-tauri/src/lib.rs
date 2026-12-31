@@ -159,12 +159,18 @@ pub fn run() {
         )
         .manage(art::StoreArtDownloads::default())
         .manage(launcher_art::LauncherArtDownloads::default())
+        .manage(commands::JustUpdated::default())
         .setup(move |app| {
             // Перенос со старой установки: до первого чтения конфига. Раньше
             // его никто не читает, а после первого же сохранения в новой
             // папке появится свой `config.json`, и переносить станет нечего.
             migrate::from_gacha_hub(&app.handle().clone());
             allow_cache_folders(&app.handle().clone());
+            let version = app.package_info().version.to_string();
+            match config::update(app.handle(), |cfg| Ok::<_, String>(config::note_version(cfg, &version))) {
+                Ok(updated) => app.state::<commands::JustUpdated>().0.store(updated, std::sync::atomic::Ordering::Relaxed),
+                Err(e) => log::error!("[setup] не удалось запомнить версию: {e}"),
+            }
             sync_games_with_stores(&app.handle().clone());
             // Уборка кеша картинок при запуске: дёшево, и без неё папка
             // за год превращается в свалку.
@@ -251,6 +257,8 @@ pub fn run() {
             commands::set_window_theme,
             commands::get_collapsed,
             commands::set_collapsed,
+            commands::get_just_updated,
+            commands::seen_update,
             commands::get_dailies,
             commands::set_daily,
             commands::set_dailies_shown,

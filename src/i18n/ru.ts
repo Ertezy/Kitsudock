@@ -45,6 +45,8 @@ export const ru: Dictionary = {
     dataStatus: (source: string, freshness: string) => `Источник — ${source}, ${freshness}.`,
     settingsAndGames: "Настройки и игры",
     disclaimer: "Не связано с разработчиками игр. Материалы принадлежат правообладателям.",
+    updatedTo: (v: string) => `Обновлено до ${v}`,
+    whatsNew: "Что нового",
     updateAvailable: (v: string) => `Вышла версия ${v}`,
     update: "Обновить",
     updating: "Скачиваю обновление…",

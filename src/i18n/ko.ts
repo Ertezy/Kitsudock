@@ -35,6 +35,8 @@ export const ko: Dictionary = {
     dataStatus: (source: string, freshness: string) => `출처: ${source}, ${freshness}.`,
     settingsAndGames: "설정 및 게임",
     disclaimer: "게임 개발사와 관련이 없습니다. 콘텐츠의 권리는 각 권리자에게 있습니다.",
+    updatedTo: (v: string) => `${v}(으)로 업데이트됨`,
+    whatsNew: "새로운 기능",
     updateAvailable: (v: string) => `새 버전 ${v} 출시`,
     update: "업데이트",
     updating: "업데이트 다운로드 중…",
