@@ -23,6 +23,9 @@ pub mod code {
     pub const LOG_FOLDER_MISSING: &str = "logFolderMissing";
     pub const OPEN_FOLDER_FAILED: &str = "openFolderFailed";
     pub const CONFIG_SAVE_FAILED: &str = "configSaveFailed";
+    // Загрузка настроек из файла (`transfer`).
+    pub const SETTINGS_FILE_BAD: &str = "settingsFileBad";
+    pub const SETTINGS_FILE_NEWER: &str = "settingsFileNewer";
     pub const AUTOSTART_FAILED: &str = "autostartFailed";
     // Кнопка «Обновить»: новой версии к установке нет или она не встала.
     pub const UPDATE_NOT_FOUND: &str = "updateNotFound";

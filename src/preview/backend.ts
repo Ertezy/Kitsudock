@@ -139,6 +139,8 @@ const APP_COMMANDS = [
   "set_theme",
   "get_collapsed",
   "set_collapsed",
+  "export_settings",
+  "import_settings",
   "get_dock_codes",
   "set_dock_codes",
   "get_redeemed",
@@ -164,6 +166,7 @@ type AppCommand = (typeof APP_COMMANDS)[number];
  */
 const PLUGIN_COMMANDS = [
   "plugin:dialog|open",
+  "plugin:dialog|save",
   "plugin:dialog|message",
   "plugin:clipboard-manager|write_text",
   "plugin:opener|open_url",
@@ -413,6 +416,8 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
       state.collapsed[fold as CollapsePart] = Boolean(collapsed);
       return null;
     },
+    export_settings: () => null,
+    import_settings: () => null,
     get_dock_codes: () => state.dockCodes,
     set_dock_codes: ({ enabled }) => {
       state.dockCodes = Boolean(enabled);
@@ -463,6 +468,7 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
 export function pluginHandlers(settings: StandSettings): Record<string, Handler> {
   return {
     "plugin:dialog|open": () => null,
+    "plugin:dialog|save": () => null,
     // Вопрос с кнопками («Убрать игру?») — ответ «Отмена», чтобы стенд ничего не стирал.
     "plugin:dialog|message": () => "Cancel",
     "plugin:clipboard-manager|write_text": () => null,

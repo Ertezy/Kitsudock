@@ -18,6 +18,7 @@ mod migrate;
 mod pe;
 mod stores;
 mod storeart;
+mod transfer;
 mod tray;
 mod update;
 mod vdf;
@@ -222,6 +223,8 @@ pub fn run() {
             commands::set_theme,
             commands::get_collapsed,
             commands::set_collapsed,
+            commands::export_settings,
+            commands::import_settings,
             commands::get_dock_codes,
             commands::set_dock_codes,
             commands::get_redeemed,

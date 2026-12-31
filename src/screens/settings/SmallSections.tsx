@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { confirm } from "@tauri-apps/plugin-dialog";
 import { api } from "../../lib/api";
 import { dataStatus } from "../../lib/panel";
 import { availableUpdate } from "../../lib/update";
@@ -148,6 +149,48 @@ function Data() {
   const lang = useLang();
   const t = useT();
 
+  const [busy, setBusy] = useState(false);
+  const [exported, setExported] = useState(false);
+
+  // Пока открыто окно выбора файла или идёт запись, обе кнопки ждут.
+  const transfer = async (work: () => Promise<void>) => {
+    setBusy(true);
+    setError("");
+    setExported(false);
+    try {
+      await work();
+    } catch (e) {
+      setError(errorText(t, e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const exportFile = () =>
+    transfer(async () => {
+      const path = await api.pickSettingsTarget();
+      if (path === null) return;
+      await api.exportSettings(path);
+      setExported(true);
+    });
+
+  const importFile = () =>
+    transfer(async () => {
+      const path = await api.pickSettingsFile();
+      if (path === null) return;
+      const yes = await confirm(t.settings.data.importConfirm, {
+        title: t.settings.data.importTitle,
+        kind: "warning",
+        okLabel: t.settings.data.importOk,
+        cancelLabel: t.settings.data.importCancel,
+      });
+      if (!yes) return;
+      await api.importSettings(path);
+      // Язык, тема и остальное читаются один раз при открытии страницы —
+      // проще открыть её заново, чем обновлять каждое по отдельности.
+      window.location.reload();
+    });
+
   const reload = () => {
     void api.getHub().then(setHub).catch(() => setHub(null));
     void api.imageCacheSize().then(setSize);
@@ -199,6 +242,24 @@ function Data() {
               }
             >
               {t.settings.data.clearCache}
+            </button>
+          </div>
+        </div>
+
+        <div className="settings-row">
+          <div className="settings-row-text">
+            <span className="settings-row-title">{t.settings.data.transfer}</span>
+            <span className="settings-row-hint">{t.settings.data.transferHint}</span>
+            <span className="settings-row-hint" role="status">
+              {exported && t.settings.data.exported}
+            </span>
+          </div>
+          <div className="settings-row-control transfer-buttons">
+            <button type="button" className="button" disabled={busy} onClick={() => void exportFile()}>
+              {t.settings.data.exportFile}
+            </button>
+            <button type="button" className="button" disabled={busy} onClick={() => void importFile()}>
+              {t.settings.data.importFile}
             </button>
           </div>
         </div>

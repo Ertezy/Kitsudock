@@ -3954,6 +3954,14 @@ select.input {
   box-shadow: 0 0 0 2px var(--ink);
 }
 
+/* Две кнопки переноса друг под другом: рядом они сжали бы пояснение. */
+.transfer-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
 /* Клавиши в подсказке — маленькие кнопки, как на клавиатуре. */
 .key-row {
   display: flex;

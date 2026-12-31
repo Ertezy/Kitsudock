@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { open } from "@tauri-apps/plugin-dialog";
+import { open, save } from "@tauri-apps/plugin-dialog";
 import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import type { About, AppConfig, Behaviour, FoundGame, GameView, HubData, LaunchWay } from "../types";
@@ -85,6 +85,10 @@ export const api = {
   getAnimation: () => invoke<boolean>("get_animation"),
   setAnimation: (enabled: boolean) => invoke<void>("set_animation", { enabled }),
 
+  /** Сохранить настройки в файл. */
+  exportSettings: (path: string) => invoke<void>("export_settings", { path }),
+  /** Заменить настройки теми, что в файле; после этого страницу перезагружают. */
+  importSettings: (path: string) => invoke<void>("import_settings", { path }),
   getDockCodes: () => invoke<boolean>("get_dock_codes"),
   setDockCodes: (enabled: boolean) => invoke<void>("set_dock_codes", { enabled }),
 
@@ -125,6 +129,20 @@ export const api = {
       multiple: false,
       directory: false,
       filters: [{ name: currentT().main.filters.program, extensions: ["exe"] }],
+    });
+    return typeof picked === "string" ? picked : null;
+  },
+
+  /** Куда сохранить настройки. `null` — человек отменил. */
+  pickSettingsTarget: () =>
+    save({ defaultPath: "kitsudock-settings.json", filters: [{ name: currentT().main.filters.settings, extensions: ["json"] }] }),
+
+  /** Файл с сохранёнными настройками. `null` — человек отменил. */
+  pickSettingsFile: async () => {
+    const picked = await open({
+      multiple: false,
+      directory: false,
+      filters: [{ name: currentT().main.filters.settings, extensions: ["json"] }],
     });
     return typeof picked === "string" ? picked : null;
   },

@@ -599,6 +599,31 @@ pub async fn set_collapsed(app: AppHandle, fold: Fold, collapsed: bool) -> Resul
     })
 }
 
+/// Сохранить настройки в файл, который человек выбрал в окне Windows.
+#[tauri::command]
+pub async fn export_settings(app: AppHandle, path: String) -> Result<(), AppError> {
+    crate::transfer::export_to(std::path::Path::new(&path), &config::load(&app))
+}
+
+/// Заменить настройки теми, что в файле. Прежние остаются копией рядом с
+/// конфигом. Игры, чьих файлов по записанным путям нет, — другой компьютер или
+/// другой диск, — сразу ищутся среди установленных.
+#[tauri::command]
+pub async fn import_settings(app: AppHandle, path: String) -> Result<(), AppError> {
+    let mut cfg = crate::transfer::read_from(std::path::Path::new(&path))?;
+    if cfg.games.iter().any(|g| !config::is_present(g)) {
+        let installed = crate::stores::installed();
+        let hub_games = crate::hub::load_local(&app).games;
+        for game in cfg.games.iter_mut().filter(|g| !config::is_present(g)) {
+            crate::catalog::relocate(game, &installed, &hub_games);
+        }
+    }
+    let own = config::config_path(&app).map_err(|e| AppError::with(code::CONFIG_SAVE_FAILED, e))?;
+    config::replace_at(&own, &crate::transfer::backup_path(&own), &cfg)?;
+    crate::tray::rebuild_menu(&app);
+    Ok(())
+}
+
 /// Показывать ли на иконках дока число незабранных промокодов.
 #[tauri::command]
 pub async fn get_dock_codes(app: AppHandle) -> bool {

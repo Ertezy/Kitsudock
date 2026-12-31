@@ -622,17 +622,35 @@ fn load_from(path: &Path) -> AppConfig {
         );
     }
 
+    assemble_current(&raw, version, games_from(&raw))
+}
+
+/// Записи игр поштучно: негодная пропускается, остальные остаются.
+fn games_from(raw: &serde_json::Value) -> Vec<Game> {
     let mut games = Vec::new();
-    if let Some(list) = raw.get("games").and_then(|v| v.as_array()) {
-        for item in list {
-            match serde_json::from_value::<Game>(item.clone()) {
-                Ok(game) => games.push(game),
-                Err(e) => log::warn!("[config] отбрасываю запись игры: {e}"),
-            }
+    for item in raw.get("games").and_then(|v| v.as_array()).into_iter().flatten() {
+        match serde_json::from_value::<Game>(item.clone()) {
+            Ok(game) => games.push(game),
+            Err(e) => log::warn!("[config] отбрасываю запись игры: {e}"),
         }
     }
+    games
+}
 
-    assemble_current(&raw, version, games)
+/// Конфиг текущей схемы из разобранного файла — для загрузки настроек
+/// (`transfer`): поле чужого вида получает умолчание, как и у своего файла.
+pub fn from_current(raw: &serde_json::Value) -> AppConfig {
+    assemble_current(raw, CURRENT_VERSION, games_from(raw))
+}
+
+/// Заменяет весь конфиг. Прежний файл сначала копируется в `backup`: не
+/// скопировался — ничего не меняется.
+pub fn replace_at(path: &Path, backup: &Path, cfg: &AppConfig) -> Result<(), SaveFailed> {
+    let _guard = lock_file();
+    if path.exists() {
+        fs::copy(path, backup).map_err(|e| SaveFailed(format!("копия {}: {e}", backup.display())))?;
+    }
+    save_to(path, cfg).map_err(SaveFailed)
 }
 
 /// Собирает `AppConfig` текущей версии из уже разобранного JSON.
@@ -1390,6 +1408,23 @@ mod tests {
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir.join("config.json")
+    }
+
+    #[test]
+    fn replacing_keeps_a_copy_of_the_old_settings() {
+        let path = temp_config("replace");
+        let backup = path.with_file_name("old.json");
+        fs::write(&path, "прежнее").unwrap();
+        let cfg = AppConfig { animation: false, ..AppConfig::default() };
+        replace_at(&path, &backup, &cfg).unwrap();
+        assert_eq!(fs::read_to_string(&backup).unwrap(), "прежнее");
+        assert!(!load_from(&path).animation);
+
+        // Копию положить некуда — прежние настройки остаются на месте.
+        let nowhere = path.with_file_name("нет-папки").join("old.json");
+        assert!(replace_at(&path, &nowhere, &AppConfig::default()).is_err());
+        assert!(!load_from(&path).animation);
+        let _ = fs::remove_dir_all(path.parent().unwrap());
     }
 
     #[test]
