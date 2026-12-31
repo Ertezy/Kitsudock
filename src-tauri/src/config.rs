@@ -337,6 +337,9 @@ pub struct AppConfig {
     /// поля означает «включено», как приложение вело себя до тумблера.
     #[serde(default = "enabled")]
     pub animation: bool,
+    /// Число незабранных промокодов на иконках дока. Нет поля — показывается.
+    #[serde(default = "enabled")]
+    pub dock_codes: bool,
     /// Язык интерфейса. Нет поля или незнакомое значение — английский.
     #[serde(default)]
     pub language: Language,
@@ -371,6 +374,7 @@ impl Default for AppConfig {
             behaviour: Behaviour::default(),
             store_art: true,
             animation: true,
+            dock_codes: true,
             language: Language::En,
             video_language: VideoLanguage::En,
             collapsed: Collapsed::default(),
@@ -460,6 +464,7 @@ pub fn migrate_v1(raw: &serde_json::Value) -> Option<AppConfig> {
         behaviour: Behaviour::default(),
         store_art: true,
         animation: true,
+        dock_codes: true,
         language: Language::En,
         video_language: VideoLanguage::En,
         collapsed: Collapsed::default(),
@@ -512,6 +517,7 @@ pub fn migrate_v2(raw: &serde_json::Value) -> Option<AppConfig> {
         behaviour: Behaviour::default(),
         store_art: true,
         animation: true,
+        dock_codes: true,
         language: Language::En,
         video_language: VideoLanguage::En,
         collapsed: Collapsed::default(),
@@ -660,6 +666,7 @@ fn assemble_current(raw: &serde_json::Value, version: u32, games: Vec<Game>) -> 
         // умолчание безусловно — и выключенный человеком тумблер включался бы
         // при каждом чтении.
         animation: raw.get("animation").and_then(|v| v.as_bool()).unwrap_or(true),
+        dock_codes: raw.get("dockCodes").and_then(|v| v.as_bool()).unwrap_or(true),
         // Незнакомое значение — английский, а не ошибка чтения всего конфига.
         language: raw
             .get("language")
@@ -939,6 +946,7 @@ mod tests {
             behaviour: Behaviour::default(),
             store_art: true,
             animation: true,
+            dock_codes: true,
             language: Language::En,
             video_language: VideoLanguage::En,
             collapsed: Collapsed::default(),
@@ -1080,6 +1088,7 @@ mod tests {
             behaviour: Behaviour { close_to_tray: false, tray_on_launch: true },
             store_art: true,
             animation: true,
+            dock_codes: true,
             language: Language::En,
             video_language: VideoLanguage::En,
             collapsed: Collapsed::default(),
@@ -1351,6 +1360,15 @@ mod tests {
         assert_eq!(list[0], "hsr:3");
         mark_redeemed(&mut list, &"x".repeat(MAX_REDEEMED_LEN + 1), true);
         assert_eq!(list.len(), MAX_REDEEMED - 1);
+    }
+
+    #[test]
+    fn dock_codes_are_shown_until_turned_off() {
+        let read = |raw: serde_json::Value| assemble_current(&raw, 3, Vec::new()).dock_codes;
+        assert!(read(serde_json::json!({ "version": 3, "games": [] })));
+        assert!(!read(serde_json::json!({ "version": 3, "games": [], "dockCodes": false })));
+        let cfg = AppConfig { dock_codes: false, ..AppConfig::default() };
+        assert!(!read(serde_json::to_value(&cfg).unwrap()));
     }
 
     #[test]

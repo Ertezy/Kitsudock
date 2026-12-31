@@ -599,6 +599,20 @@ pub async fn set_collapsed(app: AppHandle, fold: Fold, collapsed: bool) -> Resul
     })
 }
 
+/// Показывать ли на иконках дока число незабранных промокодов.
+#[tauri::command]
+pub async fn get_dock_codes(app: AppHandle) -> bool {
+    config::load(&app).dock_codes
+}
+
+#[tauri::command]
+pub async fn set_dock_codes(app: AppHandle, enabled: bool) -> Result<(), AppError> {
+    config::update(&app, |cfg| {
+        cfg.dock_codes = enabled;
+        Ok(())
+    })
+}
+
 /// Забранные промокоды («игра:код»). Страница спрашивает до первой отрисовки.
 #[tauri::command]
 pub async fn get_redeemed(app: AppHandle) -> Vec<String> {

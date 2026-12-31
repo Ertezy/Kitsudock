@@ -139,6 +139,8 @@ const APP_COMMANDS = [
   "set_theme",
   "get_collapsed",
   "set_collapsed",
+  "get_dock_codes",
+  "set_dock_codes",
   "get_redeemed",
   "set_redeemed",
   "get_autostart",
@@ -237,6 +239,7 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
     theme: { mode: "dark", colors: {} } as unknown,
     collapsed: Object.fromEntries(COLLAPSE_PARTS.map((part) => [part, settings.collapsed?.includes(part) ?? false])) as Collapsed,
     redeemed: [] as string[],
+    dockCodes: true,
     animation: settings.motion ?? DEFAULT_PARAMS.motion,
     storeArt: true,
     behaviour: { closeToTray: true, trayOnLaunch: false } as Behaviour,
@@ -408,6 +411,11 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
     set_collapsed: ({ fold, collapsed }) => {
       if (!COLLAPSE_PARTS.includes(fold as CollapsePart)) return Promise.reject(`unknown fold: ${String(fold)}`);
       state.collapsed[fold as CollapsePart] = Boolean(collapsed);
+      return null;
+    },
+    get_dock_codes: () => state.dockCodes,
+    set_dock_codes: ({ enabled }) => {
+      state.dockCodes = Boolean(enabled);
       return null;
     },
     get_redeemed: () => clone(state.redeemed),

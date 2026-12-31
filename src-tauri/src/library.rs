@@ -268,6 +268,7 @@ mod tests {
             behaviour: Behaviour::default(),
             store_art: true,
             animation: true,
+            dock_codes: true,
             language: Language::En,
             video_language: VideoLanguage::En,
             collapsed: Collapsed::default(),

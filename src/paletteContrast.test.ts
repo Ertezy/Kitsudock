@@ -430,7 +430,7 @@ for (const [themeName, overrides] of THEMES) describe(`читаемость па
       get,
       grain: grainVeil(rawCss, get),
       labelOpacity: labelOpacity(rawCss),
-      surfaces: { premiere: get("--premiere"), bg, glass, card, burning, accent, settingsCard, hoveredRow, hoveredOption, segmentedTrack, segmentedTrackOnBg, copyFailed, plateOnArt, errorOnArt, bannerFoot, socialOnArt, hoveredSocial },
+      surfaces: { premiere: get("--premiere"), badge: get(colourToken(ruleValue(rawCss, ".dock-badge", "background"))), bg, glass, card, burning, accent, settingsCard, hoveredRow, hoveredOption, segmentedTrack, segmentedTrackOnBg, copyFailed, plateOnArt, errorOnArt, bannerFoot, socialOnArt, hoveredSocial },
     };
   };
 
@@ -457,6 +457,7 @@ for (const [themeName, overrides] of THEMES) describe(`читаемость па
     ["цвет действия как текст на горящей карточке кода", "--accent", "burning"],
     ["цвет опасного на стекле", "--danger", "glass"],
     ["текст действия на акценте", "--accent-ink", "accent"],
+    ["число кодов на иконке дока", colourToken(ruleValue(rawCss, ".dock-badge", "color")), "badge"],
     ["метка премьеры на превью видео", colourToken(ruleValue(rawCss, ".video-badge.premiere", "color")), "premiere"],
     ["приглушённый текст на строке настроек под курсором", "--ink-dim", "hoveredRow"],
     ["самый тихий текст на строке настроек под курсором", "--ink-faint", "hoveredRow"],

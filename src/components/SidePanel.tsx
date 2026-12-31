@@ -4,8 +4,9 @@ import Banners from "./panel/Banners";
 import Videos from "./panel/Videos";
 import Skeleton from "./panel/Skeleton";
 import EmptyState from "./EmptyState";
-import { codesFor, emptyArt, emptyReason, linkable, panelIsEmpty, sourceLabel, videosFor } from "../lib/panel";
+import { codesFor, emptyArt, emptyReason, hubTooOld, linkable, panelIsEmpty, sourceLabel, videosFor } from "../lib/panel";
 import { entryEnded, hubChanged, isEntryAnimation, panelMounted, skeletonShown } from "../lib/panelEntry";
+import { useNow } from "../lib/now";
 import { hubFreshness } from "../lib/time";
 import { api } from "../lib/api";
 import { availableUpdate, startUpdate, updateFailed, updateRow, type UpdateAttempt } from "../lib/update";
@@ -30,33 +31,14 @@ interface Props {
   appVersion: string | null;
 }
 
-const DAY = 86400;
-
-/** Как часто пересчитывается «сейчас». */
-const TICK_MS = 30_000;
-
 export default function SidePanel({ hub, selectedContentId, selectedTitle, gamesFailed, onOpenSettings, appVersion }: Props) {
   const lang = useLang();
   const t = useT();
   const videoLang = useVideoLanguage();
 
-  // Часы держатся в состоянии, а не вычисляются при отрисовке.
-  //
-  // Иначе таймеры замерзают: «сгорит через 3 ч 52 мин» висит неизменным, пока
-  // человек не кликнет что-нибудь ещё, и код, сгоревший час назад, продолжает
-  // предлагать себя. Полминуты достаточно: самая мелкая величина, которую мы
-  // показываем, — минуты.
-  const [nowSec, setNowSec] = useState(() => Math.floor(Date.now() / 1000));
+  const nowSec = useNow();
   const [updateAttempt, setUpdateAttempt] = useState<UpdateAttempt | null>(null);
   const updateAttemptRef = useRef<UpdateAttempt | null>(null);
-
-  useEffect(() => {
-    const id = window.setInterval(
-      () => setNowSec(Math.floor(Date.now() / 1000)),
-      TICK_MS,
-    );
-    return () => window.clearInterval(id);
-  }, []);
 
   // Вход разделов (`lib/panelEntry.ts`): лесенкой — при появлении панели и
   // когда данные пришли впервые, но не от каждого их обновления. Пришли
@@ -91,12 +73,7 @@ export default function SidePanel({ hub, selectedContentId, selectedTitle, games
     };
   }, [entry.kind, entry.run, selectedContentId]);
 
-  const age = hub ? nowSec - hub.updatedAt : 0;
-
-  // Старше недели — коды и баннеры прячутся целиком. Код, который наверняка
-  // сгорел, и баннер, который наверняка кончился, хуже, чем их отсутствие:
-  // таймер на протухших данных — это враньё в лицо.
-  const tooOld = hub !== null && age > 7 * DAY;
+  const tooOld = hub !== null && hubTooOld(hub, nowSec);
 
   const selected = (gameId: string) => gameId === selectedContentId;
 

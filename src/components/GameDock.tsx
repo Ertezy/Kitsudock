@@ -2,11 +2,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { motionOn, subscribeMotion } from "../lib/motion";
 import { glassScale, nearness, shifts } from "../lib/dock";
+import { useNow } from "../lib/now";
+import { codeBadges, useDockCodes, useRedeemed } from "../lib/redeemed";
 import { useT } from "../i18n";
-import type { GameView } from "../types";
+import type { GameView, HubData } from "../types";
 
 interface Props {
   games: GameView[];
+  /** Данные — ради отметок о незабранных кодах; null — ещё не пришли. */
+  hub: HubData | null;
   selectedId: string | null;
   onSelect: (id: string) => void;
 }
@@ -57,12 +61,15 @@ function measure(dock: HTMLElement, glass: HTMLElement | null): Rest {
   };
 }
 
-export default function GameDock({ games, selectedId, onSelect }: Props) {
+export default function GameDock({ games, hub, selectedId, onSelect }: Props) {
   const dockRef = useRef<HTMLDivElement>(null);
   const glassRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState<Zoom>(REST_ZOOM);
   const rest = useRef<Rest | null>(null);
   const t = useT();
+  const redeemed = useRedeemed();
+  const nowSec = useNow();
+  const badges = codeBadges(useDockCodes() ? hub : null, redeemed, nowSec);
 
   const onLeave = useCallback(() => {
     rest.current = null;
@@ -125,13 +132,14 @@ export default function GameDock({ games, selectedId, onSelect }: Props) {
           // кратность увеличения живут в таблице стилей рядом с теми
           // правилами, которым они тоже нужны.
           const style = { "--near": zoom.near[i] ?? 0, "--shift": shift[i] ?? 0 } as React.CSSProperties;
+          const badge = g.contentId === null ? undefined : badges.get(g.contentId);
           return (
             <button
               key={g.id}
               className={`dock-item${g.missing ? " missing" : ""}`}
               style={style}
               onClick={() => onSelect(g.id)}
-              title={g.missing ? t.main.dockFileMissing(g.title) : g.title}
+              title={g.missing ? t.main.dockFileMissing(g.title) : badge ? t.main.dockCodes(g.title, badge.left) : g.title}
               aria-current={i === selected ? "true" : undefined}
             >
               <span className="dock-name">{g.title}</span>
@@ -145,6 +153,12 @@ export default function GameDock({ games, selectedId, onSelect }: Props) {
                 ) : (
                   <span className="dock-icon dock-letter" style={{ background: tintOf(g.title) }}>
                     {g.title.slice(0, 1).toUpperCase()}
+                  </span>
+                )}
+                {/* Число для глаз; диктору его словами говорит подсказка кнопки. */}
+                {badge && (
+                  <span className={badge.hot ? "dock-badge is-hot" : "dock-badge"} aria-hidden="true">
+                    {badge.left > 9 ? "9+" : badge.left}
                   </span>
                 )}
               </span>

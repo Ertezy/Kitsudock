@@ -2,6 +2,17 @@ import { hubFreshness } from "./time";
 import { dictionary, type Dictionary, type Lang, type VideoLang } from "../i18n";
 import type { Banner, Code, HubData, Video } from "../types";
 
+const WEEK = 7 * 86400;
+
+/**
+ * Данные старше недели — коды и баннеры прячутся целиком. Код, который
+ * наверняка сгорел, и баннер, который наверняка кончился, хуже, чем их
+ * отсутствие: таймер на протухших данных — это враньё в лицо.
+ */
+export function hubTooOld(hub: Pick<HubData, "updatedAt">, nowSec: number): boolean {
+  return nowSec - hub.updatedAt > WEEK;
+}
+
 /** Коды, которые ещё не сгорели, ближайшие к сгоранию первыми. */
 export function activeCodes(codes: Code[], nowSec: number): Code[] {
   return codes

@@ -106,6 +106,7 @@ export const en = {
     launching: "Launching…",
     gameFileMissing: "Game file not found",
     dockFileMissing: (title: string) => `${title} — game file not found`,
+    dockCodes: (title: string, n: number) => `${title} — codes left to redeem: ${n}`,
     noGameSelected: "No game selected — add a game in Settings.",
     // Подробность — сама фраза ошибки, с заглавной буквы: отдельным предложением.
     loadFailed: (detail: string) => `The game list didn't load. ${detail}`,
@@ -237,6 +238,8 @@ export const en = {
       storeArtHint: "For Genshin Impact, Honkai: Star Rail and Zenless Zone Zero the current background of the official HoYoPlay launcher is used (a video when animation is on); for other games from Steam and Epic Games, the store's artwork. A custom image or video always takes priority.",
       animation: "Animation",
       animationHint: "Background video, slow image movement, dock icon zoom and the gear spinning. The Windows setting doesn't affect the app.",
+      dockCodes: "Unredeemed codes in the dock",
+      dockCodesHint: "A number on the game icon: how many promo codes you haven't marked as redeemed. It turns the action color when one expires within a day.",
       noGames: "No games yet",
       noGamesHint: "Add them on the Games tab, and their backgrounds will show up here.",
       pickImage: "Image…",

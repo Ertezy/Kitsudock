@@ -328,7 +328,7 @@ export default function App() {
             не различает и оставляет на экране лишнюю копию. */}
         {selected && <SocialLinks key={`socials:${selected.id}`} socials={selectedHub?.socials} />}
         {error && <div className="banner">{t.main.loadFailed(error)}</div>}
-        <GameDock games={games} selectedId={selected?.id ?? null} onSelect={select} />
+        <GameDock games={games} hub={hub} selectedId={selected?.id ?? null} onSelect={select} />
       </main>
     </div>
   );

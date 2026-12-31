@@ -4,7 +4,9 @@
 // читается из конфига до первой отрисовки (main.tsx).
 
 import { useSyncExternalStore } from "react";
-import type { Code } from "../types";
+import type { Code, HubData } from "../types";
+import { activeCodes, hubTooOld } from "./panel";
+import { burnsToday } from "./time";
 
 /** Сколько отмеченный код ещё стоит на своём месте, прежде чем уйти к
  *  забранным: промах видно и можно тут же снять, а карточка не выдёргивается
@@ -85,4 +87,45 @@ export function splitCodes(
     (taken && !settling.has(key) ? done : open).push(c);
   }
   return { open, done, left };
+}
+
+/** Отметка у игры в доке: сколько кодов осталось забрать и сгорает ли какой-то из них в ближайшие сутки. */
+export interface CodeBadge {
+  left: number;
+  hot: boolean;
+}
+
+/**
+ * Отметки по играм (ключ — игра данных, `contentId`). Нечего забирать — игры в
+ * списке нет. Протухшие данные отметок не дают: панель коды тоже прячет.
+ */
+export function codeBadges(hub: HubData | null, redeemed: ReadonlySet<string>, nowSec: number): Map<string, CodeBadge> {
+  const badges = new Map<string, CodeBadge>();
+  if (!hub || hubTooOld(hub, nowSec)) return badges;
+  for (const c of activeCodes(hub.codes, nowSec)) {
+    if (redeemed.has(codeKey(c))) continue;
+    const badge = badges.get(c.gameId) ?? { left: 0, hot: false };
+    badge.left += 1;
+    badge.hot ||= c.expiresAt !== null && burnsToday(c.expiresAt, nowSec);
+    badges.set(c.gameId, badge);
+  }
+  return badges;
+}
+
+let badgesOn = true;
+
+/** Показывать ли отметки в доке: тумблер на вкладке «Вид». */
+export function setDockCodes(on: boolean): void {
+  badgesOn = on;
+  for (const l of listeners) l();
+}
+
+export function useDockCodes(): boolean {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => badgesOn,
+  );
 }

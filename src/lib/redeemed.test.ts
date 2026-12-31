@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Code } from "../types";
-import { asRedeemed, codeKey, markRedeemed, redeemedNow, setRedeemedAll, splitCodes } from "./redeemed";
+import type { Code, HubData } from "../types";
+import { asRedeemed, codeBadges, codeKey, markRedeemed, redeemedNow, setRedeemedAll, splitCodes } from "./redeemed";
 
 const code = (gameId: string, name: string): Code => ({ gameId, code: name, rewards: "", expiresAt: null, region: "all", source: null });
 
@@ -43,5 +43,35 @@ describe("забранные коды", () => {
     const list = ["A", "B"].map((n) => code("hsr", n));
     const { open, done, left } = splitCodes(list, new Set(["hsr:A"]), new Set(["hsr:A"]));
     expect([open.map((c) => c.code), done, left]).toEqual([["A", "B"], [], 1]);
+  });
+});
+
+describe("отметки у игр в доке", () => {
+  const NOW = 1_800_000_000;
+  const HOUR = 3600;
+  const hub = (codes: Code[], updatedAt = NOW) => ({ updatedAt, codes, games: [], banners: [], videos: [] }) as unknown as HubData;
+  const until = (c: Code, expiresAt: number): Code => ({ ...c, expiresAt });
+
+  it("считает незабранные и живые коды каждой игры отдельно", () => {
+    const data = hub([code("hsr", "A"), code("hsr", "B"), code("zzz", "C"), until(code("zzz", "OLD"), NOW - 1)]);
+    expect([...codeBadges(data, new Set(["hsr:A"]), NOW)]).toEqual([
+      ["hsr", { left: 1, hot: false }],
+      ["zzz", { left: 1, hot: false }],
+    ]);
+  });
+
+  it("всё забрано — отметки нет", () => {
+    expect(codeBadges(hub([code("hsr", "A")]), new Set(["hsr:A"]), NOW).size).toBe(0);
+  });
+
+  it("горячая, пока незабранный код сгорает в ближайшие сутки", () => {
+    const data = hub([until(code("hsr", "A"), NOW + HOUR), code("hsr", "B")]);
+    expect(codeBadges(data, new Set(), NOW).get("hsr")).toEqual({ left: 2, hot: true });
+    expect(codeBadges(data, new Set(["hsr:A"]), NOW).get("hsr")).toEqual({ left: 1, hot: false });
+  });
+
+  it("данных нет или они старше недели — отметок нет", () => {
+    expect(codeBadges(null, new Set(), NOW).size).toBe(0);
+    expect(codeBadges(hub([code("hsr", "A")], NOW - 8 * 24 * HOUR), new Set(), NOW).size).toBe(0);
   });
 });

@@ -1650,6 +1650,7 @@ body::after {
    Нажатие с клавиатуры (пробел на иконке в фокусе) только вдавливает: подъём
    — ответ на курсор, а курсора над иконкой нет. */
 .dock-lift {
+  position: relative;
   display: block;
   border-radius: calc(var(--dock-size) * 0.25);
   transform-origin: 50% 100%;
@@ -1716,6 +1717,37 @@ body::after {
 .dock-item.missing .dock-icon {
   opacity: 0.45;
   filter: grayscale(1);
+}
+
+/* Сколько кодов игры осталось забрать — число на верхнем правом углу иконки.
+   Иконка растёт от середины нижнего края, и угол уезжает вверх и вбок: число
+   едет за ним, но само не растёт. Код сгорает в ближайшие сутки — число цвета
+   действия, как его карточка на панели. */
+.dock-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: var(--r-pill);
+  background: var(--content);
+  color: var(--bg);
+  font-family: "Golos Text Variable", "Segoe UI", sans-serif;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 17px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  box-shadow: var(--shadow-1);
+  pointer-events: none;
+  transform: translate(calc(var(--dock-grow) / 2 * var(--near)), calc(-1 * var(--dock-grow) * var(--near)));
+  transition: transform var(--move-fast) var(--ease-out);
+}
+
+.dock-badge.is-hot {
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 /* Метка выбранной игры — как отметка запущенной программы в доке. Она одна
@@ -1796,7 +1828,7 @@ body::after {
    Блок стоит последним в группе стилей дока, чтобы его правила побеждали в
    каскаде правила выше — при равной весомости выигрывает то, что встречается
    в файле позже. */
-:root[data-motion="off"] :is(.dock-bg, .dock-item, .dock-lift, .dock-icon, .dock-name, .dock-mark),
+:root[data-motion="off"] :is(.dock-bg, .dock-item, .dock-lift, .dock-icon, .dock-badge, .dock-name, .dock-mark),
 :root[data-motion="off"] .dock-mark::before {
   transition: none;
 }

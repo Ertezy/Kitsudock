@@ -5,6 +5,7 @@ import { api } from "../../lib/api";
 import { gradientFor } from "../../lib/gradient";
 import { hasOwnBackground, sourceText, videoSizeProblem } from "../../lib/background";
 import { setMotion } from "../../lib/motion";
+import { setDockCodes, useDockCodes } from "../../lib/redeemed";
 import { setVideoLanguage, useVideoLanguage, videoLanguage } from "../../lib/videoLanguage";
 import { currentLang, currentT, dictionary, setLanguage, useLang, useT, type Lang, type VideoLang } from "../../i18n";
 import { errorText } from "../../i18n/errors";
@@ -28,6 +29,7 @@ export default function LookSection() {
   const t = useT();
   const lang = useLang();
   const videoLang = useVideoLanguage();
+  const dockCodes = useDockCodes();
 
   // Выбор применяется сразу — страница перерисовывается на новом языке, — а
   // сохраняется следом. Не сохранился — язык возвращается, ошибка на прежнем.
@@ -209,6 +211,26 @@ export default function LookSection() {
                 }
               />
             )}
+          </div>
+        </div>
+
+        <div className="settings-row">
+          <div className="settings-row-text">
+            <span className="settings-row-title">{t.settings.look.dockCodes}</span>
+            <span className="settings-row-hint">{t.settings.look.dockCodesHint}</span>
+          </div>
+          <div className="settings-row-control">
+            <Switch
+              checked={dockCodes}
+              label={t.settings.look.dockCodes}
+              disabled={busy}
+              onChange={(next) =>
+                void run(async () => {
+                  await api.setDockCodes(next);
+                  setDockCodes(next);
+                })
+              }
+            />
           </div>
         </div>
       </div>

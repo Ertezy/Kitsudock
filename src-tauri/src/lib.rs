@@ -222,6 +222,8 @@ pub fn run() {
             commands::set_theme,
             commands::get_collapsed,
             commands::set_collapsed,
+            commands::get_dock_codes,
+            commands::set_dock_codes,
             commands::get_redeemed,
             commands::set_redeemed,
             commands::get_autostart,

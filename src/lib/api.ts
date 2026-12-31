@@ -85,6 +85,9 @@ export const api = {
   getAnimation: () => invoke<boolean>("get_animation"),
   setAnimation: (enabled: boolean) => invoke<void>("set_animation", { enabled }),
 
+  getDockCodes: () => invoke<boolean>("get_dock_codes"),
+  setDockCodes: (enabled: boolean) => invoke<void>("set_dock_codes", { enabled }),
+
   getLanguage: () => invoke<Lang>("get_language"),
   setLanguage: (language: Lang) => invoke<void>("set_language", { language }),
   getVideoLanguage: () => invoke<VideoLang>("get_video_language"),
