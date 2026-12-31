@@ -272,6 +272,7 @@ mod tests {
             video_language: VideoLanguage::En,
             collapsed: Collapsed::default(),
             theme: Theme::default(),
+            redeemed: Vec::new(),
             games: ids
                 .iter()
                 .map(|id| Game {

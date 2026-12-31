@@ -599,6 +599,20 @@ pub async fn set_collapsed(app: AppHandle, fold: Fold, collapsed: bool) -> Resul
     })
 }
 
+/// Забранные промокоды («игра:код»). Страница спрашивает до первой отрисовки.
+#[tauri::command]
+pub async fn get_redeemed(app: AppHandle) -> Vec<String> {
+    config::load(&app).redeemed
+}
+
+#[tauri::command]
+pub async fn set_redeemed(app: AppHandle, key: String, redeemed: bool) -> Result<(), AppError> {
+    config::update(&app, |cfg| {
+        config::mark_redeemed(&mut cfg.redeemed, &key, redeemed);
+        Ok(())
+    })
+}
+
 /// Включён ли автозапуск — по реестру, а не по конфигу.
 #[tauri::command]
 pub async fn get_autostart() -> bool {

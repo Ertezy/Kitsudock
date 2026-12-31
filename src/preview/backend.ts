@@ -139,6 +139,8 @@ const APP_COMMANDS = [
   "set_theme",
   "get_collapsed",
   "set_collapsed",
+  "get_redeemed",
+  "set_redeemed",
   "get_autostart",
   "set_autostart",
   "check_video",
@@ -234,6 +236,7 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
     videoLanguage: "en" as VideoLang,
     theme: { mode: "dark", colors: {} } as unknown,
     collapsed: Object.fromEntries(COLLAPSE_PARTS.map((part) => [part, settings.collapsed?.includes(part) ?? false])) as Collapsed,
+    redeemed: [] as string[],
     animation: settings.motion ?? DEFAULT_PARAMS.motion,
     storeArt: true,
     behaviour: { closeToTray: true, trayOnLaunch: false } as Behaviour,
@@ -405,6 +408,12 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
     set_collapsed: ({ fold, collapsed }) => {
       if (!COLLAPSE_PARTS.includes(fold as CollapsePart)) return Promise.reject(`unknown fold: ${String(fold)}`);
       state.collapsed[fold as CollapsePart] = Boolean(collapsed);
+      return null;
+    },
+    get_redeemed: () => clone(state.redeemed),
+    set_redeemed: ({ key, redeemed }) => {
+      state.redeemed = state.redeemed.filter((k) => k !== key);
+      if (redeemed) state.redeemed.push(String(key));
       return null;
     },
     get_autostart: () => state.autostart,

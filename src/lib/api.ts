@@ -96,6 +96,9 @@ export const api = {
   getCollapsed: () => invoke<unknown>("get_collapsed"),
   /** Одно поле, а не весь блок: два нажатия вплотную не затирают друг друга. */
   setCollapsed: (fold: CollapsePart, collapsed: boolean) => invoke<void>("set_collapsed", { fold, collapsed }),
+  /** Забранные коды (`codeKey`); разбирает `asRedeemed` (`lib/redeemed.ts`). */
+  getRedeemed: () => invoke<unknown>("get_redeemed"),
+  setRedeemed: (key: string, redeemed: boolean) => invoke<void>("set_redeemed", { key, redeemed }),
   getAutostart: () => invoke<boolean>("get_autostart"),
   setAutostart: (enabled: boolean) => invoke<void>("set_autostart", { enabled }),
 

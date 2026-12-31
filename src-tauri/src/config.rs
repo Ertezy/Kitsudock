@@ -281,6 +281,35 @@ impl Theme {
     }
 }
 
+/// Сколько забранных кодов помнит конфиг. Коды живут недели, а отметки иначе
+/// копились бы вечно; лишними становятся самые старые.
+const MAX_REDEEMED: usize = 500;
+
+/// Самая длинная отметка: «игра:код». Настоящие — в несколько раз короче.
+const MAX_REDEEMED_LEN: usize = 200;
+
+/// Отмечает код забранным или снимает отметку. Новая — всегда последняя, и при
+/// переполнении уходит самая давняя.
+pub fn mark_redeemed(list: &mut Vec<String>, key: &str, redeemed: bool) {
+    list.retain(|k| k != key);
+    if redeemed && !key.is_empty() && key.len() <= MAX_REDEEMED_LEN {
+        list.push(key.to_string());
+        let extra = list.len().saturating_sub(MAX_REDEEMED);
+        list.drain(..extra);
+    }
+}
+
+/// Отметки из файла: чужое пропускается поштучно, остальные остаются.
+fn redeemed_from(raw: Option<&serde_json::Value>) -> Vec<String> {
+    let mut list = Vec::new();
+    for key in raw.and_then(|v| v.as_array()).into_iter().flatten() {
+        if let Some(key) = key.as_str() {
+            mark_redeemed(&mut list, key, true);
+        }
+    }
+    list
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AppConfig {
@@ -320,6 +349,9 @@ pub struct AppConfig {
     /// Тема интерфейса и свои цвета.
     #[serde(default)]
     pub theme: Theme,
+    /// Промокоды, которые человек отметил забранными: «игра:код».
+    #[serde(default)]
+    pub redeemed: Vec<String>,
     #[serde(default)]
     pub games: Vec<Game>,
 }
@@ -343,6 +375,7 @@ impl Default for AppConfig {
             video_language: VideoLanguage::En,
             collapsed: Collapsed::default(),
             theme: Theme::default(),
+            redeemed: Vec::new(),
             games: Vec::new(),
         }
     }
@@ -431,6 +464,7 @@ pub fn migrate_v1(raw: &serde_json::Value) -> Option<AppConfig> {
         video_language: VideoLanguage::En,
         collapsed: Collapsed::default(),
         theme: Theme::default(),
+        redeemed: Vec::new(),
         games,
     })
 }
@@ -482,6 +516,7 @@ pub fn migrate_v2(raw: &serde_json::Value) -> Option<AppConfig> {
         video_language: VideoLanguage::En,
         collapsed: Collapsed::default(),
         theme: Theme::default(),
+        redeemed: Vec::new(),
         games,
     })
 }
@@ -645,6 +680,7 @@ fn assemble_current(raw: &serde_json::Value, version: u32, games: Vec<Game>) -> 
             .and_then(|v| serde_json::from_value::<Theme>(v.clone()).ok())
             .map(Theme::cleaned)
             .unwrap_or_default(),
+        redeemed: redeemed_from(raw.get("redeemed")),
         // Блок `look` от прежней настройки цвета намеренно не читается. У тех,
         // кто успел его сохранить, он просто исчезнет при следующей записи
         // конфига, а игры и остальные настройки останутся как были.
@@ -907,6 +943,7 @@ mod tests {
             video_language: VideoLanguage::En,
             collapsed: Collapsed::default(),
             theme: Theme::default(),
+            redeemed: Vec::new(),
             games: vec![
                 Game::manual("b".into(), "Второй".into()),
                 Game::manual("a".into(), "Первый".into()),
@@ -1047,6 +1084,7 @@ mod tests {
             video_language: VideoLanguage::En,
             collapsed: Collapsed::default(),
             theme: Theme::default(),
+            redeemed: Vec::new(),
             games: vec![],
         };
         let text = serde_json::to_string(&cfg).unwrap();
@@ -1282,6 +1320,37 @@ mod tests {
         let cfg = AppConfig { theme: Theme { mode: ThemeMode::System, ..Theme::default() }, ..AppConfig::default() };
         let json = serde_json::to_value(&cfg).unwrap();
         assert_eq!(json["theme"], serde_json::json!({ "mode": "system", "colors": {} }));
+    }
+
+    #[test]
+    fn redeemed_codes_survive_a_reload_and_odd_entries_are_skipped() {
+        let raw = serde_json::json!({ "version": 3, "games": [], "redeemed": ["hsr:A", 7, "", "zzz:B", "hsr:A"] });
+        assert_eq!(assemble_current(&raw, 3, Vec::new()).redeemed, ["zzz:B", "hsr:A"]);
+        let odd = serde_json::json!({ "version": 3, "games": [], "redeemed": "all" });
+        assert!(assemble_current(&odd, 3, Vec::new()).redeemed.is_empty());
+
+        let path = temp_config("redeemed");
+        update_at(&path, |cfg| {
+            mark_redeemed(&mut cfg.redeemed, "hsr:A", true);
+            Ok::<_, String>(())
+        })
+        .unwrap();
+        assert_eq!(load_from(&path).redeemed, ["hsr:A"]);
+        let _ = fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    #[test]
+    fn a_redeemed_mark_can_be_taken_back_and_the_oldest_give_way() {
+        let mut list = Vec::new();
+        for i in 0..MAX_REDEEMED + 2 {
+            mark_redeemed(&mut list, &format!("hsr:{i}"), true);
+        }
+        assert_eq!(list.len(), MAX_REDEEMED);
+        assert_eq!(list[0], "hsr:2");
+        mark_redeemed(&mut list, "hsr:2", false);
+        assert_eq!(list[0], "hsr:3");
+        mark_redeemed(&mut list, &"x".repeat(MAX_REDEEMED_LEN + 1), true);
+        assert_eq!(list.len(), MAX_REDEEMED - 1);
     }
 
     #[test]

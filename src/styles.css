@@ -1934,6 +1934,87 @@ body::after {
 
 .code-main { flex: 1; min-width: 0; }
 
+/* Кружок «уже забрал» слева от кода, как в списке дел. Кнопка крупнее самого
+   кружка: в маленький трудно попасть, а лишнее уходит в отрицательные поля. */
+.code-head { display: flex; align-items: center; gap: 4px; }
+.code-done {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: -5px 0 -5px -5px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  cursor: pointer;
+  transition: transform var(--move) var(--ease-spring);
+}
+.code-done:active { transform: scale(0.86); transition-duration: var(--move-fast); }
+.code-tick {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--ink-faint);
+  border-radius: var(--r-pill);
+}
+/* Заливка проявляется слоем поверх кольца, галочка — сразу над ней. */
+.code-tick::before {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: var(--r-pill);
+  background: var(--content);
+  opacity: 0;
+  transform: scale(0.5);
+  transition:
+    opacity var(--move-fast) var(--ease-out),
+    transform var(--move) var(--ease-spring);
+}
+.code-tick::after {
+  content: "";
+  position: absolute;
+  left: 3.5px;
+  top: 1px;
+  width: 3px;
+  height: 6px;
+  border: solid var(--bg);
+  border-width: 0 1.5px 1.5px 0;
+  opacity: 0;
+  transform: rotate(45deg);
+  transition: opacity var(--move-fast) var(--ease-out);
+}
+.code-done:hover .code-tick::before { opacity: 0.4; transform: none; }
+.code-done[aria-pressed="true"] .code-tick::before { opacity: 1; transform: none; }
+.code-done[aria-pressed="true"] .code-tick::after { opacity: 1; }
+
+/* Забранный код: зачёркнут и тише, но читается — его ещё могут скопировать. */
+.code-card.is-done code { color: var(--ink-faint); text-decoration: line-through; }
+
+.codes-all-done { padding: 4px 0 8px; font-size: var(--text-sm); color: var(--ink-dim); }
+
+/* Строка «Забранные» под кодами: раскрывает их здесь же. */
+.codes-more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 4px 6px 6px 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--ink-dim);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+  transition: opacity var(--move-fast) var(--ease-out);
+}
+.codes-more:hover { color: var(--ink); }
+.codes-more:active { opacity: 0.7; }
+.codes-more .panel-chevron.is-closed { transform: rotate(-45deg); }
+
 /* Строка срока — в ряд с часиками слева от текста (ниже). */
 .code-timer {
   display: flex;
