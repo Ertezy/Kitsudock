@@ -65,6 +65,27 @@ fn sync_games_with_stores(app: &tauri::AppHandle) {
     }
 }
 
+/// Создаёт папки кеша картинок и разрешает окну читать именно их.
+///
+/// Те же папки названы в `assetProtocol.scope` (`tauri.conf.json`), но это
+/// разрешение Tauri готовит раньше, чем папки появляются. На только что
+/// установленном приложении их ещё нет, и до перезапуска окну отказывали во
+/// всех картинках: первый запуск был без иконок, фона и баннеров. То же ждало
+/// бы и каждую новую папку после обновления.
+fn allow_cache_folders(app: &tauri::AppHandle) {
+    let folders = [images::cache_dir(app), icons::cache_dir(app), art::cache_dir(app), launcher_art::cache_dir(app)];
+    for folder in folders {
+        let allowed = folder.and_then(|dir| {
+            app.asset_protocol_scope()
+                .allow_directory(&dir, false)
+                .map_err(|e| format!("{}: {e}", dir.display()))
+        });
+        if let Err(e) = allowed {
+            log::error!("[setup] окну не разрешить папку картинок: {e}");
+        }
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let identity = instance::current_identity();
@@ -142,6 +163,7 @@ pub fn run() {
             // его никто не читает, а после первого же сохранения в новой
             // папке появится свой `config.json`, и переносить станет нечего.
             migrate::from_gacha_hub(&app.handle().clone());
+            allow_cache_folders(&app.handle().clone());
             sync_games_with_stores(&app.handle().clone());
             // Уборка кеша картинок при запуске: дёшево, и без неё папка
             // за год превращается в свалку.
