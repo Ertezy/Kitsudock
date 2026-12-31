@@ -29,6 +29,13 @@ describe("сброс ежедневок", () => {
     expect(isDone(d, "zzz", at("2027-01-10T02:59:30Z"))).toBe(false);
   });
 
+  it("отметка из будущего (часы были сбиты) не действует", () => {
+    const now = at("2027-01-10T12:00:00Z");
+    expect(isDone(on("europe", { hsr: at("2027-02-10T12:00:00Z") }), "hsr", now)).toBe(false);
+    // Часы чуть спешат — отметка в пределах того же дня остаётся.
+    expect(isDone(on("europe", { hsr: now + 300 }), "hsr", now)).toBe(true);
+  });
+
   it("одно и то же время — разные дни на разных серверах", () => {
     const done = { hsr: at("2027-01-10T04:00:00Z") };
     const now = at("2027-01-10T10:00:00Z");

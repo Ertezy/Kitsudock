@@ -586,8 +586,12 @@ pub async fn set_theme(app: AppHandle, theme: Theme) -> Result<(), AppError> {
 
 /// Заголовок окна в тон теме. Страница зовёт сразу при выборе, не дожидаясь
 /// записи: цвет ещё могут менять, а окно должно оставаться цельным.
+///
+/// Не `async`, в отличие от остальных: такие команды идут одна за другой, а
+/// асинхронные — в разных потоках, и при быстрой смене темы последней могла бы
+/// выполниться предпоследняя.
 #[tauri::command]
-pub async fn set_window_theme(app: AppHandle, mode: config::ThemeMode) {
+pub fn set_window_theme(app: AppHandle, mode: config::ThemeMode) {
     paint_title_bar(&app, mode);
 }
 

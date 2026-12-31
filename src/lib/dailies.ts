@@ -66,9 +66,13 @@ export function serverOf(d: Dailies, gameId: string): Server {
   return d.servers[gameId] ?? guessServer(-new Date().getTimezoneOffset() / 60);
 }
 
+/** Отметка годна только внутри текущего игрового дня. Время из будущего — след
+ *  сбитых часов: без верхней границы такая игра числилась бы сделанной, пока
+ *  это будущее не наступит. */
 export function isDone(d: Dailies, gameId: string, nowSec: number): boolean {
   const at = d.done[gameId];
-  return at !== undefined && at >= lastReset(nowSec, serverOf(d, gameId));
+  const from = lastReset(nowSec, serverOf(d, gameId));
+  return at !== undefined && at >= from && at < from + DAY;
 }
 
 let current: Dailies = NO_DAILIES;
