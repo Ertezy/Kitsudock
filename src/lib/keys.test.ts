@@ -3,6 +3,9 @@ import { mainAction, settingsAction, type KeyPress } from "./keys";
 
 const press = (code: string, more: Partial<KeyPress> = {}): KeyPress => ({
   code,
+  // Обычные клавиши: у цифры — сама цифра, у остальных — то же имя.
+  key: code.replace(/^(?:Digit|Numpad)(?=\d)/, ""),
+  isComposing: false,
   ctrlKey: false,
   altKey: false,
   metaKey: false,
@@ -24,6 +27,12 @@ describe("клавиши главного экрана", () => {
     expect(mainAction(press("ArrowRight"), "none", 3, 2)).toEqual({ kind: "pick", index: 0 });
     expect(mainAction(press("ArrowLeft"), "none", 3, 0)).toEqual({ kind: "pick", index: 2 });
     expect(mainAction(press("ArrowRight"), "none", 1, 0)).toBeNull();
+  });
+
+  it("без NumLock цифровой блок — стрелки, а не номера игр", () => {
+    expect(mainAction(press("Numpad6", { key: "ArrowRight" }), "none", 6, 0)).toEqual({ kind: "pick", index: 1 });
+    expect(mainAction(press("Numpad4", { key: "ArrowLeft" }), "none", 6, 2)).toEqual({ kind: "pick", index: 1 });
+    expect(mainAction(press("Numpad8", { key: "ArrowUp" }), "none", 9, 0)).toBeNull();
   });
 
   it("Enter запускает, только если не нажимает что-то другое и не удержан", () => {
@@ -50,6 +59,11 @@ describe("Esc в настройках", () => {
   it("закрывает, а из поля сначала выходит", () => {
     expect(settingsAction(press("Escape"), false)).toBe("close");
     expect(settingsAction(press("Escape"), true)).toBe("leaveField");
+  });
+
+  it("отмена недописанного слова в иероглифическом вводе остаётся ему", () => {
+    expect(settingsAction(press("Escape", { isComposing: true }), true)).toBeNull();
+    expect(mainAction(press("Enter", { isComposing: true }), "none", 3, 0)).toBeNull();
   });
 
   it("закрытие открытого выбора экран не закрывает", () => {

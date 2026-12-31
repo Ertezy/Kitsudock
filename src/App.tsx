@@ -220,9 +220,24 @@ export default function App() {
   // может грузиться заметно дольше, чем длится их появление.
   const [artShownFor, setArtShownFor] = useState<string | null>(null);
 
+  const mainRef = useRef<HTMLDivElement>(null);
+
   const select = useCallback((id: string) => {
     setSelectedId(id);
   }, []);
+
+  // Выбор не щелчком по иконке — клавишей или строкой панели. Фокус идёт за
+  // ним в док, где бы ни стоял: следующий Enter должен запустить эту игру, а не
+  // нажать прежнюю иконку или шестерёнку; а строка панели, на которой он был,
+  // после выбора пропадает.
+  const pick = useCallback(
+    (id: string) => {
+      setSelectedId(id);
+      const index = games.findIndex((g) => g.id === id);
+      mainRef.current?.querySelectorAll<HTMLElement>(".dock-item")[index]?.focus();
+    },
+    [games],
+  );
 
   const launch = useCallback(async (): Promise<LaunchResult> => {
     if (!selected) return { ok: false, msg: t.main.noGameSelected };
@@ -265,7 +280,6 @@ export default function App() {
   // Кнопка «Назад» пропала вместе с настройками — фокус возвращается на
   // шестерёнку, которой их открыли, а не теряется в начале страницы. Если фокус
   // уже где-то стоит, его не трогаем.
-  const mainRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (screen !== "main" || !backFromSettings.current) return;
     backFromSettings.current = false;
@@ -297,14 +311,11 @@ export default function App() {
         mainRef.current?.querySelector<HTMLElement>(".play")?.click();
         return;
       }
-      setSelectedId(games[action.index].id);
-      // Фокус идёт за выбором, где бы ни стоял: следующий Enter должен
-      // запустить эту игру, а не нажать прежнюю иконку или шестерёнку.
-      mainRef.current?.querySelectorAll<HTMLElement>(".dock-item")[action.index]?.focus();
+      pick(games[action.index].id);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [screen, games, selected?.id]);
+  }, [screen, games, selected?.id, pick]);
 
   if (screen === "loading") {
     return <div className="screen" />;
@@ -332,7 +343,7 @@ export default function App() {
       <SidePanel
         hub={hub}
         games={games}
-        onSelect={select}
+        onSelect={pick}
         selectedContentId={selected?.contentId ?? null}
         selectedTitle={selected?.title ?? null}
         // Ошибка здесь бывает только от загрузки списка игр (`load`, `reloadGames`),

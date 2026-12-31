@@ -4,11 +4,11 @@
 //! Файл — тот же `config.json`, но доверия ему меньше: его могли прислать. Он
 //! называет, какие программы запускать, поэтому страница перед загрузкой
 //! предупреждает, а здесь отбрасывается то, что сработало бы ещё до нажатия
-//! «Играть»: сетевые пути и адрес данных не https.
+//! «Играть»: пути не на диске этого компьютера и адрес данных не https.
 
 use std::fs;
 use std::io::Read;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf, Prefix};
 
 use crate::config::{self, AppConfig};
 use crate::error::{code, AppError};
@@ -67,7 +67,7 @@ fn parse(text: &str) -> Result<AppConfig, AppError> {
     cfg.games.retain(|g| !g.id.is_empty() && ids.insert(g.id.clone()));
     for game in &mut cfg.games {
         for path in [&mut game.exe_path, &mut game.install_path, &mut game.background, &mut game.icon, &mut game.video] {
-            if path.as_deref().is_some_and(is_network_path) {
+            if path.as_deref().is_some_and(|p| !is_on_a_drive(p)) {
                 *path = None;
             }
         }
@@ -75,19 +75,26 @@ fn parse(text: &str) -> Result<AppConfig, AppError> {
     Ok(cfg)
 }
 
-/// Путь на другой компьютер (`\\сервер\папка`) или к устройству (`\\.\…`).
-/// Одно обращение к такому пути — даже проверка, есть ли файл, — стучится на
-/// чужой сервер и представляется ему учётной записью Windows. Сетевой диск со
-/// своей буквой сюда не попадает: его подключал сам человек.
-fn is_network_path(path: &Path) -> bool {
-    let text = path.to_string_lossy();
-    let mut start = text.chars();
-    matches!((start.next(), start.next()), (Some('\\' | '/'), Some('\\' | '/')))
+/// Полный путь на диске с буквой (`D:\…`). Всё остальное из чужого файла не
+/// берётся: обращение к пути на другой компьютер (`\\сервер\папка`,
+/// `\??\UNC\…`) — даже проверка, есть ли файл, — стучится на чужой сервер и
+/// представляется ему учётной записью Windows, а неполный путь привёл бы неведомо
+/// куда. Перечислить дозволенное надёжнее, чем все виды сетевых путей. Сетевой
+/// диск со своей буквой годится: его подключал сам человек.
+fn is_on_a_drive(path: &Path) -> bool {
+    path.is_absolute()
+        && matches!(path.components().next(), Some(Component::Prefix(p)) if matches!(p.kind(), Prefix::Disk(_)))
 }
 
-/// Куда ложится копия прежних настроек перед загрузкой чужих.
+/// Куда ложится копия прежних настроек перед загрузкой: первое свободное имя.
+/// Прежние копии не затираются — иначе вторая загрузка подряд стёрла бы
+/// настоящие настройки, оставив копию первой загрузки.
 pub fn backup_path(config: &Path) -> PathBuf {
-    config.with_file_name("config.json.before-import")
+    let named = |suffix: String| config.with_file_name(format!("config.json.before-import{suffix}"));
+    std::iter::once(named(String::new()))
+        .chain((2..).map(|n| named(format!("-{n}"))))
+        .find(|path| !path.exists())
+        .expect("имён бесконечно много")
 }
 
 #[cfg(test)]
@@ -176,6 +183,41 @@ mod tests {
         assert_eq!(read.games[0].video, Some(PathBuf::from(r"E:\Videos\a.mp4")));
         assert_eq!(read.games[0].exe_path, Some(PathBuf::from(r"D:\Games\StarRail.exe")));
         assert_eq!(read.games[0].launch, Launch::Exe);
+    }
+
+    #[test]
+    fn only_full_paths_on_a_drive_are_taken() {
+        for good in [r"D:\Games\a.exe", "c:/Games/a.exe"] {
+            assert!(is_on_a_drive(Path::new(good)), "{good}");
+        }
+        for bad in [
+            r"\\server\share\a.exe",
+            "//server/share/a.exe",
+            r"\??\UNC\server\share\a.exe",
+            r"\\?\UNC\server\share\a.exe",
+            r"\\.\pipe\a",
+            r"\Games\a.exe",
+            r"D:a.exe",
+            r"..\a.exe",
+            "a.exe",
+            "",
+        ] {
+            assert!(!is_on_a_drive(Path::new(bad)), "{bad}");
+        }
+    }
+
+    #[test]
+    fn every_copy_of_the_old_settings_gets_its_own_name() {
+        let dir = temp("backups");
+        let config = dir.join("config.json");
+        let first = backup_path(&config);
+        fs::write(&first, "настоящие").unwrap();
+        let second = backup_path(&config);
+        assert_ne!(first, second);
+        fs::write(&second, "после первой загрузки").unwrap();
+        assert!(!backup_path(&config).exists());
+        assert_eq!(fs::read_to_string(&first).unwrap(), "настоящие");
+        let _ = fs::remove_dir_all(dir);
     }
 
     #[test]

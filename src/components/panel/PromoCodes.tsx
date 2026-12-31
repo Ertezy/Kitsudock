@@ -52,6 +52,24 @@ export default function PromoCodes({ codes, games, nowSec }: Props) {
       timers.clear();
     };
   }, []);
+  // Отмеченная карточка уходит в другой список, и фокус с её кружка пропал бы:
+  // следующий Enter достался бы кнопке «Играть». С клавиатуры он переходит к
+  // следующему незабранному коду, а снятая отметка ведёт за своей карточкой.
+  const boxRef = useRef<HTMLDivElement>(null);
+  const refocus = useRef<{ key: string; on: boolean } | null>(null);
+  useEffect(() => {
+    const moved = refocus.current;
+    if (moved === null || settling.has(moved.key)) return;
+    refocus.current = null;
+    // Человек уже ушёл дальше сам.
+    if (document.activeElement && document.activeElement !== document.body) return;
+    const circles = [...(boxRef.current?.querySelectorAll<HTMLElement>(".code-done") ?? [])];
+    const next = moved.on
+      ? circles.find((c) => c.getAttribute("aria-pressed") === "false")
+      : circles.find((c) => c.dataset.key === moved.key);
+    (next ?? boxRef.current?.querySelector<HTMLElement>(".codes-more"))?.focus();
+  }, [redeemed, settling]);
+
   const [showDone, setShowDone] = useState(false);
   const lang = useLang();
   const t = useT();
@@ -145,11 +163,13 @@ export default function PromoCodes({ codes, games, nowSec }: Props) {
             <button
               type="button"
               className="code-done"
+              data-key={key}
               aria-pressed={taken}
               aria-label={t.panel.markRedeemed(c.code)}
               title={t.panel.markRedeemed(c.code)}
               onClick={(e) => {
                 e.stopPropagation();
+                refocus.current = e.currentTarget.matches(":focus-visible") ? { key, on: !taken } : null;
                 toggle(key, !taken);
               }}
             >
@@ -212,7 +232,7 @@ export default function PromoCodes({ codes, games, nowSec }: Props) {
 
   return (
     <PanelSection part="codes" title={t.panel.codes} count={left}>
-      <div className="codes-box">
+      <div className="codes-box" ref={boxRef}>
         {open.length === 0 && <div className="codes-all-done">{t.panel.codesAllDone}</div>}
         {open.map(card)}
         {done.length > 0 && (
