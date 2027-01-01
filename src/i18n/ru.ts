@@ -79,6 +79,8 @@ export const ru: Dictionary = {
     dailyDone: (title: string) => `${title}: на сегодня сделано`,
     dailiesReset: (t: string) => `Сброс через ${t}`,
     dailiesAllDone: (t: string) => `На сегодня всё · сброс через ${t}`,
+    weeklyDone: (title: string) => `${title}: недельные задания сделаны`,
+    weeklyReset: (t: string) => `Недельные · сброс через ${t}`,
     soonElsewhere: "Скоро в других играх",
     collapse: { dailies: "Свернуть ежедневки", soon: "Свернуть другие игры", codes: "Свернуть промокоды", banners: "Свернуть баннеры", videos: "Свернуть видео" },
     expand: { dailies: "Развернуть ежедневки", soon: "Развернуть другие игры", codes: "Развернуть промокоды", banners: "Развернуть баннеры", videos: "Развернуть видео" },
@@ -337,6 +339,8 @@ export const ru: Dictionary = {
       shownHint: "Отмечайте игры, где ежедневные задания уже сделаны. Отметки снимаются сами в 4:00 по времени сервера.",
       serverHint: (t: string) => `Сервер. Сброс через ${t}.`,
       offHint: "В ежедневках не показывается.",
+      weekly: "Ещё и недельные задания",
+      weeklyHint: "Вторая строка отметок. Они снимаются в понедельник в 4:00 по времени сервера.",
       servers: { off: "Нет", europe: "Европа", america: "Америка", asia: "Азия" },
     },
     behaviour: {

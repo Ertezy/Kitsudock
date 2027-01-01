@@ -36,22 +36,31 @@ export interface Dailies {
   shown: boolean;
   /** Когда отмечено, unix-секунды; ключ — игра дока. */
   done: Record<string, number>;
+  /** Показывать ли под ежедневками ещё и недельные задания. */
+  weeklyShown: boolean;
+  /** Когда отмечены недельные — как `done`. */
+  weekly: Record<string, number>;
   /** Что выбрано для игры; нет записи — решает `trackingOf`. */
   servers: Record<string, Tracking>;
 }
 
-export const NO_DAILIES: Dailies = { shown: true, done: {}, servers: {} };
+export const NO_DAILIES: Dailies = { shown: true, done: {}, weeklyShown: false, weekly: {}, servers: {} };
 
 function entriesOf(raw: unknown): [string, unknown][] {
   return typeof raw === "object" && raw !== null && !Array.isArray(raw) ? Object.entries(raw) : [];
 }
+
+const marks = (raw: unknown): Record<string, number> =>
+  Object.fromEntries(entriesOf(raw).filter((e): e is [string, number] => typeof e[1] === "number"));
 
 /** Ответ моста: чужое пропускается поштучно, страница из-за него не падает. */
 export function asDailies(raw: unknown): Dailies {
   const r = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, unknown>;
   return {
     shown: r.shown !== false,
-    done: Object.fromEntries(entriesOf(r.done).filter((e): e is [string, number] => typeof e[1] === "number")),
+    done: marks(r.done),
+    weeklyShown: r.weeklyShown === true,
+    weekly: marks(r.weekly),
     servers: Object.fromEntries(entriesOf(r.servers).filter((e): e is [string, Tracking] => TRACKINGS.includes(e[1] as Tracking))),
   };
 }
@@ -66,6 +75,19 @@ export function lastReset(nowSec: number, server: Server, contentId: string | nu
 
 export function nextReset(nowSec: number, server: Server, contentId: string | null = null): number {
   return lastReset(nowSec, server, contentId) + DAY;
+}
+
+/** Начало текущей игровой недели: понедельник, тот же час, что и у игрового дня. */
+export function lastWeeklyReset(nowSec: number, server: Server, contentId: string | null = null): number {
+  const day = lastReset(nowSec, server, contentId);
+  const offset = OWN_OFFSET[contentId ?? ""]?.[server] ?? UTC_OFFSET[server];
+  // Сколько дней прошло с понедельника по часам сервера; 1 января 1970-го — четверг.
+  const sinceMonday = (Math.floor((day + offset * HOUR) / DAY) + 3) % 7;
+  return day - sinceMonday * DAY;
+}
+
+export function nextWeeklyReset(nowSec: number, server: Server, contentId: string | null = null): number {
+  return lastWeeklyReset(nowSec, server, contentId) + 7 * DAY;
 }
 
 /**
@@ -102,6 +124,13 @@ export function isDone(d: Dailies, game: DailyGame, nowSec: number): boolean {
   return at !== undefined && at >= from && at < from + DAY;
 }
 
+/** Недельные задания этой недели отмечены. Время из будущего — как у `isDone`. */
+export function isWeeklyDone(d: Dailies, game: DailyGame, nowSec: number): boolean {
+  const at = d.weekly[game.id];
+  const from = lastWeeklyReset(nowSec, serverOf(d, game.id), game.contentId);
+  return at !== undefined && at >= from && at < from + 7 * DAY;
+}
+
 let current: Dailies = NO_DAILIES;
 const listeners = new Set<() => void>();
 
@@ -122,12 +151,17 @@ function without<T>(map: Record<string, T>, key: string): Record<string, T> {
 /**
  * Отметить игру (`at` — сейчас) или снять отметку (`null`) и сохранить (`save` —
  * мост). Не сохранилось — возвращается прежнее: отметка, пропавшая после
- * перезапуска, обманула бы.
+ * перезапуска, обманула бы. `kind` — что отмечают: ежедневные или недельные.
  */
-export async function markDaily(gameId: string, at: number | null, save: (gameId: string, at: number | null) => Promise<void>): Promise<void> {
-  const before = current.done[gameId];
+export async function markDone(
+  kind: "done" | "weekly",
+  gameId: string,
+  at: number | null,
+  save: (gameId: string, at: number | null) => Promise<void>,
+): Promise<void> {
+  const before = current[kind][gameId];
   const put = (value: number | null | undefined) =>
-    setDailiesAll({ ...current, done: value == null ? without(current.done, gameId) : { ...current.done, [gameId]: value } });
+    setDailiesAll({ ...current, [kind]: value == null ? without(current[kind], gameId) : { ...current[kind], [gameId]: value } });
   put(at);
   try {
     await save(gameId, at);

@@ -68,6 +68,8 @@ export const ko: Dictionary = {
     dailyDone: (title: string) => `${title}: 오늘 완료`,
     dailiesReset: (t: string) => `${t} 후 초기화`,
     dailiesAllDone: (t: string) => `오늘 모두 완료 · ${t} 후 초기화`,
+    weeklyDone: (title: string) => `${title}: 주간 임무 완료`,
+    weeklyReset: (t: string) => `주간 · ${t} 후 초기화`,
     soonElsewhere: "다른 게임에서 곧 종료",
     collapse: { dailies: "일일 임무 접기", soon: "다른 게임 접기", codes: "코드 접기", banners: "배너 접기", videos: "영상 접기" },
     expand: { dailies: "일일 임무 펼치기", soon: "다른 게임 펼치기", codes: "코드 펼치기", banners: "배너 펼치기", videos: "영상 펼치기" },
@@ -304,6 +306,8 @@ export const ko: Dictionary = {
       shownHint: "일일 임무를 마친 게임을 표시하세요. 표시는 서버 시간 4:00에 저절로 지워집니다.",
       serverHint: (t: string) => `서버. ${t} 후 초기화.`,
       offHint: "일일 임무에 표시하지 않습니다.",
+      weekly: "주간 임무도 표시",
+      weeklyHint: "두 번째 줄의 표시는 서버 시간 월요일 4:00에 지워집니다.",
       servers: { off: "없음", europe: "유럽", america: "아메리카", asia: "아시아" },
     },
     behaviour: {

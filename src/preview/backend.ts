@@ -153,6 +153,8 @@ const APP_COMMANDS = [
   "get_dailies",
   "set_daily",
   "set_dailies_shown",
+  "set_weekly",
+  "set_weekly_shown",
   "set_daily_server",
   "export_settings",
   "import_settings",
@@ -258,7 +260,7 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
     collapsed: Object.fromEntries(COLLAPSE_PARTS.map((part) => [part, settings.collapsed?.includes(part) ?? false])) as Collapsed,
     redeemed: [] as string[],
     dockCodes: true,
-    dailies: { shown: true, done: {}, servers: {} } as Dailies,
+    dailies: { shown: true, done: {}, weeklyShown: false, weekly: {}, servers: {} } as Dailies,
     savings: {} as Record<string, Saving>,
     animation: settings.motion ?? DEFAULT_PARAMS.motion,
     storeArt: true,
@@ -458,6 +460,15 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
     set_daily: ({ gameId, at }) => {
       if (at === null) delete state.dailies.done[String(gameId)];
       else state.dailies.done[String(gameId)] = Number(at);
+      return null;
+    },
+    set_weekly: ({ gameId, at }) => {
+      if (at === null) delete state.dailies.weekly[String(gameId)];
+      else state.dailies.weekly[String(gameId)] = Number(at);
+      return null;
+    },
+    set_weekly_shown: ({ shown }) => {
+      state.dailies.weeklyShown = Boolean(shown);
       return null;
     },
     set_dailies_shown: ({ shown }) => {

@@ -652,6 +652,27 @@ pub async fn set_daily(app: AppHandle, game_id: String, at: Option<i64>) -> Resu
     })
 }
 
+/// То же для недельных заданий.
+#[tauri::command]
+pub async fn set_weekly(app: AppHandle, game_id: String, at: Option<i64>) -> Result<(), AppError> {
+    config::update(&app, |cfg| {
+        match at {
+            Some(at) => cfg.dailies.weekly.insert(game_id, at),
+            None => cfg.dailies.weekly.remove(&game_id),
+        };
+        cfg.dailies.keep_only(&cfg.games);
+        Ok(())
+    })
+}
+
+#[tauri::command]
+pub async fn set_weekly_shown(app: AppHandle, shown: bool) -> Result<(), AppError> {
+    config::update(&app, |cfg| {
+        cfg.dailies.weekly_shown = shown;
+        Ok(())
+    })
+}
+
 #[tauri::command]
 pub async fn set_dailies_shown(app: AppHandle, shown: bool) -> Result<(), AppError> {
     config::update(&app, |cfg| {

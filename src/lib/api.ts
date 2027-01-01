@@ -104,6 +104,8 @@ export const api = {
   getDailies: () => invoke<unknown>("get_dailies"),
   /** `at` — когда отмечено; `null` снимает отметку. */
   setDaily: (gameId: string, at: number | null) => invoke<void>("set_daily", { gameId, at }),
+  setWeekly: (gameId: string, at: number | null) => invoke<void>("set_weekly", { gameId, at }),
+  setWeeklyShown: (shown: boolean) => invoke<void>("set_weekly_shown", { shown }),
   setDailiesShown: (shown: boolean) => invoke<void>("set_dailies_shown", { shown }),
   setDailyServer: (gameId: string, server: Tracking) => invoke<void>("set_daily_server", { gameId, server }),
 

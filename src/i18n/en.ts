@@ -76,6 +76,8 @@ export const en = {
     dailyDone: (title: string) => `${title}: today's dailies are done`,
     dailiesReset: (t: string) => `Resets in ${t}`,
     dailiesAllDone: (t: string) => `All done for today · resets in ${t}`,
+    weeklyDone: (title: string) => `${title}: weekly tasks done`,
+    weeklyReset: (t: string) => `Weekly · resets in ${t}`,
     soonElsewhere: "Ending soon in other games",
     collapse: { dailies: "Collapse dailies", soon: "Collapse other games", codes: "Collapse codes", banners: "Collapse banners", videos: "Collapse videos" },
     expand: { dailies: "Expand dailies", soon: "Expand other games", codes: "Expand codes", banners: "Expand banners", videos: "Expand videos" },
@@ -326,6 +328,8 @@ export const en = {
       shownHint: "Mark each game when you've done its dailies. Marks clear themselves at 4:00 server time.",
       serverHint: (t: string) => `Server. Resets in ${t}.`,
       offHint: "Not shown in dailies.",
+      weekly: "Weekly tasks too",
+      weeklyHint: "A second row of marks that clear on Monday at 4:00 server time.",
       servers: { off: "None", europe: "Europe", america: "America", asia: "Asia" },
     },
     behaviour: {

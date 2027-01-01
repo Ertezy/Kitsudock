@@ -1912,6 +1912,7 @@ img.daily-icon { display: block; }
   transform: rotate(45deg);
 }
 .daily[aria-pressed="true"] .daily-tick { opacity: 1; transform: none; }
+.weekly { margin-top: 12px; }
 .dailies-reset {
   margin-top: 9px;
   font-size: var(--text-xs);

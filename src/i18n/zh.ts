@@ -67,6 +67,8 @@ export const zh: Dictionary = {
     dailyDone: (title: string) => `${title}：今日已完成`,
     dailiesReset: (t: string) => `${t} 后重置`,
     dailiesAllDone: (t: string) => `今日全部完成 · ${t} 后重置`,
+    weeklyDone: (title: string) => `${title}：本周任务已完成`,
+    weeklyReset: (t: string) => `每周任务 · ${t} 后重置`,
     soonElsewhere: "其他游戏即将结束",
     collapse: { dailies: "收起每日任务", soon: "收起其他游戏", codes: "收起兑换码", banners: "收起卡池", videos: "收起视频" },
     expand: { dailies: "展开每日任务", soon: "展开其他游戏", codes: "展开兑换码", banners: "展开卡池", videos: "展开视频" },
@@ -302,6 +304,8 @@ export const zh: Dictionary = {
       shownHint: "完成每日任务后标记对应的游戏。标记会在服务器时间 4:00 自动清除。",
       serverHint: (t: string) => `服务器。${t} 后重置。`,
       offHint: "不在每日任务中显示。",
+      weekly: "同时显示每周任务",
+      weeklyHint: "第二行标记，会在服务器时间周一 4:00 清除。",
       servers: { off: "无", europe: "欧洲", america: "美洲", asia: "亚洲" },
     },
     behaviour: {

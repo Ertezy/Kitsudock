@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { NO_DAILIES, trackingOf, asDailies, dailiesNow, guessServer, isDone, lastReset, markDaily, nextReset, setDailiesAll, type Dailies } from "./dailies";
+import { NO_DAILIES, trackingOf, asDailies, dailiesNow, guessServer, isDone, isWeeklyDone, lastReset, lastWeeklyReset, markDone, nextReset, nextWeeklyReset, setDailiesAll, type Dailies } from "./dailies";
 
 const at = (iso: string) => Date.parse(iso) / 1000;
-const on = (server: "europe" | "america" | "asia", done: Record<string, number> = {}): Dailies => ({ shown: true, done, servers: { hsr: server } });
+const on = (server: "europe" | "america" | "asia", done: Record<string, number> = {}): Dailies => ({ ...NO_DAILIES, done, servers: { hsr: server } });
 
 const HSR = { id: "hsr", contentId: "hsr" };
 
@@ -23,7 +23,7 @@ describe("сброс ежедневок", () => {
     expect(lastReset(now, "europe", "endfield")).toBe(at("2027-01-10T09:00:00Z"));
     expect(lastReset(now, "america", "endfield")).toBe(at("2027-01-10T09:00:00Z"));
     expect(lastReset(now, "asia", "endfield")).toBe(lastReset(now, "asia"));
-    const d: Dailies = { shown: true, done: { e: at("2027-01-10T04:00:00Z") }, servers: { e: "europe" } };
+    const d: Dailies = { ...NO_DAILIES, done: { e: at("2027-01-10T04:00:00Z") }, servers: { e: "europe" } };
     expect(isDone(d, { id: "e", contentId: "endfield" }, at("2027-01-10T08:59:00Z"))).toBe(true);
     expect(isDone(d, { id: "e", contentId: "endfield" }, now)).toBe(false);
   });
@@ -56,6 +56,38 @@ describe("сброс ежедневок", () => {
   });
 });
 
+describe("недельные задания", () => {
+  it("неделя начинается в понедельник в четыре утра по часам сервера", () => {
+    // 11 января 2027-го — понедельник.
+    const now = at("2027-01-14T12:00:00Z");
+    expect(lastWeeklyReset(now, "europe")).toBe(at("2027-01-11T03:00:00Z"));
+    expect(lastWeeklyReset(now, "america")).toBe(at("2027-01-11T09:00:00Z"));
+    expect(lastWeeklyReset(now, "asia")).toBe(at("2027-01-10T20:00:00Z"));
+    expect(nextWeeklyReset(now, "europe", "endfield")).toBe(at("2027-01-18T09:00:00Z"));
+  });
+
+  it("граница — в саму секунду, и воскресная ночь ещё прежняя неделя", () => {
+    const monday = at("2027-01-11T03:00:00Z");
+    expect(lastWeeklyReset(monday, "europe")).toBe(monday);
+    expect(lastWeeklyReset(monday - 1, "europe")).toBe(monday - 7 * 86400);
+  });
+
+  it("отметка держится всю неделю и не связана с ежедневной", () => {
+    const d: Dailies = { ...NO_DAILIES, weekly: { hsr: at("2027-01-11T04:00:00Z") }, servers: { hsr: "europe" } };
+    expect(isWeeklyDone(d, HSR, at("2027-01-17T23:00:00Z"))).toBe(true);
+    expect(isWeeklyDone(d, HSR, at("2027-01-18T03:00:00Z"))).toBe(false);
+    expect(isDone(d, HSR, at("2027-01-11T05:00:00Z"))).toBe(false);
+  });
+
+  it("недельная отметка пишется отдельно и возвращается, если не сохранилась", async () => {
+    setDailiesAll({ ...NO_DAILIES, done: { hsr: 5 } });
+    await markDone("weekly", "hsr", 7, () => Promise.resolve());
+    expect(dailiesNow()).toMatchObject({ done: { hsr: 5 }, weekly: { hsr: 7 } });
+    await markDone("weekly", "hsr", null, () => Promise.reject(new Error("диск полон")));
+    expect(dailiesNow().weekly).toEqual({ hsr: 7 });
+  });
+});
+
 describe("сервер по часовому поясу", () => {
   it("Америка, Европа с Казахстаном, Азия", () => {
     expect([-8, -5, -3].map(guessServer)).toEqual(["america", "america", "america"]);
@@ -78,25 +110,28 @@ describe("за какими играми следить", () => {
 describe("отметки", () => {
   it("чужой ответ моста не роняет страницу", () => {
     for (const raw of [null, 7, "x", [], {}]) expect(asDailies(raw)).toEqual(NO_DAILIES);
-    expect(asDailies({ shown: false, done: { a: 1, b: "x" }, servers: { a: "asia", b: "mars" } })).toEqual({
+    const odd = { shown: false, done: { a: 1, b: "x" }, weeklyShown: true, weekly: { a: null, b: 2 }, servers: { a: "asia", b: "mars" } };
+    expect(asDailies(odd)).toEqual({
       shown: false,
       done: { a: 1 },
+      weeklyShown: true,
+      weekly: { b: 2 },
       servers: { a: "asia" },
     });
   });
 
   it("ставится, снимается и сохраняется", async () => {
     const save = vi.fn().mockResolvedValue(undefined);
-    await markDaily("hsr", 100, save);
+    await markDone("done", "hsr", 100, save);
     expect(dailiesNow().done).toEqual({ hsr: 100 });
-    await markDaily("hsr", null, save);
+    await markDone("done", "hsr", null, save);
     expect(dailiesNow().done).toEqual({});
     expect(save.mock.calls).toEqual([["hsr", 100], ["hsr", null]]);
   });
 
   it("не сохранилось — возвращается прежнее, соседние целы", async () => {
     setDailiesAll({ ...NO_DAILIES, done: { hsr: 5, zzz: 6 } });
-    await markDaily("hsr", 100, () => Promise.reject(new Error("disk")));
+    await markDone("done", "hsr", 100, () => Promise.reject(new Error("disk")));
     expect(dailiesNow().done).toEqual({ hsr: 5, zzz: 6 });
   });
 });

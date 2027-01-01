@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { trayStatus } from "./trayStatus";
 import { LANGS } from "../i18n/native";
 import { codeKey } from "./redeemed";
-import type { Dailies } from "./dailies";
+import { NO_DAILIES, type Dailies } from "./dailies";
 import type { Code, GameView, HubData } from "../types";
 
 const HOUR = 3600;
@@ -10,7 +10,7 @@ const NOW = Date.parse("2027-01-10T12:00:00Z") / 1000;
 const code = (gameId: string, name: string, expiresAt: number | null): Code => ({ gameId, code: name, rewards: "", expiresAt }) as Code;
 const game = (id: string, contentId: string | null = id) => ({ id, contentId, title: id }) as GameView;
 const hub = (codes: Code[], updatedAt = NOW) => ({ version: 2, updatedAt, games: [], codes, banners: [], videos: [] }) as unknown as HubData;
-const dailies = (over: Partial<Dailies> = {}): Dailies => ({ shown: true, done: {}, servers: { hsr: "europe", zzz: "asia" }, ...over });
+const dailies = (over: Partial<Dailies> = {}): Dailies => ({ ...NO_DAILIES, servers: { hsr: "europe", zzz: "asia" }, ...over });
 const none = new Set<string>();
 
 describe("сводка в подсказке значка", () => {
