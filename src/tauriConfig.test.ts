@@ -9,6 +9,7 @@ interface WindowConf {
   dragDropEnabled?: boolean;
   visible?: boolean;
   focus?: boolean;
+  additionalBrowserArgs?: string;
 }
 
 interface UpdaterConf {
@@ -40,6 +41,18 @@ describe("tauri.conf.json", () => {
     // получает фокус само (`tray::restore`).
     const main = conf.app.windows.find((w) => (w.label ?? "main") === "main");
     expect(main).toMatchObject({ visible: false, focus: false });
+  });
+
+  it("keeps the built-in browser from downloading parts the launcher never uses", () => {
+    // Сам по себе браузер докачивает защиту платного видео, фильтр рекламы,
+    // распознавание речи — десятки мегабайт. Странице они не нужны: она своя,
+    // в сеть не ходит, а видео фона — обычные mp4 и webm.
+    const args = conf.app.windows.find((w) => (w.label ?? "main") === "main")?.additionalBrowserArgs?.split(" ");
+    expect(args).toContain("--disable-component-update");
+    // Своя строка заменяет обычную строку Tauri целиком, поэтому повторяет её:
+    // без второго флага видео фона не запускалось бы само.
+    expect(args).toContain("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection");
+    expect(args).toContain("--autoplay-policy=no-user-gesture-required");
   });
 
   it("takes updates only from the releases of this repository, signed and installed in passive mode", () => {
