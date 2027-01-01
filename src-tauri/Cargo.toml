@@ -40,3 +40,12 @@ tauri-plugin-updater = "2"
 [dev-dependencies]
 # Нужен только тесту уборки кеша: выставить файлу метку доступа в прошлое.
 filetime = "0.2"
+
+# Выпуск собирается дольше, зато программа и установщик меньше. `panic` остаётся
+# обычным: упавшая работа должна вернуть ошибку окну, а не закрыть приложение
+# (`commands::blocking`).
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = "s"
+strip = true

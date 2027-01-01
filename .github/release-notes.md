@@ -5,6 +5,7 @@
 - **Screenshots in one click.** A camera button next to Play opens the folder where the game keeps them.
 - **Energy counter.** Enter your Resin, Trailblaze Power or Battery Charge, and the panel works out when it's full. Turn it on in Settings → Behavior.
 - **Weekly tasks.** A second row of marks under the dailies that clears on Monday. Turn it on in Settings → Behavior.
+- The installer is about a fifth smaller, and the app itself a third.
 
 **Что нового в 0.1.10**
 - **Новые коды видно сразу.** Код, который появился за последние сутки, помечен «новый», а значок в трее показывает, сколько таких.
@@ -13,3 +14,4 @@
 - **Скриншоты в один щелчок.** Кнопка с камерой рядом с «Играть» открывает папку, где игра их хранит.
 - **Счётчик энергии.** Впишите смолу, энергию освоения или заряд батареи, и панель посчитает, когда они заполнятся. Включается в Настройки → Поведение.
 - **Недельные задания.** Вторая строка отметок под ежедневками, снимается в понедельник. Включается в Настройки → Поведение.
+- Установщик стал меньше примерно на пятую часть, а сама программа — на треть.
