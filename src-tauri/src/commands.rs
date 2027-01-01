@@ -670,8 +670,11 @@ pub async fn set_daily_server(app: AppHandle, game_id: String, server: config::S
 }
 
 /// Сводка в подсказке значка в трее: незабранные коды и ежедневки.
+///
+/// Не `async` по той же причине, что и `set_window_theme`: из двух сводок подряд
+/// последней должна примениться последняя.
 #[tauri::command]
-pub async fn set_tray_status(app: AppHandle, text: String) -> Result<(), String> {
+pub fn set_tray_status(app: AppHandle, text: String) -> Result<(), String> {
     crate::tray::set_status(&app, &text).map_err(|e| e.to_string())
 }
 
