@@ -95,10 +95,14 @@ pub fn rebuild_menu(app: &AppHandle) {
 
 #[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct TrayLaunchFailed {
+pub struct TrayLaunchFailed {
     game_id: String,
     error: AppError,
 }
+
+/// Отказ запуска, о котором странице сказать ещё некому.
+#[derive(Default)]
+pub struct PendingFailure(pub std::sync::Mutex<Option<TrayLaunchFailed>>);
 
 /// Запуск из трея — в своём потоке, чтобы меню не ждало. Неудача: окно
 /// открывается, страница показывает ошибку у кнопки Play.
@@ -106,8 +110,15 @@ fn launch_from_tray(app: &AppHandle, game_id: String) {
     let app = app.clone();
     std::thread::spawn(move || {
         if let Err(error) = crate::commands::launch_and_remember(&app, &game_id) {
+            // Окно могло быть закрыто, и новая страница события уже не услышит:
+            // отказ ждёт, пока она его спросит (`take_tray_failure`).
+            let failed = TrayLaunchFailed { game_id, error };
+            if app.get_webview_window("main").is_some() {
+                let _ = app.emit(TRAY_LAUNCH_FAILED, failed);
+            } else {
+                *app.state::<PendingFailure>().0.lock().unwrap() = Some(failed);
+            }
             restore(&app);
-            let _ = app.emit(TRAY_LAUNCH_FAILED, TrayLaunchFailed { game_id, error });
         }
     });
 }
@@ -132,6 +143,7 @@ pub fn hide_main_window(app: &AppHandle) -> bool {
         return false;
     }
     let _ = app.emit(VISIBILITY_EVENT, false);
+    crate::window::hidden(app);
     true
 }
 
@@ -197,8 +209,16 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
+/// Показывает окно; закрытое в трее (`window`) — сначала создаёт заново.
 pub fn restore(app: &AppHandle) {
-    if let Some(window) = app.get_webview_window("main") {
+    let Some(window) = app.get_webview_window("main") else {
+        if crate::window::keeps_running(app) {
+            crate::window::recreate(app, restore);
+        }
+        return;
+    };
+    {
+        crate::window::shown(app);
         let _ = window.show();
         let _ = window.unminimize();
         let _ = window.set_focus();

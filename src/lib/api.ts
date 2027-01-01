@@ -94,7 +94,9 @@ export const api = {
   getJustUpdated: () => invoke<boolean>("get_just_updated"),
   seenUpdate: () => invoke<void>("seen_update"),
   /** Сводка в подсказке значка в трее (`lib/trayStatus.ts`). */
-  setTrayStatus: (text: string) => invoke<void>("set_tray_status", { text }),
+  setTrayStatus: (plan: [number, string][]) => invoke<void>("set_tray_status", { plan }),
+  /** Отказ запуска из трея, случившийся, пока окна не было. */
+  takeTrayFailure: () => invoke<{ gameId: string; error: unknown } | null>("take_tray_failure"),
   /** Заметки к играм (`lib/notes.ts`). */
   getNotes: () => invoke<unknown>("get_notes"),
   setNote: (gameId: string, text: string) => invoke<void>("set_note", { gameId, text }),

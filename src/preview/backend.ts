@@ -147,6 +147,7 @@ const APP_COMMANDS = [
   "get_just_updated",
   "seen_update",
   "set_tray_status",
+  "take_tray_failure",
   "get_notes",
   "set_note",
   "get_wishes",
@@ -456,6 +457,7 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
     get_just_updated: () => false,
     seen_update: () => null,
     set_tray_status: () => null,
+    take_tray_failure: () => null,
     get_notes: () => clone(state.notes),
     set_note: ({ gameId, text }) => {
       if (text === "") delete state.notes[String(gameId)];

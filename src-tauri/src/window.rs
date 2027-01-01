@@ -1,0 +1,160 @@
+//! Жизнь главного окна: спрятанное надолго — закрывается совсем и создаётся
+//! заново, когда его попросят.
+//!
+//! Окно — это встроенный браузер, и спрятанным он держит сотни мегабайт, пока
+//! человек играет. Создаётся же оно за доли секунды. Без окна остаётся работа,
+//! которую делала страница:
+//!
+//! - подсказка значка: страница заранее отдаёт её на сутки вперёд
+//!   (`TrayPlan`), и текст меняется по часам отсюда;
+//! - свежие данные: раз в три часа окно ненадолго создаётся спрятанным, само
+//!   всё проверяет и закрывается снова.
+
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::Mutex;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use tauri::{AppHandle, Manager, WebviewWindowBuilder};
+
+use crate::{commands, config, tray};
+
+/// Через сколько спрятанное окно закрывается. В отладочной сборке — быстро,
+/// чтобы это было видно без долгого ожидания.
+const RELEASE_AFTER: Duration = Duration::from_secs(if cfg!(debug_assertions) { 20 } else { 300 });
+/// Как часто без окна проверяются данные — тот же срок, что у открытой страницы.
+const REFRESH_EVERY: Duration = Duration::from_secs(3 * 60 * 60);
+const TICK: Duration = Duration::from_secs(if cfg!(debug_assertions) { 5 } else { 30 });
+
+/// Состояние главного окна.
+#[derive(Default)]
+pub struct Life {
+    /// Растёт при каждом показе и скрытии: отложенное закрытие срабатывает,
+    /// только если с тех пор ничего не изменилось.
+    epoch: AtomicU64,
+    /// Окно закрыто нами, приложение живёт в трее.
+    released: AtomicBool,
+    /// Окно создаётся прямо сейчас: второй щелчок не должен создать второе.
+    creating: AtomicBool,
+    /// Подсказка значка наперёд: с какого времени (unix-секунды) какой текст.
+    plan: Mutex<Vec<(i64, String)>>,
+}
+
+/// Текст, который должен стоять в `now`: последний из наступивших.
+fn planned(plan: &[(i64, String)], now: i64) -> Option<&str> {
+    plan.iter().rev().find(|(from, _)| *from <= now).map(|(_, text)| text.as_str())
+}
+
+fn now() -> i64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64)
+}
+
+/// Запоминает подсказку наперёд и сразу ставит нынешнюю.
+pub fn set_plan(app: &AppHandle, plan: Vec<(i64, String)>) -> tauri::Result<()> {
+    let text = planned(&plan, now()).unwrap_or_default().to_string();
+    *app.state::<Life>().plan.lock().unwrap() = plan;
+    tray::set_status(app, &text)
+}
+
+/// Показали или спрятали: прежнее отложенное закрытие больше не действует.
+fn bump(app: &AppHandle) -> u64 {
+    app.state::<Life>().epoch.fetch_add(1, Ordering::SeqCst) + 1
+}
+
+/// Окно показано — закрывать нечего.
+pub fn shown(app: &AppHandle) {
+    bump(app);
+}
+
+/// Окно спрятано: если его не вернут за `RELEASE_AFTER`, оно закроется. Первый
+/// запуск не трогаем: выбранное на его экране ещё нигде не записано.
+pub fn hidden(app: &AppHandle) {
+    let epoch = bump(app);
+    let app = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(RELEASE_AFTER);
+        let life = app.state::<Life>();
+        if life.epoch.load(Ordering::SeqCst) != epoch || app.tray_by_id("main").is_none() || !config::load(&app).seeded {
+            return;
+        }
+        let Some(window) = app.get_webview_window("main") else { return };
+        if window.is_visible().unwrap_or(true) {
+            return;
+        }
+        life.released.store(true, Ordering::SeqCst);
+        if let Err(e) = window.destroy() {
+            life.released.store(false, Ordering::SeqCst);
+            log::warn!("[window] спрятанное окно не закрылось: {e}");
+        }
+    });
+}
+
+/// Последнее окно закрылось. Закрыли его мы — приложение остаётся в трее.
+pub fn keeps_running(app: &AppHandle) -> bool {
+    app.state::<Life>().released.load(Ordering::SeqCst)
+}
+
+/// Создаёт закрытое окно заново и зовёт `then`. Из обработчика событий окно
+/// создавать нельзя — WebView2 повиснет, — поэтому всегда в своём потоке.
+pub fn recreate(app: &AppHandle, then: impl FnOnce(&AppHandle) + Send + 'static) {
+    if app.state::<Life>().creating.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let conf = app.config().app.windows.first().cloned().expect("окно описано в tauri.conf.json");
+        let built = WebviewWindowBuilder::from_config(&app, &conf).and_then(|b| b.build());
+        let life = app.state::<Life>();
+        life.creating.store(false, Ordering::SeqCst);
+        match built {
+            Ok(_) => {
+                life.released.store(false, Ordering::SeqCst);
+                commands::paint_title_bar(&app, config::load(&app).theme.window_mode());
+                then(&app);
+            }
+            Err(e) => log::error!("[window] не удалось создать окно заново: {e}"),
+        }
+    });
+}
+
+/// Часы для закрытого окна: подсказка значка по плану и проверка данных.
+pub fn start_clock(app: &AppHandle) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let mut shown_text: Option<String> = None;
+        let mut without_window = Duration::ZERO;
+        loop {
+            std::thread::sleep(TICK);
+            let life = app.state::<Life>();
+            if !life.released.load(Ordering::SeqCst) {
+                shown_text = None;
+                without_window = Duration::ZERO;
+                continue;
+            }
+            let text = planned(&life.plan.lock().unwrap(), now()).map(str::to_string);
+            if text != shown_text {
+                let _ = tray::set_status(&app, text.as_deref().unwrap_or_default());
+                shown_text = text;
+            }
+            without_window += TICK;
+            if without_window >= REFRESH_EVERY {
+                without_window = Duration::ZERO;
+                recreate(&app, hidden);
+            }
+        }
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_planned_text_is_the_latest_that_has_begun() {
+        let plan = vec![(100, "утро".to_string()), (200, "день".to_string()), (300, String::new())];
+        assert_eq!(planned(&plan, 50), None);
+        assert_eq!(planned(&plan, 100), Some("утро"));
+        assert_eq!(planned(&plan, 299), Some("день"));
+        assert_eq!(planned(&plan, 9999), Some(""));
+        assert_eq!(planned(&[], 100), None);
+    }
+}

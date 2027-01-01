@@ -22,6 +22,7 @@ mod storeart;
 mod transfer;
 mod tray;
 mod update;
+mod window;
 mod winver;
 mod vdf;
 
@@ -161,6 +162,8 @@ pub fn run() {
         .manage(art::StoreArtDownloads::default())
         .manage(launcher_art::LauncherArtDownloads::default())
         .manage(commands::JustUpdated::default())
+        .manage(window::Life::default())
+        .manage(tray::PendingFailure::default())
         .setup(move |app| {
             // Перенос со старой установки: до первого чтения конфига. Раньше
             // его никто не читает, а после первого же сохранения в новой
@@ -208,7 +211,10 @@ pub fn run() {
             // вернуть.
             if !autostarted || !tray_ok || pending {
                 tray::restore(&handle);
+            } else {
+                window::hidden(&handle);
             }
+            window::start_clock(&handle);
             if let Ok(exe) = std::env::current_exe() {
                 autostart::refresh_path(&exe);
             }
@@ -261,6 +267,7 @@ pub fn run() {
             commands::get_just_updated,
             commands::seen_update,
             commands::set_tray_status,
+            commands::take_tray_failure,
             commands::get_notes,
             commands::set_note,
             commands::get_wishes,
@@ -295,6 +302,14 @@ pub fn run() {
             commands::report_ui_error,
             commands::install_update
         ])
-        .run(tauri::generate_context!())
-        .expect("ошибка при запуске приложения");
+        .build(tauri::generate_context!())
+        .expect("ошибка при запуске приложения")
+        .run(|app, event| {
+            // `code: None` — закрылось последнее окно, а не просьба выйти.
+            if let tauri::RunEvent::ExitRequested { code: None, api, .. } = event {
+                if window::keeps_running(app) {
+                    api.prevent_exit();
+                }
+            }
+        });
 }

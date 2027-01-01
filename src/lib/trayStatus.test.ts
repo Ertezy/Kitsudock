@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { trayStatus } from "./trayStatus";
+import { trayPlan, trayStatus } from "./trayStatus";
 import { LANGS } from "../i18n/native";
 import { codeKey } from "./redeemed";
 import { NO_DAILIES, type Dailies } from "./dailies";
@@ -61,6 +61,19 @@ describe("сводка в подсказке значка", () => {
   it("протухшие данные о кодах не говорят ничего", () => {
     const old = hub(codes, NOW - 8 * 24 * HOUR);
     expect(trayStatus({ games, hub: old, redeemed: none, seen: {}, wishes: none, dailies: dailies({ shown: false }) }, NOW, "ru")).toBe("");
+  });
+
+  it("план на сутки: код сгорит, день начнётся заново — и всё это записано заранее", () => {
+    const source = { games, hub: hub([code("hsr", "FOX", NOW + 5 * HOUR)]), redeemed: none, seen: {}, wishes: none, dailies: dailies({ done: { hsr: NOW, zzz: NOW }, servers: { hsr: "asia", zzz: "asia" } }) };
+    const plan = trayPlan(source, NOW, "ru");
+    expect(plan[0]).toEqual([NOW, trayStatus(source, NOW, "ru")]);
+    const at = (sec: number) => plan.filter(([from]) => from <= sec).pop()![1];
+    expect(at(NOW + 4 * HOUR)).toContain("Коды: 1");
+    expect(at(NOW + 6 * HOUR)).not.toContain("Коды");
+    // Азиатский сброс — в 20:00 UTC, через восемь часов.
+    expect(at(NOW + 7 * HOUR)).toContain("Ежедневки сделаны");
+    expect(at(NOW + 9 * HOUR)).toContain("Ежедневки: 2");
+    expect(plan.length).toBeLessThan(8);
   });
 
   it("на любом языке помещается в подсказку Windows", () => {

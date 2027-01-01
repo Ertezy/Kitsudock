@@ -711,13 +711,20 @@ pub async fn set_daily_server(app: AppHandle, game_id: String, server: config::S
     })
 }
 
-/// Сводка в подсказке значка в трее: незабранные коды и ежедневки.
+/// Сводка в подсказке значка в трее: незабранные коды и ежедневки. `plan` — на
+/// сутки вперёд: без окна текст меняется по нему (`window`).
 ///
 /// Не `async` по той же причине, что и `set_window_theme`: из двух сводок подряд
 /// последней должна примениться последняя.
 #[tauri::command]
-pub fn set_tray_status(app: AppHandle, text: String) -> Result<(), String> {
-    crate::tray::set_status(&app, &text).map_err(|e| e.to_string())
+pub fn set_tray_status(app: AppHandle, plan: Vec<(i64, String)>) -> Result<(), String> {
+    crate::window::set_plan(&app, plan).map_err(|e| e.to_string())
+}
+
+/// Отказ запуска из трея, случившийся, пока окна не было. Отдаётся один раз.
+#[tauri::command]
+pub async fn take_tray_failure(pending: tauri::State<'_, crate::tray::PendingFailure>) -> Result<Option<crate::tray::TrayLaunchFailed>, AppError> {
+    Ok(pending.0.lock().unwrap().take())
 }
 
 /// Накопленное на крутки по играм.

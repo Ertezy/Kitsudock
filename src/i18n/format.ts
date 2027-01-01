@@ -30,6 +30,11 @@ export function relativeDays(lang: Lang, days: number): string {
   return new Intl.RelativeTimeFormat(LOCALES[lang], { numeric }).format(days, "day");
 }
 
+// Создать форматтер дороже, чем отформатировать, а сводка для трея считается
+// сотни раз подряд (`lib/trayStatus.ts`, `trayPlan`).
+const clockFormats = new Map<Lang, Intl.DateTimeFormat>();
+const dayFormats = new Map<Lang, Intl.DateTimeFormat>();
+
 /** Вместо даты, которую нечем показать. */
 const NO_DATE = "—";
 
@@ -40,13 +45,20 @@ const NO_DATE = "—";
 export function dayMonth(lang: Lang, sec: number): string {
   const date = new Date(sec * 1000);
   if (Number.isNaN(date.getTime())) return NO_DATE;
-  return new Intl.DateTimeFormat(LOCALES[lang], {
-    day: "numeric",
-    month: lang === "en" ? "short" : "long",
-  }).format(date);
+  let format = dayFormats.get(lang);
+  if (!format) {
+    format = new Intl.DateTimeFormat(LOCALES[lang], { day: "numeric", month: lang === "en" ? "short" : "long" });
+    dayFormats.set(lang, format);
+  }
+  return format.format(date);
 }
 
 /** «08:00» / «8:00 AM» — время суток в часовом поясе пользователя. */
 export function clockTime(lang: Lang, sec: number): string {
-  return new Intl.DateTimeFormat(LOCALES[lang], { hour: "numeric", minute: "2-digit" }).format(new Date(sec * 1000));
+  let format = clockFormats.get(lang);
+  if (!format) {
+    format = new Intl.DateTimeFormat(LOCALES[lang], { hour: "numeric", minute: "2-digit" });
+    clockFormats.set(lang, format);
+  }
+  return format.format(new Date(sec * 1000));
 }

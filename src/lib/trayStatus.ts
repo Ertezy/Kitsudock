@@ -17,6 +17,8 @@ import { nextWish, useWishes } from "./wishes";
 
 /** Раз в минуту: сгоревший код и начавшийся игровой день меняют сводку сами. */
 const TICK_MS = 60_000;
+/** Раз в час план уходит и без перемен: его дальний край подтягивается. */
+const RESEND_TICKS = 60;
 
 /** Длинный список персонажей занял бы всю подсказку. */
 const MAX_NAME = 24;
@@ -75,6 +77,21 @@ export function trayStatus({ games, hub, redeemed, dailies, seen, wishes }: Sour
   return lines.join("\n");
 }
 
+/** На сколько вперёд и с каким шагом считать: окно в трее закрывается, и дальше
+ *  текст меняет Rust. Раз в три часа он создаёт окно снова — сутки с запасом. */
+const PLAN_SEC = 86_400;
+const PLAN_STEP = 300;
+
+/** Сводка наперёд: [с какого времени, текст]. Повторы не пишутся. */
+export function trayPlan(source: Source, nowSec: number, lang: Lang): [number, string][] {
+  const plan: [number, string][] = [];
+  for (let at = nowSec; at <= nowSec + PLAN_SEC; at += PLAN_STEP) {
+    const text = trayStatus(source, at, lang);
+    if (plan.length === 0 || plan[plan.length - 1]![1] !== text) plan.push([at, text]);
+  }
+  return plan;
+}
+
 /** Держит подсказку значка в согласии с данными и отметками, в том числе пока
  *  окно спрятано. В Rust уходит только изменившийся текст. */
 export function useTrayStatus(games: GameView[], hub: HubData | null): void {
@@ -84,15 +101,19 @@ export function useTrayStatus(games: GameView[], hub: HubData | null): void {
   const seen = useCodesSeen();
   const wishes = useWishes();
   const sent = useRef<string | null>(null);
+  const quiet = useRef(0);
 
   useEffect(() => {
     const send = () => {
-      const text = trayStatus({ games, hub, redeemed, dailies, seen, wishes }, Math.floor(Date.now() / 1000), lang);
-      if (text === sent.current) return;
-      sent.current = text;
+      const plan = trayPlan({ games, hub, redeemed, dailies, seen, wishes }, Math.floor(Date.now() / 1000), lang);
+      // Начало сдвигается каждую минуту — сравниваются тексты и времена смен.
+      const key = JSON.stringify([plan[0]![1], plan.slice(1)]);
+      if (key === sent.current && ++quiet.current < RESEND_TICKS) return;
+      sent.current = key;
+      quiet.current = 0;
       // Не дошло — следующая минута попробует снова.
-      api.setTrayStatus(text).catch(() => {
-        if (sent.current === text) sent.current = null;
+      api.setTrayStatus(plan).catch(() => {
+        if (sent.current === key) sent.current = null;
       });
     };
     send();

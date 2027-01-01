@@ -159,19 +159,20 @@ export default function App() {
 
   // Запуск из трея не удался: окно уже открыто Rust — выбрать игру и
   // показать ошибку у кнопки Play.
+  const showTrayFailure = useCallback(({ gameId, error }: { gameId: string; error: unknown }) => {
+    setSelectedId(gameId);
+    // В календаре и на экране кодов кнопки Play нет, и ошибку было бы негде
+    // увидеть.
+    setScreen((current) => (current === "calendar" || current === "codes" ? "main" : current));
+    trayFailureId.current += 1;
+    setTrayFailure({ gameId, text: errorText(currentT(), error), id: trayFailureId.current });
+  }, []);
   useEffect(() => {
-    const unlisten = listen<{ gameId: string; error: unknown }>("tray-launch-failed", (e) => {
-      setSelectedId(e.payload.gameId);
-      // В календаре и на экране кодов кнопки Play нет, и ошибку было бы негде
-      // увидеть.
-      setScreen((current) => (current === "calendar" || current === "codes" ? "main" : current));
-      trayFailureId.current += 1;
-      setTrayFailure({ gameId: e.payload.gameId, text: errorText(currentT(), e.payload.error), id: trayFailureId.current });
-    });
+    const unlisten = listen<{ gameId: string; error: unknown }>("tray-launch-failed", (e) => showTrayFailure(e.payload));
     return () => {
       void unlisten.then((stop) => stop());
     };
-  }, []);
+  }, [showTrayFailure]);
 
   // Выбор другой игры гасит чужую ошибку трея: иначе при возврате к прежней
   // игре она всплыла бы снова, хотя могла давно устареть.
@@ -222,8 +223,12 @@ export default function App() {
       }
       await load();
       setScreen("main");
+      // Запускали из трея, когда окна не было: отказ дождался страницы. После
+      // `load` — она выбирает игру, запущенную последней.
+      const failure = await api.takeTrayFailure().catch(() => null);
+      if (failure) showTrayFailure(failure);
     })();
-  }, [load, showLocalHub]);
+  }, [load, showLocalHub, showTrayFailure]);
 
   // Тумблер «Анимация» читается один раз при запуске: дальше `motion.ts` сам
   // держит актуальное значение и рассылает его подписчикам при переключении
