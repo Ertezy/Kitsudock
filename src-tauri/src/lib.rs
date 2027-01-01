@@ -268,6 +268,8 @@ pub fn run() {
             commands::seen_update,
             commands::set_tray_status,
             commands::take_tray_failure,
+            commands::get_hidden_parts,
+            commands::set_part_hidden,
             commands::get_notes,
             commands::set_note,
             commands::get_wishes,

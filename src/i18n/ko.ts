@@ -284,6 +284,8 @@ export const ko: Dictionary = {
       animationHint: "배경 영상, 이미지의 느린 움직임, 독 아이콘 확대, 톱니바퀴 회전. Windows 설정은 이 앱에 영향을 주지 않습니다.",
       dockCodes: "독에 교환하지 않은 코드 표시",
       dockCodesHint: "게임 아이콘의 숫자는 교환 완료로 표시하지 않은 코드의 수입니다. 하루 안에 만료되는 코드가 있으면 색이 바뀝니다.",
+      parts: "패널 항목",
+      partNote: "메모",
       noGames: "아직 게임이 없습니다",
       noGamesHint: "'게임' 탭에서 추가하면 여기에 배경이 표시됩니다.",
       pickImage: "이미지…",

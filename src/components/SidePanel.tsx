@@ -10,6 +10,7 @@ import EmptyState from "./EmptyState";
 import { codesFor, emptyArt, emptyReason, hubTooOld, linkable, panelIsEmpty, sourceLabel, videosFor } from "../lib/panel";
 import { entryEnded, hubChanged, isEntryAnimation, panelMounted, skeletonShown } from "../lib/panelEntry";
 import { useNow } from "../lib/now";
+import { useHiddenParts } from "../lib/panelParts";
 import { hubFreshness } from "../lib/time";
 import { api } from "../lib/api";
 import { releaseUrl } from "../lib/report";
@@ -48,6 +49,7 @@ export default function SidePanel({ hub, games, onSelect, selectedContentId, sel
   const videoLang = useVideoLanguage();
 
   const nowSec = useNow();
+  const hidden = useHiddenParts();
   const [updateAttempt, setUpdateAttempt] = useState<UpdateAttempt | null>(null);
   const updateAttemptRef = useRef<UpdateAttempt | null>(null);
 
@@ -157,11 +159,11 @@ export default function SidePanel({ hub, games, onSelect, selectedContentId, sel
       <div className="panel-scroll" aria-busy={!loaded}>
         <DailiesRow games={games} nowSec={nowSec} />
         {skeletonShown(loaded, selectedContentId) && <Skeleton />}
-        {hub && <EndingSoon hub={hub} games={games} selectedContentId={selectedContentId} nowSec={nowSec} onSelect={onSelect} />}
-        {hub && <PromoCodes codes={codes} games={hub.games} nowSec={nowSec} />}
-        <Banners banners={banners} nowSec={nowSec} />
-        <Videos videos={videos} nowSec={nowSec} />
-        {selectedId !== null && <GameNote key={selectedId} gameId={selectedId} title={selectedTitle ?? ""} />}
+        {hub && !hidden.has("soon") && <EndingSoon hub={hub} games={games} selectedContentId={selectedContentId} nowSec={nowSec} onSelect={onSelect} />}
+        {hub && !hidden.has("codes") && <PromoCodes codes={codes} games={hub.games} nowSec={nowSec} />}
+        {!hidden.has("banners") && <Banners banners={banners} nowSec={nowSec} />}
+        {!hidden.has("videos") && <Videos videos={videos} nowSec={nowSec} />}
+        {selectedId !== null && !hidden.has("note") && <GameNote key={selectedId} gameId={selectedId} title={selectedTitle ?? ""} />}
         {empty && <EmptyState className="panel-empty" title={emptyTitle} hint={emptyHint} art={emptyArt(reason)} />}
       </div>
 

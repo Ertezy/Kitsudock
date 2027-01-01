@@ -283,6 +283,8 @@ export const ja: Dictionary = {
       animationHint: "背景動画、画像のゆっくりとした動き、ドックのアイコンの拡大、歯車の回転。Windows の設定はこのアプリには影響しません。",
       dockCodes: "ドックに未交換のコードを表示",
       dockCodesHint: "ゲームアイコンの数字は、交換済みにしていないコードの数です。24 時間以内に期限が切れるコードがあると色が変わります。",
+      parts: "パネルの項目",
+      partNote: "メモ",
       noGames: "ゲームがまだありません",
       noGamesHint: "「ゲーム」タブで追加すると、ここに背景が表示されます。",
       pickImage: "画像…",

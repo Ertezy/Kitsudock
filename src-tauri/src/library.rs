@@ -274,6 +274,7 @@ mod tests {
             codes_seen: Default::default(),
             wishes: Vec::new(),
             notes: Default::default(),
+            hidden_parts: Vec::new(),
             last_version: None,
             language: Language::En,
             video_language: VideoLanguage::En,

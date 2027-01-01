@@ -306,6 +306,8 @@ export const en = {
       animationHint: "Background video, slow image movement, dock icon zoom and the gear spinning. The Windows setting doesn't affect the app.",
       dockCodes: "Unredeemed codes in the dock",
       dockCodesHint: "A number on the game icon: how many promo codes you haven't marked as redeemed. It turns the action color when one expires within a day.",
+      parts: "Panel sections",
+      partNote: "Note",
       noGames: "No games yet",
       noGamesHint: "Add them on the Games tab, and their backgrounds will show up here.",
       pickImage: "Image…",

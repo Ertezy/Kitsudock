@@ -451,6 +451,37 @@ pub fn mark_redeemed(list: &mut Vec<String>, key: &str, redeemed: bool) {
     }
 }
 
+/// Раздел боковой панели, который можно убрать совсем (не свернуть — для этого
+/// `Fold`). У ежедневок свой переключатель, рядом с их настройками.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum PanelPart {
+    Soon,
+    Codes,
+    Banners,
+    Videos,
+    Note,
+}
+
+/// Убирает раздел с панели или возвращает его.
+pub fn set_part_hidden(list: &mut Vec<PanelPart>, part: PanelPart, hidden: bool) {
+    list.retain(|p| *p != part);
+    if hidden {
+        list.push(part);
+    }
+}
+
+/// Из файла поштучно: незнакомый раздел (из версии новее) пропускается.
+fn hidden_from(raw: Option<&serde_json::Value>) -> Vec<PanelPart> {
+    let mut list = Vec::new();
+    for value in raw.and_then(|v| v.as_array()).into_iter().flatten() {
+        if let Ok(part) = serde_json::from_value(value.clone()) {
+            set_part_hidden(&mut list, part, true);
+        }
+    }
+    list
+}
+
 /// Самая длинная заметка, в знаках. Столько же пускает поле (`lib/notes.ts`).
 const MAX_NOTE: usize = 2000;
 
@@ -566,6 +597,9 @@ pub struct AppConfig {
     /// Накопленное на крутки; ключ — идентификатор игры дока.
     #[serde(default)]
     pub savings: BTreeMap<String, Saving>,
+    /// Разделы панели, которые человек убрал.
+    #[serde(default)]
+    pub hidden_parts: Vec<PanelPart>,
     /// Заметки к играм; ключ — идентификатор игры дока.
     #[serde(default)]
     pub notes: BTreeMap<String, String>,
@@ -607,6 +641,7 @@ impl Default for AppConfig {
             codes_seen: Default::default(),
             wishes: Vec::new(),
             notes: Default::default(),
+            hidden_parts: Vec::new(),
             last_version: None,
             language: Language::En,
             video_language: VideoLanguage::En,
@@ -703,6 +738,7 @@ pub fn migrate_v1(raw: &serde_json::Value) -> Option<AppConfig> {
         codes_seen: Default::default(),
         wishes: Vec::new(),
         notes: Default::default(),
+        hidden_parts: Vec::new(),
         last_version: None,
         language: Language::En,
         video_language: VideoLanguage::En,
@@ -762,6 +798,7 @@ pub fn migrate_v2(raw: &serde_json::Value) -> Option<AppConfig> {
         codes_seen: Default::default(),
         wishes: Vec::new(),
         notes: Default::default(),
+        hidden_parts: Vec::new(),
         last_version: None,
         language: Language::En,
         video_language: VideoLanguage::En,
@@ -965,6 +1002,7 @@ fn assemble_current(raw: &serde_json::Value, version: u32, games: Vec<Game>) -> 
         // Тот же список отметок, что у кодов: тот же потолок, те же проверки.
         wishes: redeemed_from(raw.get("wishes")),
         notes: notes_from(raw.get("notes")),
+        hidden_parts: hidden_from(raw.get("hiddenParts")),
         last_version: raw.get("lastVersion").and_then(|v| v.as_str()).map(str::to_string),
         redeemed: redeemed_from(raw.get("redeemed")),
         // Блок `look` от прежней настройки цвета намеренно не читается. У тех,
@@ -1231,6 +1269,7 @@ mod tests {
             codes_seen: Default::default(),
             wishes: Vec::new(),
             notes: Default::default(),
+            hidden_parts: Vec::new(),
             last_version: None,
             language: Language::En,
             video_language: VideoLanguage::En,
@@ -1379,6 +1418,7 @@ mod tests {
             codes_seen: Default::default(),
             wishes: Vec::new(),
             notes: Default::default(),
+            hidden_parts: Vec::new(),
             last_version: None,
             language: Language::En,
             video_language: VideoLanguage::En,
@@ -1778,6 +1818,16 @@ mod tests {
         assert!(cfg.notes.is_empty());
         let odd = serde_json::json!({ "version": 3, "notes": { "a": 5, "b": "ок" } });
         assert_eq!(assemble_current(&odd, 3, Vec::new()).notes, BTreeMap::from([("b".to_string(), "ок".to_string())]));
+    }
+
+    #[test]
+    fn hidden_parts_survive_a_reload_and_unknown_ones_are_skipped() {
+        let raw = serde_json::json!({ "version": 3, "hiddenParts": ["videos", "weather", 5, "videos", "note"] });
+        let mut cfg = assemble_current(&raw, 3, Vec::new());
+        assert_eq!(cfg.hidden_parts, [PanelPart::Videos, PanelPart::Note]);
+        assert_eq!(assemble_current(&serde_json::to_value(&cfg).unwrap(), 3, Vec::new()).hidden_parts, cfg.hidden_parts);
+        set_part_hidden(&mut cfg.hidden_parts, PanelPart::Videos, false);
+        assert_eq!(cfg.hidden_parts, [PanelPart::Note]);
     }
 
     #[test]

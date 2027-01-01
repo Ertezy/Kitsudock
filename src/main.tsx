@@ -13,6 +13,7 @@ import { NOTHING_COLLAPSED, asCollapsed, setCollapsedAll } from "./lib/collapse"
 import { asRedeemed, setDockCodes, setRedeemedAll } from "./lib/redeemed";
 import { NO_DAILIES, asDailies, setDailiesAll } from "./lib/dailies";
 import { asCodesSeen, setCodesSeen } from "./lib/newCodes";
+import { asHiddenParts, setHiddenParts } from "./lib/panelParts";
 import { asNotes, setNotesAll } from "./lib/notes";
 import { asWishes, setWishesAll } from "./lib/wishes";
 import { asSavings, setSavingsAll } from "./lib/savings";
@@ -36,7 +37,8 @@ void Promise.all([
   api.getCodesSeen().then(asCodesSeen, () => ({})),
   api.getWishes().then(asWishes, () => []),
   api.getNotes().then(asNotes, () => ({})),
-]).then(([lang, videoLang, collapsed, theme, redeemed, dockCodes, dailies, savings, codesSeen, wishes, notes]) => {
+  api.getHiddenParts().then(asHiddenParts, () => []),
+]).then(([lang, videoLang, collapsed, theme, redeemed, dockCodes, dailies, savings, codesSeen, wishes, notes, hiddenParts]) => {
   setThemeAll(theme);
   startTheme();
   setLanguage(lang);
@@ -49,6 +51,7 @@ void Promise.all([
   setCodesSeen(codesSeen);
   setWishesAll(wishes);
   setNotesAll(notes);
+  setHiddenParts(hiddenParts);
   // Предохранитель снаружи App: упавшая отрисовка не должна оставлять пустое
   // окно — вместо него короткое сообщение и кнопка перезагрузки.
   ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(

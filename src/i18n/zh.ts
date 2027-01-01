@@ -282,6 +282,8 @@ export const zh: Dictionary = {
       animationHint: "背景视频、图片缓慢移动、游戏栏图标放大和齿轮旋转。Windows 的设置不会影响本应用。",
       dockCodes: "在游戏栏显示未兑换的兑换码",
       dockCodesHint: "游戏图标上的数字：还有多少兑换码没有标记为已兑换。如有兑换码将在一天内过期，数字会变色。",
+      parts: "侧边栏栏目",
+      partNote: "备注",
       noGames: "还没有游戏",
       noGamesHint: "在“游戏”页添加后，它们的背景会显示在这里。",
       pickImage: "图片…",

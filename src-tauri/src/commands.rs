@@ -813,6 +813,20 @@ pub async fn set_redeemed(app: AppHandle, key: String, redeemed: bool) -> Result
     })
 }
 
+/// Разделы панели, которые человек убрал.
+#[tauri::command]
+pub async fn get_hidden_parts(app: AppHandle) -> Vec<config::PanelPart> {
+    config::load(&app).hidden_parts
+}
+
+#[tauri::command]
+pub async fn set_part_hidden(app: AppHandle, part: config::PanelPart, hidden: bool) -> Result<(), AppError> {
+    config::update(&app, |cfg| {
+        config::set_part_hidden(&mut cfg.hidden_parts, part, hidden);
+        Ok(())
+    })
+}
+
 /// Заметки к играм.
 #[tauri::command]
 pub async fn get_notes(app: AppHandle) -> std::collections::BTreeMap<String, String> {

@@ -7,6 +7,7 @@ import { currentT, type Lang, type VideoLang } from "../i18n";
 import type { CollapsePart } from "./collapse";
 import type { Tracking } from "./dailies";
 import type { Energy } from "./energy";
+import type { PanelPart } from "./panelParts";
 import type { Saving } from "./savings";
 import type { Mode, Theme } from "./theme";
 
@@ -97,6 +98,9 @@ export const api = {
   setTrayStatus: (plan: [number, string][]) => invoke<void>("set_tray_status", { plan }),
   /** Отказ запуска из трея, случившийся, пока окна не было. */
   takeTrayFailure: () => invoke<{ gameId: string; error: unknown } | null>("take_tray_failure"),
+  /** Убранные разделы панели (`lib/panelParts.ts`). */
+  getHiddenParts: () => invoke<unknown>("get_hidden_parts"),
+  setPartHidden: (part: PanelPart, hidden: boolean) => invoke<void>("set_part_hidden", { part, hidden }),
   /** Заметки к играм (`lib/notes.ts`). */
   getNotes: () => invoke<unknown>("get_notes"),
   setNote: (gameId: string, text: string) => invoke<void>("set_note", { gameId, text }),

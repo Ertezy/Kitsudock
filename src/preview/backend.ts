@@ -148,6 +148,8 @@ const APP_COMMANDS = [
   "seen_update",
   "set_tray_status",
   "take_tray_failure",
+  "get_hidden_parts",
+  "set_part_hidden",
   "get_notes",
   "set_note",
   "get_wishes",
@@ -270,6 +272,7 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
     redeemed: [] as string[],
     wishes: [] as string[],
     notes: {} as Record<string, string>,
+    hiddenParts: [] as string[],
     dockCodes: true,
     dailies: { shown: true, done: {}, weeklyShown: false, weekly: {}, energyShown: false, energy: {}, servers: {} } as Dailies,
     savings: {} as Record<string, Saving>,
@@ -458,6 +461,12 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
     seen_update: () => null,
     set_tray_status: () => null,
     take_tray_failure: () => null,
+    get_hidden_parts: () => clone(state.hiddenParts),
+    set_part_hidden: ({ part, hidden }) => {
+      state.hiddenParts = state.hiddenParts.filter((p) => p !== part);
+      if (hidden) state.hiddenParts.push(String(part));
+      return null;
+    },
     get_notes: () => clone(state.notes),
     set_note: ({ gameId, text }) => {
       if (text === "") delete state.notes[String(gameId)];
