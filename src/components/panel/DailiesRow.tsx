@@ -32,8 +32,9 @@ export default function DailiesRow({ games: all, nowSec }: Props) {
   const reset = Math.min(...games.map((g) => nextReset(nowSec, serverOf(dailies, g.id), g.contentId)));
   const weeklyReset = Math.min(...games.map((g) => nextWeeklyReset(nowSec, serverOf(dailies, g.id), g.contentId)));
 
-  // Короче двух дней — ещё не серия.
-  const inARow = (days: number) => (days >= 2 ? ` · ${t.panel.streak(t.time.days(days))}` : "");
+  // Короче двух дней — ещё не серия. Пробелы неразрывные: в узкой панели серия
+  // переносится на новую строку целиком.
+  const inARow = (days: number) => (days >= 2 ? ` · ${t.panel.streak(t.time.days(days)).replace(/ /g, "\u00a0")}` : "");
   // Общая серия — самая короткая: «все подряд» не длиннее отстающей игры.
   const together = Math.min(...games.map((g) => streakOf(dailies, g, nowSec)));
   const toggle = (g: GameView, kind: "done" | "weekly", done: boolean) => {
