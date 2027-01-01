@@ -2895,6 +2895,9 @@ img.daily-icon { display: block; }
 }
 .calendar-top .settings-back { margin: 0; }
 .calendar-title { margin: 0; font-size: var(--text-xl); font-weight: 600; }
+.calendar-save { margin-left: auto; min-width: 0; display: flex; align-items: center; gap: 12px; }
+.calendar-save .button { flex: none; }
+.calendar-saved { min-width: 0; font-size: var(--text-sm); color: var(--ink-dim); }
 .calendar-empty { margin: auto; }
 .calendar-scroll {
   flex: 1;

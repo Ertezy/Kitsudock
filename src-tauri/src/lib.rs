@@ -289,6 +289,7 @@ pub fn run() {
             commands::set_energy_shown,
             commands::set_daily_server,
             commands::export_settings,
+            commands::save_calendar,
             commands::import_settings,
             commands::get_dock_codes,
             commands::set_dock_codes,

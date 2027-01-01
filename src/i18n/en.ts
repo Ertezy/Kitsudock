@@ -145,6 +145,7 @@ export const en = {
       image: "Image",
       video: "Video",
       settings: "Settings",
+      calendar: "Calendar",
     },
     refuseNonHttps: (url: string) => `This link isn't https, so it won't open: ${url}`,
     // Столбик официальных соцсетей у правого края: подпись группы для диктора
@@ -193,6 +194,7 @@ export const en = {
     openFolderFailed: (d?: string) => (d ? `Couldn't open the folder: ${d}` : "Couldn't open the folder"),
     screenshotsMissing: (_d?: string) => "No screenshots folder yet. Take a screenshot in the game first.",
     configSaveFailed: (d?: string) => (d ? `Couldn't save the settings: ${d}` : "Couldn't save the settings"),
+    calendarSaveFailed: (d?: string) => (d ? `Couldn't save the calendar: ${d}` : "Couldn't save the calendar"),
     settingsFileBad: (_d?: string) => "This file isn't Kitsudock settings, or it's damaged. Your settings haven't changed.",
     settingsFileNewer: (_d?: string) => "This file was saved by a newer version of Kitsudock. Update the app and try again.",
     autostartFailed: (d?: string) => (d ? `Couldn't change autostart: ${d}` : "Couldn't change autostart"),
@@ -225,6 +227,12 @@ export const en = {
     emptyHint: "Codes appear here for the games in your dock that we have data for.",
   },
   calendar: {
+    saveFile: "Save for my calendar",
+    saveAll: "Saves every banner here as a file for Google Calendar, Outlook or your phone. Star the banners you want to save only those.",
+    saveStarred: "Saves the starred banners as a file for Google Calendar, Outlook or your phone.",
+    saved: "Saved. Open the file in your calendar.",
+    starts: (who: string) => `${who}: banner starts`,
+    ends: (who: string) => `${who}: banner ends`,
     wish: (name: string) => `Waiting for ${name}`,
     title: "Banner calendar",
     today: "Today",

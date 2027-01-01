@@ -776,6 +776,12 @@ pub async fn export_settings(app: AppHandle, path: String) -> Result<(), AppErro
     crate::transfer::export_to(std::path::Path::new(&path), &config::load(&app))
 }
 
+/// Сохранить баннеры файлом календаря, который человек выбрал в окне Windows.
+#[tauri::command]
+pub async fn save_calendar(path: String, text: String) -> Result<(), AppError> {
+    crate::transfer::save_calendar(std::path::Path::new(&path), &text)
+}
+
 /// Заменить настройки теми, что в файле. Прежние остаются копией рядом с
 /// конфигом. Игры, чьих файлов по записанным путям нет, — другой компьютер или
 /// другой диск, — сразу ищутся среди установленных.

@@ -133,6 +133,7 @@ export const ko: Dictionary = {
       image: "이미지",
       video: "영상",
       settings: "설정",
+      calendar: "캘린더",
     },
     refuseNonHttps: (url: string) => `https 링크가 아니라서 열지 않습니다: ${url}`,
     socials: {
@@ -176,6 +177,7 @@ export const ko: Dictionary = {
     openFolderFailed: (d?: string) => (d ? `폴더를 열지 못했습니다: ${d}` : "폴더를 열지 못했습니다"),
     screenshotsMissing: (_d?: string) => "스크린샷 폴더가 아직 없습니다. 먼저 게임에서 스크린샷을 찍어 주세요.",
     configSaveFailed: (d?: string) => (d ? `설정을 저장하지 못했습니다: ${d}` : "설정을 저장하지 못했습니다"),
+    calendarSaveFailed: (d?: string) => (d ? `캘린더를 저장하지 못했습니다: ${d}` : "캘린더를 저장하지 못했습니다"),
     settingsFileBad: (_d?: string) => "Kitsudock 설정 파일이 아니거나 파일이 손상되었습니다. 현재 설정은 바뀌지 않았습니다.",
     settingsFileNewer: (_d?: string) => "더 새로운 버전의 Kitsudock에서 저장한 파일입니다. 앱을 업데이트한 뒤 다시 시도하세요.",
     autostartFailed: (d?: string) => (d ? `자동 실행 설정을 바꾸지 못했습니다: ${d}` : "자동 실행 설정을 바꾸지 못했습니다"),
@@ -204,6 +206,12 @@ export const ko: Dictionary = {
     emptyHint: "독에 있는 게임 중 데이터가 있는 게임의 코드가 여기에 표시됩니다.",
   },
   calendar: {
+    saveFile: "내 캘린더로 저장",
+    saveAll: "여기 있는 모든 배너를 Google 캘린더, Outlook 또는 휴대폰에서 열 수 있는 파일로 저장합니다. 별표를 표시하면 그 배너만 저장합니다.",
+    saveStarred: "별표 표시한 배너를 Google 캘린더, Outlook 또는 휴대폰에서 열 수 있는 파일로 저장합니다.",
+    saved: "저장했습니다. 캘린더에서 파일을 여세요.",
+    starts: (who: string) => `${who}: 배너 시작`,
+    ends: (who: string) => `${who}: 배너 종료`,
     wish: (name: string) => `기다리는 캐릭터: ${name}`,
     title: "배너 일정",
     today: "오늘",

@@ -24,6 +24,7 @@ pub mod code {
     pub const OPEN_FOLDER_FAILED: &str = "openFolderFailed";
     pub const SCREENSHOTS_MISSING: &str = "screenshotsMissing";
     pub const CONFIG_SAVE_FAILED: &str = "configSaveFailed";
+    pub const CALENDAR_SAVE_FAILED: &str = "calendarSaveFailed";
     // Загрузка настроек из файла (`transfer`).
     pub const SETTINGS_FILE_BAD: &str = "settingsFileBad";
     pub const SETTINGS_FILE_NEWER: &str = "settingsFileNewer";

@@ -132,6 +132,7 @@ export const ja: Dictionary = {
       image: "画像",
       video: "動画",
       settings: "設定",
+      calendar: "カレンダー",
     },
     refuseNonHttps: (url: string) => `https ではないリンクなので開きません：${url}`,
     socials: {
@@ -175,6 +176,7 @@ export const ja: Dictionary = {
     openFolderFailed: (d?: string) => (d ? `フォルダーを開けませんでした：${d}` : "フォルダーを開けませんでした"),
     screenshotsMissing: (_d?: string) => "スクリーンショットのフォルダーがまだありません。先にゲーム内で撮影してください。",
     configSaveFailed: (d?: string) => (d ? `設定を保存できませんでした：${d}` : "設定を保存できませんでした"),
+    calendarSaveFailed: (d?: string) => (d ? `カレンダーを保存できませんでした：${d}` : "カレンダーを保存できませんでした"),
     settingsFileBad: (_d?: string) => "Kitsudock の設定ファイルではないか、ファイルが壊れています。現在の設定は変わっていません。",
     settingsFileNewer: (_d?: string) => "このファイルは新しいバージョンの Kitsudock で保存されています。アプリを更新してからお試しください。",
     autostartFailed: (d?: string) => (d ? `自動起動を変更できませんでした：${d}` : "自動起動を変更できませんでした"),
@@ -203,6 +205,12 @@ export const ja: Dictionary = {
     emptyHint: "ドックにあるゲームのうち、データのあるもののコードがここに表示されます。",
   },
   calendar: {
+    saveFile: "自分のカレンダーへ",
+    saveAll: "ここにあるすべてのガチャを、Google カレンダー、Outlook、スマートフォンで開けるファイルに保存します。星を付けると、そのガチャだけを保存します。",
+    saveStarred: "星を付けたガチャを、Google カレンダー、Outlook、スマートフォンで開けるファイルに保存します。",
+    saved: "保存しました。カレンダーでファイルを開いてください。",
+    starts: (who: string) => `${who}：ガチャ開始`,
+    ends: (who: string) => `${who}：ガチャ終了`,
     wish: (name: string) => `待っている：${name}`,
     title: "ガチャカレンダー",
     today: "今日",

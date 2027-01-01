@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import EmptyState from "../components/EmptyState";
 import { calendarOf } from "../lib/calendar";
+import { bannersToSave, icsOf } from "../lib/ics";
 import { tintOf } from "../lib/gradient";
 import { settingsAction } from "../lib/keys";
 import { useNow } from "../lib/now";
@@ -10,6 +11,7 @@ import { missingToPity, pityOf, pullCost, pullsAt, useSavings } from "../lib/sav
 import { markWish, useWishes, wishKey } from "../lib/wishes";
 import { api } from "../lib/api";
 import { useLang, useT } from "../i18n";
+import { errorText } from "../i18n/errors";
 import { dayMonth } from "../i18n/format";
 import type { GameView, HubData } from "../types";
 import SavingForm from "./SavingForm";
@@ -43,6 +45,20 @@ export default function Calendar({ hub, games, onClose, onPick }: Props) {
   const [editing, setEditing] = useState<string | null>(null);
   const { rows, ticks, now } = calendarOf(hub, games, nowSec);
   const stale = hub !== null && hubTooOld(hub, nowSec);
+  const picked = bannersToSave(rows, wishes);
+  /** Чем кончилось сохранение файла календаря. */
+  const [saved, setSaved] = useState("");
+  const saveFile = async () => {
+    setSaved("");
+    try {
+      const path = await api.pickCalendarTarget();
+      if (path === null) return;
+      await api.saveCalendar(path, icsOf(picked, t.calendar, nowSec));
+      setSaved(t.calendar.saved);
+    } catch (e) {
+      setSaved(errorText(t, e));
+    }
+  };
 
   // Форма закрылась — фокус возвращается на кнопку, которой её открыли.
   const closeForm = (gameId: string) => {
@@ -71,6 +87,19 @@ export default function Calendar({ hub, games, onClose, onPick }: Props) {
           {t.settings.back}
         </button>
         <h1 className="calendar-title">{t.calendar.title}</h1>
+        {rows.length > 0 && (
+          <div className="calendar-save">
+            <span className="calendar-saved" role="status">{saved}</span>
+            <button
+              type="button"
+              className="button"
+              title={picked.length < rows.flatMap((r) => r.bars).length ? t.calendar.saveStarred : t.calendar.saveAll}
+              onClick={() => void saveFile()}
+            >
+              {t.calendar.saveFile}
+            </button>
+          </div>
+        )}
       </header>
 
       {rows.length === 0 ? (

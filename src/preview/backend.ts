@@ -169,6 +169,7 @@ const APP_COMMANDS = [
   "set_energy_shown",
   "set_daily_server",
   "export_settings",
+  "save_calendar",
   "import_settings",
   "get_dock_codes",
   "set_dock_codes",
@@ -529,6 +530,7 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
       return null;
     },
     export_settings: () => null,
+    save_calendar: () => null,
     import_settings: () => null,
     get_dock_codes: () => state.dockCodes,
     set_dock_codes: ({ enabled }) => {

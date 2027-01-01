@@ -130,6 +130,7 @@ export const api = {
 
   /** Сохранить настройки в файл. */
   exportSettings: (path: string) => invoke<void>("export_settings", { path }),
+  saveCalendar: (path: string, text: string) => invoke<void>("save_calendar", { path, text }),
   /** Заменить настройки теми, что в файле; после этого страницу перезагружают. */
   importSettings: (path: string) => invoke<void>("import_settings", { path }),
   getDockCodes: () => invoke<boolean>("get_dock_codes"),
@@ -184,6 +185,10 @@ export const api = {
   /** Куда сохранить настройки. `null` — человек отменил. */
   pickSettingsTarget: () =>
     save({ defaultPath: "kitsudock-settings.json", filters: [{ name: currentT().main.filters.settings, extensions: ["json"] }] }),
+
+  /** Куда сохранить баннеры файлом календаря. `null` — человек отменил. */
+  pickCalendarTarget: () =>
+    save({ defaultPath: "kitsudock-banners.ics", filters: [{ name: currentT().main.filters.calendar, extensions: ["ics"] }] }),
 
   /** Файл с сохранёнными настройками. `null` — человек отменил. */
   pickSettingsFile: async () => {

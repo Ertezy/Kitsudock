@@ -132,6 +132,7 @@ export const zh: Dictionary = {
       image: "图片",
       video: "视频",
       settings: "设置",
+      calendar: "日历",
     },
     refuseNonHttps: (url: string) => `此链接不是 https，因此不会打开：${url}`,
     socials: {
@@ -174,6 +175,7 @@ export const zh: Dictionary = {
     openFolderFailed: (d?: string) => (d ? `无法打开文件夹：${d}` : "无法打开文件夹"),
     screenshotsMissing: (_d?: string) => "还没有截图文件夹。请先在游戏中截图。",
     configSaveFailed: (d?: string) => (d ? `无法保存设置：${d}` : "无法保存设置"),
+    calendarSaveFailed: (d?: string) => (d ? `无法保存日历：${d}` : "无法保存日历"),
     settingsFileBad: (_d?: string) => "这不是 Kitsudock 的设置文件，或文件已损坏。您的设置没有改变。",
     settingsFileNewer: (_d?: string) => "此文件由更新版本的 Kitsudock 保存。请更新应用后重试。",
     autostartFailed: (d?: string) => (d ? `无法更改开机自启动：${d}` : "无法更改开机自启动"),
@@ -202,6 +204,12 @@ export const zh: Dictionary = {
     emptyHint: "启动栏中有数据的游戏，其兑换码会显示在这里。",
   },
   calendar: {
+    saveFile: "保存到我的日历",
+    saveAll: "将此处所有卡池保存为文件，可在 Google 日历、Outlook 或手机中打开。为想要的卡池加星标，即可只保存这些。",
+    saveStarred: "将加星标的卡池保存为文件，可在 Google 日历、Outlook 或手机中打开。",
+    saved: "已保存。请在您的日历中打开该文件。",
+    starts: (who: string) => `${who}：卡池开始`,
+    ends: (who: string) => `${who}：卡池结束`,
     wish: (name: string) => `期待：${name}`,
     title: "卡池日历",
     today: "今天",

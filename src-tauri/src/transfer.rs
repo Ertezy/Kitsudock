@@ -23,6 +23,18 @@ pub fn export_to(path: &Path, cfg: &AppConfig) -> Result<(), AppError> {
     fs::write(path, json).map_err(|e| failed(format!("{}: {e}", path.display())))
 }
 
+/// Записывает баннеры файлом календаря. Содержимое собирает страница, поэтому
+/// писать сюда можно только календарь и только под его именем: иначе этой дорогой
+/// на диск лёг бы любой файл.
+pub fn save_calendar(path: &Path, text: &str) -> Result<(), AppError> {
+    let failed = |e: String| AppError::with(code::CALENDAR_SAVE_FAILED, e);
+    let named = path.extension().is_some_and(|e| e.eq_ignore_ascii_case("ics"));
+    if !named || !text.starts_with("BEGIN:VCALENDAR\r\n") || text.len() as u64 > MAX_FILE {
+        return Err(failed(path.display().to_string()));
+    }
+    fs::write(path, text).map_err(|e| failed(format!("{}: {e}", path.display())))
+}
+
 /// Читает и проверяет файл настроек. Свои настройки при этом не тронуты:
 /// негодный файл — ошибка, а не настройки «с чистого листа».
 pub fn read_from(path: &Path) -> Result<AppConfig, AppError> {
@@ -107,6 +119,21 @@ mod tests {
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    #[test]
+    fn only_a_calendar_is_saved_and_only_under_its_name() {
+        let dir = temp("calendar");
+        let text = "BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n";
+        for name in ["run.bat", "config.json", "noext", "a.ics.exe"] {
+            assert_eq!(save_calendar(&dir.join(name), text).unwrap_err().code, code::CALENDAR_SAVE_FAILED);
+            assert!(!dir.join(name).exists());
+        }
+        assert!(save_calendar(&dir.join("bad.ics"), "@echo off").is_err());
+        let good = dir.join("banners.ICS");
+        save_calendar(&good, text).unwrap();
+        assert_eq!(fs::read_to_string(&good).unwrap(), text);
+        let _ = fs::remove_dir_all(&dir);
     }
 
     fn sample() -> AppConfig {
