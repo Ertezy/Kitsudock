@@ -6,7 +6,7 @@ import { tintOf } from "../lib/gradient";
 import { settingsAction } from "../lib/keys";
 import { useNow } from "../lib/now";
 import { hubTooOld, plainSpaces } from "../lib/panel";
-import { pullCost, pullsAt, useSavings } from "../lib/savings";
+import { missingToPity, pityOf, pullCost, pullsAt, useSavings } from "../lib/savings";
 import { useLang, useT } from "../i18n";
 import { dayMonth } from "../i18n/format";
 import type { GameView, HubData } from "../types";
@@ -91,6 +91,13 @@ export default function Calendar({ hub, games, onClose, onPick }: Props) {
               const cost = pullCost(game.contentId);
               const saving = savings[game.id];
               const pulls = (at: number) => (cost !== null && saving ? t.calendar.pulls(pullsAt(saving, cost, at)) : null);
+              const guarantee = pityOf(game.contentId);
+              // Хватит ли к этому дню до гаранта.
+              const toPity = (at: number) => {
+                if (cost === null || !saving || !guarantee) return null;
+                const missing = missingToPity(pullsAt(saving, cost, at), saving.pity, guarantee.pulls);
+                return missing === 0 ? t.calendar.pityReached : t.calendar.pityMissing(missing);
+              };
               return (
                 <section className="calendar-row" key={game.id} aria-label={game.title}>
                   <div className="calendar-game">
@@ -123,7 +130,9 @@ export default function Calendar({ hub, games, onClose, onPick }: Props) {
                     {bars.map(({ key, banner, from, to, lane, state, cutStart, cutEnd }) => {
                       const name = plainSpaces(banner.featured.join(" · ") || banner.title);
                       const upcoming = state === "upcoming";
-                      const have = pulls(upcoming ? banner.startsAt : banner.endsAt);
+                      const when = upcoming ? banner.startsAt : banner.endsAt;
+                      const have = pulls(when);
+                      const pity = toPity(when);
                       const dates = `${dayMonth(lang, banner.startsAt)} – ${dayMonth(lang, banner.endsAt)}`;
                       return (
                         <button
@@ -131,14 +140,15 @@ export default function Calendar({ hub, games, onClose, onPick }: Props) {
                           type="button"
                           className={`calendar-bar is-${state}${cutStart ? " cut-start" : ""}${cutEnd ? " cut-end" : ""}`}
                           style={{ "--at": from, "--span": to - from, "--lane": lane } as React.CSSProperties}
-                          title={[name, plainSpaces(banner.title), dates, have && (upcoming ? t.calendar.pullsByStart(have) : t.calendar.pullsByEnd(have))].filter(Boolean).join("\n")}
-                          aria-label={[name, dates, have].filter(Boolean).join(", ")}
+                          title={[name, plainSpaces(banner.title), dates, have && (upcoming ? t.calendar.pullsByStart(have) : t.calendar.pullsByEnd(have)), pity].filter(Boolean).join("\n")}
+                          aria-label={[name, dates, have, pity].filter(Boolean).join(", ")}
                           onClick={() => onPick(game.id)}
                         >
                           <span className="calendar-who">{name}</span>
                           <span className="calendar-when">
                             {upcoming ? t.calendar.from(dayMonth(lang, banner.startsAt)) : t.calendar.until(dayMonth(lang, banner.endsAt))}
                             {have && ` · ${have}`}
+                            {pity && ` · ${pity}`}
                           </span>
                         </button>
                       );

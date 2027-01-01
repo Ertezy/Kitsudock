@@ -195,6 +195,8 @@ export const ja: Dictionary = {
     countPulls: "回数を計算",
     pullsByStart: (p: string) => `開始時 ${p}`,
     pullsByEnd: (p: string) => `終了時 ${p}`,
+    pityReached: "天井 ✓",
+    pityMissing: (n: number) => `天井まであと ${n} 回`,
     saving: {
       currency: "ガチャ用の石",
       tickets: "チケット",
@@ -202,6 +204,8 @@ export const ja: Dictionary = {
       save: "保存",
       clear: "消去",
       hint: (cost: number) => `石 ${cost} 個 = 1 回。予測は毎日の獲得量だけを加算し、イベント報酬は含みません。`,
+      pity: (rank: string) => `前回の ${rank} からの回数`,
+      pityHint: (n: number, rank: string) => `天井は ${rank} が ${n} 回連続で出なかった場合で、ピックアップキャラを保証するものではありません。`,
     },
   },
   settings: {

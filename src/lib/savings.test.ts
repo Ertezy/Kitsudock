@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { asSavings, currencyAt, digits, forField, pullCost, pullsAt, saveSaving, savingsNow, setSavingsAll, type Saving } from "./savings";
+import { asSavings, currencyAt, digits, forField, missingToPity, pityOf, pullCost, pullsAt, saveSaving, savingsNow, setSavingsAll, type Saving } from "./savings";
 
 const DAY = 86400;
-const saving = (over: Partial<Saving> = {}): Saving => ({ currency: 1600, tickets: 5, perDay: 60, at: 1000, ...over });
+const saving = (over: Partial<Saving> = {}): Saving => ({ currency: 1600, tickets: 5, perDay: 60, pity: 0, at: 1000, ...over });
 
 beforeEach(() => setSavingsAll({}));
 
@@ -36,6 +36,22 @@ describe("прогноз круток", () => {
   it("накопленное больше поля не превращается в вдесятеро меньшее", () => {
     expect(forField(10_000_050)).toBe("9999999");
     expect(forField(1600)).toBe("1600");
+  });
+
+  it("до гаранта: счёт вычитается, хватает — ноль, просроченный счёт — ещё одна крутка", () => {
+    expect(missingToPity(20, 30, 90)).toBe(40);
+    expect(missingToPity(60, 30, 90)).toBe(0);
+    expect(missingToPity(0, 95, 90)).toBe(1);
+    expect(missingToPity(1, 95, 90)).toBe(0);
+  });
+
+  it("гарант известен у тех же игр, что и цена крутки", () => {
+    for (const id of ["genshin", "hsr", "zzz", "wuthering", "endfield", "dota", null]) expect(pityOf(id) === null, String(id)).toBe(pullCost(id) === null);
+  });
+
+  it("у записи прежней версии счёта гаранта нет — он ноль", () => {
+    const { pity: _none, ...old } = saving();
+    expect(asSavings({ hsr: old })).toEqual({ hsr: saving() });
   });
 
   it("чужой ответ моста не роняет страницу", () => {

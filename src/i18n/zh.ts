@@ -194,6 +194,8 @@ export const zh: Dictionary = {
     countPulls: "计算抽数",
     pullsByStart: (p: string) => `开始时${p}`,
     pullsByEnd: (p: string) => `结束时${p}`,
+    pityReached: "保底 ✓",
+    pityMissing: (n: number) => `距保底还差 ${n} 抽`,
     saving: {
       currency: "抽卡货币",
       tickets: "抽卡券",
@@ -201,6 +203,8 @@ export const zh: Dictionary = {
       save: "保存",
       clear: "清除",
       hint: (cost: number) => `${cost} 货币 = 1 抽。预测会加上每日收入，不包含活动奖励。`,
+      pity: (rank: string) => `距上次 ${rank} 已抽`,
+      pityHint: (n: number, rank: string) => `保底：连续 ${n} 抽未出 ${rank} 后必出；不保证是卡池角色。`,
     },
   },
   settings: {

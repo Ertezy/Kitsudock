@@ -196,6 +196,8 @@ export const ko: Dictionary = {
     countPulls: "뽑기 횟수 계산",
     pullsByStart: (p: string) => `시작 시 ${p}`,
     pullsByEnd: (p: string) => `종료 시 ${p}`,
+    pityReached: "천장 ✓",
+    pityMissing: (n: number) => `천장까지 ${n}회`,
     saving: {
       currency: "뽑기 재화",
       tickets: "티켓",
@@ -203,6 +205,8 @@ export const ko: Dictionary = {
       save: "저장",
       clear: "지우기",
       hint: (cost: number) => `재화 ${cost}개 = 뽑기 1회. 예측에는 하루 획득량만 더해지며 이벤트 보상은 포함되지 않습니다.`,
+      pity: (rank: string) => `마지막 ${rank} 이후 뽑기`,
+      pityHint: (n: number, rank: string) => `천장은 ${rank} 없이 ${n}회 연속 뽑기이며, 픽업 캐릭터를 보장하지는 않습니다.`,
     },
   },
   settings: {

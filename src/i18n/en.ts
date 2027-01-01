@@ -217,6 +217,8 @@ export const en = {
     countPulls: "Count my pulls",
     pullsByStart: (p: string) => `${p} by the start`,
     pullsByEnd: (p: string) => `${p} by the end`,
+    pityReached: "pity ✓",
+    pityMissing: (n: number) => `${n} short of pity`,
     saving: {
       currency: "Pull currency",
       tickets: "Tickets",
@@ -224,6 +226,8 @@ export const en = {
       save: "Save",
       clear: "Clear",
       hint: (cost: number) => `${cost} currency = 1 pull. The forecast adds the daily amount and knows nothing about event rewards.`,
+      pity: (rank: string) => `Pulls since last ${rank}`,
+      pityHint: (n: number, rank: string) => `The guarantee is ${n} pulls in a row without ${rank}; it does not promise the featured character.`,
     },
   },
   settings: {

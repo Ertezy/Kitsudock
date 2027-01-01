@@ -13,6 +13,16 @@ const COST: Record<string, number> = { genshin: 160, hsr: 160, zzz: 160, wutheri
  *  дают в Endfield, надёжно не известно, и число там вписывает сам человек. */
 const DAILY_REWARD: Record<string, number> = { genshin: 60, hsr: 60, zzz: 60, wuthering: 60 };
 
+/** Через сколько круток подряд без самой редкой награды она выпадет наверняка, и
+ *  как её ранг зовут в игре. Персонажа баннера это не обещает. */
+const PITY: Record<string, { pulls: number; rank: string }> = {
+  genshin: { pulls: 90, rank: "5★" },
+  hsr: { pulls: 90, rank: "5★" },
+  zzz: { pulls: 90, rank: "S" },
+  wuthering: { pulls: 80, rank: "5★" },
+  endfield: { pulls: 80, rank: "6★" },
+};
+
 /** Больше в поле не ввести: семь цифр хватает с запасом. */
 export const MAX_DIGITS = 7;
 
@@ -21,6 +31,8 @@ export interface Saving {
   currency: number;
   tickets: number;
   perDay: number;
+  /** Круток с последнего выпавшего гаранта. */
+  pity: number;
   /** Когда вписано, unix-секунды. */
   at: number;
 }
@@ -32,6 +44,16 @@ export function pullCost(contentId: string | null): number | null {
   return contentId === null ? null : (COST[contentId] ?? null);
 }
 
+export function pityOf(contentId: string | null): { pulls: number; rank: string } | null {
+  return contentId === null ? null : (PITY[contentId] ?? null);
+}
+
+/** Сколько круток не хватает до гаранта; 0 — накопленного достаточно. Гарант
+ *  уже должен был выпасть, а счёт не сброшен — значит, осталась одна. */
+export function missingToPity(pulls: number, pity: number, hard: number): number {
+  return Math.max(0, Math.max(1, hard - pity) - pulls);
+}
+
 export function dailyReward(contentId: string | null): number {
   return contentId === null ? 0 : (DAILY_REWARD[contentId] ?? 0);
 }
@@ -41,10 +63,12 @@ export function asSavings(raw: unknown): Savings {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return {};
   const whole = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0;
   return Object.fromEntries(
-    Object.entries(raw).filter((e): e is [string, Saving] => {
-      const s = (e[1] ?? {}) as Partial<Saving>;
-      return whole(s.currency) && whole(s.tickets) && whole(s.perDay) && whole(s.at);
-    }),
+    Object.entries(raw)
+      .filter((e): e is [string, Saving] => {
+        const s = (e[1] ?? {}) as Partial<Saving>;
+        return whole(s.currency) && whole(s.tickets) && whole(s.perDay) && whole(s.at);
+      })
+      .map(([id, s]) => [id, { ...s, pity: whole(s.pity) ? s.pity : 0 }]),
   );
 }
 

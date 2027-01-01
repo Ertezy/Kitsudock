@@ -227,6 +227,8 @@ export const ru: Dictionary = {
     countPulls: "Посчитать крутки",
     pullsByStart: (p: string) => `${p} к началу`,
     pullsByEnd: (p: string) => `${p} к концу`,
+    pityReached: "гарант ✓",
+    pityMissing: (n: number) => `до гаранта ещё ${n}`,
     saving: {
       currency: "Валюта для круток",
       tickets: "Билеты",
@@ -234,6 +236,8 @@ export const ru: Dictionary = {
       save: "Сохранить",
       clear: "Убрать",
       hint: (cost: number) => `${cost} валюты = 1 крутка. Прогноз прибавляет доход за каждый день и не знает о наградах за события.`,
+      pity: (rank: string) => `Круток с последней ${rank}`,
+      pityHint: (n: number, rank: string) => `Гарант — ${n} круток подряд без ${rank}; персонажа баннера он не обещает.`,
     },
   },
   settings: {

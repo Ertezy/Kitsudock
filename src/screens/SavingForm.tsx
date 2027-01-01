@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api } from "../lib/api";
-import { currencyAt, dailyReward, digits, forField, saveSaving, type Saving } from "../lib/savings";
+import { currencyAt, dailyReward, digits, forField, pityOf, saveSaving, type Saving } from "../lib/savings";
 import { useT } from "../i18n";
 import { errorText } from "../i18n/errors";
 import type { GameView } from "../types";
@@ -24,6 +24,8 @@ export default function SavingForm({ game, cost, saved, onDone }: Props) {
   const [currency, setCurrency] = useState(() => (saved ? forField(currencyAt(saved, nowSec())) : ""));
   const [tickets, setTickets] = useState(() => (saved ? forField(saved.tickets) : ""));
   const [perDay, setPerDay] = useState(() => forField(saved ? saved.perDay : dailyReward(game.contentId)));
+  const [pity, setPity] = useState(() => (saved?.pity ? forField(saved.pity) : ""));
+  const guarantee = pityOf(game.contentId);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const first = useRef<HTMLInputElement>(null);
@@ -45,7 +47,7 @@ export default function SavingForm({ game, cost, saved, onDone }: Props) {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const number = (text: string) => Number(digits(text));
-    void put({ currency: number(currency), tickets: number(tickets), perDay: number(perDay), at: nowSec() });
+    void put({ currency: number(currency), tickets: number(tickets), perDay: number(perDay), pity: number(pity), at: nowSec() });
   };
 
   // Пока число набирается через иероглифический ввод, текст не трогаем: замена
@@ -71,6 +73,7 @@ export default function SavingForm({ game, cost, saved, onDone }: Props) {
       {field(texts.currency, currency, setCurrency, first)}
       {field(texts.tickets, tickets, setTickets)}
       {field(texts.perDay, perDay, setPerDay)}
+      {guarantee && field(texts.pity(guarantee.rank), pity, setPity)}
       <button type="submit" className="button accent" disabled={busy}>
         {texts.save}
       </button>
@@ -79,7 +82,7 @@ export default function SavingForm({ game, cost, saved, onDone }: Props) {
           {texts.clear}
         </button>
       )}
-      <p className="saving-hint">{error || texts.hint(cost)}</p>
+      <p className="saving-hint">{error || `${texts.hint(cost)}${guarantee ? ` ${texts.pityHint(guarantee.pulls, guarantee.rank)}` : ""}`}</p>
     </form>
   );
 }

@@ -371,6 +371,9 @@ pub struct Saving {
     pub tickets: u32,
     /// Сколько валюты прибавляется за день.
     pub per_day: u32,
+    /// Круток с последнего выпавшего гаранта; в прежних записях поля нет.
+    #[serde(default)]
+    pub pity: u32,
     /// Когда вписано, unix-секунды: от этого дня считается прибавка.
     pub at: i64,
 }
@@ -1626,7 +1629,7 @@ mod tests {
     fn savings_survive_a_reload_and_odd_or_orphaned_entries_go() {
         let read = |raw: serde_json::Value| assemble_current(&raw, 3, Vec::new()).savings;
         assert!(read(serde_json::json!({ "version": 3, "savings": [1] })).is_empty());
-        let hsr = Saving { currency: 3200, tickets: 7, per_day: 60, at: 100 };
+        let hsr = Saving { currency: 3200, tickets: 7, per_day: 60, pity: 0, at: 100 };
         let kept = read(serde_json::json!({ "version": 3, "savings": {
             "hsr": { "currency": 3200, "tickets": 7, "perDay": 60, "at": 100 },
             "zzz": { "currency": -5, "tickets": 0, "perDay": 0, "at": 100 },
@@ -1636,6 +1639,8 @@ mod tests {
 
         let mut cfg = AppConfig { savings: kept, games: vec![Game::manual("zzz".into(), "ZZZ".into())], ..AppConfig::default() };
         assert_eq!(read(serde_json::to_value(&cfg).unwrap()), cfg.savings);
+        cfg.savings.insert("zzz".into(), Saving { pity: 40, ..hsr });
+        assert_eq!(read(serde_json::to_value(&cfg).unwrap())["zzz"].pity, 40);
         // Игры `hsr` в списке нет — её запись уходит при первой же правке.
         set_saving(&mut cfg, "zzz".into(), Some(hsr));
         assert_eq!(cfg.savings.keys().collect::<Vec<_>>(), ["zzz"]);
