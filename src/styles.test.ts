@@ -125,11 +125,11 @@ const TIME = /(?<![\w-])[-+]?\d*\.?\d+m?s(?![\w-])/i;
 const CURVE = /cubic-bezier\(|steps\(|linear\(|(?<![\w-])(ease|ease-in|ease-out|ease-in-out|linear|step-start|step-end)(?![\w-])/i;
 /**
  * Своя кривая — у фонового дрейфа арта, который не появление и не нажатие, и
- * только в его собственной анимации: он плавно разворачивается у краёв
- * (`ease-in-out`). Больше ни у кого, и в шкалу `--ease-…` эта кривая не входит.
+ * только в его собственной анимации: он идёт мелкими шагами (`steps`), чтобы не
+ * перерисовывать сцену с частотой монитора. Больше ни у кого, и в шкалу `--ease-…` эта кривая не входит.
  * Пружина стрелки часиков сроков — переменная шкалы `--ease-clock`.
  */
-const OWN_CURVE: Record<string, string> = { "art-drift": "ease-in-out" };
+const OWN_CURVE: Record<string, string> = { "art-drift": "steps(" };
 
 /**
  * Значение без имён переменных, но с их запасными значениями: `var(--move, 0.2s)`
@@ -162,7 +162,7 @@ function durationProblems(decls: Decl[]): string[] {
   return bad;
 }
 
-/** Кривые только из шкалы; `ease-in-out` — только у дрейфа арта. */
+/** Кривые только из шкалы; шаги — только у дрейфа арта. */
 function curveProblems(decls: Decl[]): string[] {
   const bad: string[] = [];
   for (const d of decls) {
@@ -825,7 +825,7 @@ describe("тумблер «Анимация» выключает всё движ
       expect(motionOffProblems(without(kill, to)), member).toEqual([`${member}: не отменена при выключенном тумблере «Анимация»`]);
     }
     // Отмена, перекрытая позже, — не отмена.
-    const later = ':root[data-motion="off"] .art-photo { animation: art-drift var(--move-ambient) ease-in-out infinite alternate; }';
+    const later = ':root[data-motion="off"] .art-photo { animation: art-drift var(--move-ambient) steps(800) infinite alternate; }';
     expect(motionOffProblems(parse(`${rawCss}\n${later}`))).toEqual([".art-photo: не отменена при выключенном тумблере «Анимация»"]);
     const shown = ':root[data-motion="off"] .play-sheen { display: block; }';
     expect(motionOffProblems(parse(`${rawCss}\n${shown}`))).toEqual([".play-sheen::before: не отменена при выключенном тумблере «Анимация»"]);
@@ -971,12 +971,12 @@ describe("сторож ловит нарушения", () => {
   });
 
   it("отрицательное время внутри сокращения не проходит, а цифра в имени кадров — не время", () => {
-    expect(durationProblems(css(".x { animation: art-drift var(--move-ambient) ease-in-out infinite alternate -3s; }"))).toHaveLength(1);
+    expect(durationProblems(css(".x { animation: art-drift var(--move-ambient) steps(800) infinite alternate -3s; }"))).toHaveLength(1);
     expect(durationProblems(css(".x { transition: opacity var(--move) var(--ease-out) -0.1s; }"))).toHaveLength(1);
     expect(durationProblems(css(".x { animation: spin var(--move) var(--ease-out) calc(-3s); }"))).toHaveLength(1);
     expect(durationProblems(css(".x { animation: spin var(--move) var(--ease-out) +3s; }"))).toHaveLength(1);
     expect(durationProblems(css(".x { animation: fade-3s var(--move) var(--ease-out); }"))).toEqual([]);
-    expect(durationProblems(css(".x { animation: art-drift var(--move-ambient) ease-in-out infinite alternate var(--move-slow); }"))).toEqual([]);
+    expect(durationProblems(css(".x { animation: art-drift var(--move-ambient) steps(800) infinite alternate var(--move-slow); }"))).toEqual([]);
   });
 
   it("в :root время числом разрешено одной переменной — --move", () => {
@@ -989,10 +989,16 @@ describe("сторож ловит нарушения", () => {
     expect(durationProblems(css(':root[data-motion="off"] { --move-fast: 0s; }'))).toHaveLength(1);
   });
 
-  it("ease-in-out разрешён только дрейфу арта", () => {
-    expect(curveProblems(css(".x { animation: art-drift var(--move-ambient) ease-in-out infinite alternate; }"))).toEqual([]);
+  it("размытие под панелью не возвращается: за ней ровный фон, а стоит оно дорого", () => {
+    expect(decls.filter((d) => d.selector === ".panel" && d.prop === "backdrop-filter")).toEqual([]);
+  });
+
+  it("шаги разрешены только дрейфу арта", () => {
+    expect(curveProblems(css(".x { animation: art-drift var(--move-ambient) steps(800) infinite alternate; }"))).toEqual([]);
+    expect(curveProblems(css(".x { transition: opacity var(--move) steps(8); }"))).toHaveLength(1);
     expect(curveProblems(css(".x { transition: opacity var(--move) ease-in-out; }"))).toHaveLength(1);
-    expect(curveProblems(css(".x { animation: pulse var(--move) ease-in-out infinite; }"))).toHaveLength(1);
+    expect(curveProblems(css(".x { animation: pulse var(--move) steps(8) infinite; }"))).toHaveLength(1);
+    expect(curveProblems(css(".x { animation: art-drift var(--move-ambient) ease-in-out infinite; }"))).toHaveLength(1);
     expect(curveProblems(css(".x { animation: art-drift var(--move-ambient) linear infinite; }"))).toHaveLength(1);
     expect(curveProblems(css(".x { transition: transform var(--move) cubic-bezier(0.2, 1, 0.3, 1); }"))).toHaveLength(1);
     expect(curveProblems(css(".x { transition: opacity var(--move) var(--ease-out); }"))).toEqual([]);
@@ -1002,7 +1008,7 @@ describe("сторож ловит нарушения", () => {
     expect(curveProblems(css(".x { animation: clock-hand var(--move-clock) linear infinite; }"))).toHaveLength(1);
     expect(curveProblems(css(".x { animation: clock-hand var(--move-clock) infinite; }"))).toEqual([]);
     // Своя кривая — только в своей анимации, а не у соседней в том же списке.
-    expect(curveProblems(css(".x { animation: art-drift var(--move-ambient) ease-in-out infinite alternate, spin var(--move) ease-in-out infinite; }"))).toHaveLength(1);
+    expect(curveProblems(css(".x { animation: art-drift var(--move-ambient) steps(800) infinite alternate, spin var(--move) ease-in-out infinite; }"))).toHaveLength(1);
     expect(curveProblems(css(".x { animation: spin var(--move) linear infinite; }"))).toHaveLength(1);
     expect(curveProblems(css(".x { animation: art-drifts var(--move-ambient) ease-in-out infinite; }"))).toHaveLength(1);
     expect(curveProblems(css(".x { transition: transform var(--move) linear; }"))).toHaveLength(1);
@@ -1181,7 +1187,7 @@ describe("сторож ловит нарушения", () => {
     expect(durationProblems(css(".x { transition: opacity var(--move) var(--ease-out) 1S; }"))).toHaveLength(1);
     expect(durationProblems(css(".x { animation-delay: calc(var(--move) + 300Ms); }"))).toHaveLength(1);
     expect(curveProblems(css(".x { transition: opacity var(--move) EASE-IN; }"))).toHaveLength(1);
-    expect(curveProblems(css(".x { animation: art-drift var(--move-ambient) EASE-IN-OUT infinite alternate; }"))).toEqual([]);
+    expect(curveProblems(css(".x { animation: art-drift var(--move-ambient) STEPS(800) infinite alternate; }"))).toEqual([]);
     expect(pauseProblems(css(".x { animation: spin var(--move) var(--ease-out) INFINITE; }"))).toHaveLength(1);
   });
 

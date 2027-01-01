@@ -12,6 +12,7 @@
 - **Fixed: colours.** The colour picker no longer closes at the first touch, text stays readable on any background, and the light theme reaches the window's title bar.
 - Codes and banners are there as soon as the window opens, even on a slow connection: the saved data is shown first and refreshed right after.
 - Settings → About: "Report a problem" opens the GitHub form with your versions filled in, and "Question or idea" opens the discussions.
+- The open window takes about half the processor time it used to: the background no longer redraws at the full monitor rate.
 - Less memory while you play: the background video is unloaded after a minute out of focus.
 
 **Что нового в 0.1.9**
@@ -28,4 +29,5 @@
 - **Исправлено: цвета.** Выбор цвета больше не закрывается от первого касания, текст читается на любом фоне, а светлая тема доходит и до заголовка окна.
 - Коды и баннеры видны сразу, как открылось окно, даже при плохом интернете: сначала показываются сохранённые данные, а следом обновляются.
 - Настройки → О программе: «Сообщить о проблеме» открывает форму на GitHub с уже вписанными версиями, а «Вопрос или идея» — обсуждения.
+- Открытое окно примерно вдвое меньше нагружает процессор: фон больше не перерисовывается с частотой монитора.
 - Меньше памяти, пока вы играете: видео фона выгружается через минуту после ухода из окна.
