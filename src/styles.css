@@ -2993,6 +2993,13 @@ img.daily-icon { display: block; }
 .calendar-wish:active { transform: scale(0.88); transition-duration: var(--move-fast); }
 .calendar-wish[aria-pressed="true"] { color: var(--accent); }
 .calendar-wish[aria-pressed="true"] svg { fill: currentColor; }
+/* Короткая полоска: место отдано имени, звёздочка — поверх и только когда нужна. */
+.calendar-bar.is-short { padding-right: 10px; }
+.calendar-wish.is-short { opacity: 0; background: var(--bg); }
+.calendar-bar.is-short:hover + .calendar-wish,
+.calendar-wish.is-short:hover,
+.calendar-wish.is-short:focus-visible,
+.calendar-wish.is-short[aria-pressed="true"] { opacity: 1; }
 /* Срочность — рамкой: оранжевая дата на светлой теме здесь не дотягивает до
    4.5:1 (`src/paletteContrast.test.ts`). */
 .calendar-bar.is-hot .calendar-when { color: var(--ink); }

@@ -46,16 +46,16 @@ describe("сводка в подсказке значка", () => {
     expect(line(dailies({ energy }))).toMatch(/^Ежедневки/);
   });
 
-  it("ожидаемый персонаж — первой строкой: скоро начнётся или уже идёт", () => {
-    const wishes = new Set(["hsr:Ellen"]);
-    const first = (from: number, to: number) => {
-      const banner = { gameId: "hsr", title: "T", featured: ["Ellen"], rarity: 5, image: null, startsAt: NOW + from * 24 * HOUR, endsAt: NOW + to * 24 * HOUR, url: null };
+  it("ожидаемый персонаж — последней строкой: скоро начнётся или уже идёт", () => {
+    const last = (from: number, to: number, who = "Ellen") => {
+      const banner = { gameId: "hsr", title: "T", featured: [who], rarity: 5, image: null, startsAt: NOW + from * 24 * HOUR, endsAt: NOW + to * 24 * HOUR, url: null };
       const data = { ...hub(codes), banners: [banner] } as HubData;
-      return trayStatus({ games, hub: data, redeemed: none, seen: {}, wishes, dailies: dailies() }, NOW, "ru").split("\n")[0];
+      return trayStatus({ games, hub: data, redeemed: none, seen: {}, wishes: new Set([`hsr:${who}`]), dailies: dailies() }, NOW, "ru").split("\n").pop();
     };
-    expect(first(2, 20)).toBe("Ellen: с 12 января");
-    expect(first(-2, 3)).toBe("Ellen: до 13 января");
-    expect(first(9, 20)).toMatch(/^Коды/);
+    expect(last(2, 20)).toBe("Ellen: с 12 января");
+    expect(last(-2, 3)).toBe("Ellen: до 13 января");
+    expect(last(9, 20)).toMatch(/^Ежедневки/);
+    expect(last(-2, 3, "Mirabel · Toren · Sela · Kasumi Vale")).toBe("Mirabel · Toren · Sela…: до 13 января");
   });
 
   it("протухшие данные о кодах не говорят ничего", () => {

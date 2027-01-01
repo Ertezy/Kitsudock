@@ -18,6 +18,10 @@ import { nextWish, useWishes } from "./wishes";
 /** Раз в минуту: сгоревший код и начавшийся игровой день меняют сводку сами. */
 const TICK_MS = 60_000;
 
+/** Длинный список персонажей занял бы всю подсказку. */
+const MAX_NAME = 24;
+const brief = (name: string) => (name.length > MAX_NAME ? `${name.slice(0, MAX_NAME - 1).trimEnd()}…` : name);
+
 interface Source {
   games: GameView[];
   hub: HubData | null;
@@ -35,12 +39,6 @@ interface Source {
 export function trayStatus({ games, hub, redeemed, dailies, seen, wishes }: Source, nowSec: number, lang: Lang): string {
   const t = dictionary(lang).tray;
   const lines: string[] = [];
-
-  const wish = nextWish(hub, games, wishes, nowSec);
-  if (wish) {
-    const name = plainSpaces(wish.featured.join(" · ") || wish.title);
-    lines.push(wish.startsAt > nowSec ? t.wishSoon(name, dayMonth(lang, wish.startsAt)) : t.wishNow(name, dayMonth(lang, wish.endsAt)));
-  }
 
   if (hub && !hubTooOld(hub, nowSec)) {
     const mine = new Set(games.map((g) => g.contentId));
@@ -66,6 +64,13 @@ export function trayStatus({ games, hub, redeemed, dailies, seen, wishes }: Sour
       return rules !== null && saved !== undefined && isFull(saved, rules.rate, nowSec);
     }).length;
     if (full > 0) lines.push(t.energyFull(full));
+  }
+  // Последней: не поместится всё — в подсказке пропадёт она, а не то, что горит
+  // сегодня. Дата баннера есть и в календаре.
+  const wish = nextWish(hub, games, wishes, nowSec);
+  if (wish) {
+    const name = brief(plainSpaces(wish.featured.join(" · ") || wish.title));
+    lines.push(wish.startsAt > nowSec ? t.wishSoon(name, dayMonth(lang, wish.startsAt)) : t.wishNow(name, dayMonth(lang, wish.endsAt)));
   }
   return lines.join("\n");
 }

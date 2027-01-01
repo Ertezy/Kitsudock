@@ -22,6 +22,9 @@ interface Props {
   onPick: (id: string) => void;
 }
 
+/** Доля шкалы, меньше которой на полоске нет места и имени, и звёздочке. */
+const SHORT = 0.12;
+
 /**
  * Баннеры всех игр дока на одной шкале дней (`lib/calendar.ts`): что идёт, что
  * кончается и что начнётся. Щелчок по полоске ведёт к своей игре. Под названием
@@ -139,12 +142,14 @@ export default function Calendar({ hub, games, onClose, onPick }: Props) {
                       const dates = `${dayMonth(lang, banner.startsAt)} – ${dayMonth(lang, banner.endsAt)}`;
                       const wish = wishKey(banner);
                       const wished = wishes.has(wish);
+                      // На короткой полоске звёздочка закрыла бы имя: она появляется по наведению.
+                      const short = to - from < SHORT ? " is-short" : "";
                       const place = { "--at": from, "--span": to - from, "--lane": lane } as React.CSSProperties;
                       return (
                         <Fragment key={key}>
                           <button
                             type="button"
-                            className={`calendar-bar is-${state}${cutStart ? " cut-start" : ""}${cutEnd ? " cut-end" : ""}`}
+                            className={`calendar-bar is-${state}${cutStart ? " cut-start" : ""}${cutEnd ? " cut-end" : ""}${short}`}
                             style={place}
                             title={[name, plainSpaces(banner.title), dates, have && (upcoming ? t.calendar.pullsByStart(have) : t.calendar.pullsByEnd(have)), pity].filter(Boolean).join("\n")}
                             aria-label={[name, dates, have, pity].filter(Boolean).join(", ")}
@@ -160,7 +165,7 @@ export default function Calendar({ hub, games, onClose, onPick }: Props) {
                           {/* Соседом, а не внутри: кнопка в кнопке недоступна с клавиатуры. */}
                           <button
                             type="button"
-                            className="calendar-wish"
+                            className={`calendar-wish${short}`}
                             style={place}
                             aria-pressed={wished}
                             aria-label={t.calendar.wish(name)}
