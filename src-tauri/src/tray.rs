@@ -213,17 +213,15 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
 pub fn restore(app: &AppHandle) {
     let Some(window) = app.get_webview_window("main") else {
         if crate::window::keeps_running(app) {
-            crate::window::recreate(app, restore);
+            crate::window::bring_back(app);
         }
         return;
     };
-    {
-        crate::window::shown(app);
-        let _ = window.show();
-        let _ = window.unminimize();
-        let _ = window.set_focus();
-        let _ = app.emit(VISIBILITY_EVENT, true);
-    }
+    crate::window::shown(app);
+    let _ = window.show();
+    let _ = window.unminimize();
+    let _ = window.set_focus();
+    let _ = app.emit(VISIBILITY_EVENT, true);
 }
 
 #[cfg(test)]

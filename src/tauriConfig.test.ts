@@ -7,6 +7,8 @@ import rawConf from "../src-tauri/tauri.conf.json?raw";
 interface WindowConf {
   label?: string;
   dragDropEnabled?: boolean;
+  visible?: boolean;
+  focus?: boolean;
 }
 
 interface UpdaterConf {
@@ -30,6 +32,14 @@ describe("tauri.conf.json", () => {
     const main = conf.app.windows.find((w) => (w.label ?? "main") === "main");
     expect(main).toBeDefined();
     expect(main?.dragDropEnabled).toBe(false);
+  });
+
+  it("does not take the keyboard while the window is still hidden", () => {
+    // Окно создаётся спрятанным, а при запуске вместе с Windows таким и остаётся.
+    // С фокусом по умолчанию клавиши уходили бы в невидимое окно. Показанное
+    // получает фокус само (`tray::restore`).
+    const main = conf.app.windows.find((w) => (w.label ?? "main") === "main");
+    expect(main).toMatchObject({ visible: false, focus: false });
   });
 
   it("takes updates only from the releases of this repository, signed and installed in passive mode", () => {

@@ -21,8 +21,11 @@ use crate::{commands, config, tray};
 /// Через сколько спрятанное окно закрывается. В отладочной сборке — быстро,
 /// чтобы это было видно без долгого ожидания.
 const RELEASE_AFTER: Duration = Duration::from_secs(if cfg!(debug_assertions) { 20 } else { 300 });
-/// Как часто без окна проверяются данные — тот же срок, что у открытой страницы.
-const REFRESH_EVERY: Duration = Duration::from_secs(3 * 60 * 60);
+/// Как часто без окна проверяются данные, секунд — тот же срок, что у открытой
+/// страницы.
+const REFRESH_EVERY: i64 = if cfg!(debug_assertions) { 60 } else { 3 * 60 * 60 };
+/// Сколько живёт окно, созданное ради проверки: она занимает секунды.
+const REFRESH_STAY: Duration = Duration::from_secs(if cfg!(debug_assertions) { 15 } else { 60 });
 const TICK: Duration = Duration::from_secs(if cfg!(debug_assertions) { 5 } else { 30 });
 
 /// Состояние главного окна.
@@ -35,6 +38,8 @@ pub struct Life {
     released: AtomicBool,
     /// Окно создаётся прямо сейчас: второй щелчок не должен создать второе.
     creating: AtomicBool,
+    /// Его попросили показать — в том числе пока оно создавалось ради проверки.
+    wanted: AtomicBool,
     /// Подсказка значка наперёд: с какого времени (unix-секунды) какой текст.
     plan: Mutex<Vec<(i64, String)>>,
 }
@@ -68,24 +73,38 @@ pub fn shown(app: &AppHandle) {
 /// Окно спрятано: если его не вернут за `RELEASE_AFTER`, оно закроется. Первый
 /// запуск не трогаем: выбранное на его экране ещё нигде не записано.
 pub fn hidden(app: &AppHandle) {
+    release_after(app, RELEASE_AFTER);
+}
+
+fn release_after(app: &AppHandle, delay: Duration) {
     let epoch = bump(app);
     let app = app.clone();
     std::thread::spawn(move || {
-        std::thread::sleep(RELEASE_AFTER);
-        let life = app.state::<Life>();
-        if life.epoch.load(Ordering::SeqCst) != epoch || app.tray_by_id("main").is_none() || !config::load(&app).seeded {
+        std::thread::sleep(delay);
+        if app.tray_by_id("main").is_none() || !config::load(&app).seeded {
             return;
         }
-        let Some(window) = app.get_webview_window("main") else { return };
-        if window.is_visible().unwrap_or(true) {
-            return;
-        }
-        life.released.store(true, Ordering::SeqCst);
-        if let Err(e) = window.destroy() {
-            life.released.store(false, Ordering::SeqCst);
-            log::warn!("[window] спрятанное окно не закрылось: {e}");
-        }
+        // В главном потоке: там же показывают окно по щелчку на значок, и между
+        // проверкой и закрытием показ уже не вклинится.
+        let handle = app.clone();
+        let _ = app.run_on_main_thread(move || release(&handle, epoch));
     });
+}
+
+fn release(app: &AppHandle, epoch: u64) {
+    let life = app.state::<Life>();
+    if life.epoch.load(Ordering::SeqCst) != epoch {
+        return;
+    }
+    let Some(window) = app.get_webview_window("main") else { return };
+    if window.is_visible().unwrap_or(true) {
+        return;
+    }
+    life.released.store(true, Ordering::SeqCst);
+    if let Err(e) = window.destroy() {
+        life.released.store(false, Ordering::SeqCst);
+        log::warn!("[window] спрятанное окно не закрылось: {e}");
+    }
 }
 
 /// Последнее окно закрылось. Закрыли его мы — приложение остаётся в трее.
@@ -93,15 +112,25 @@ pub fn keeps_running(app: &AppHandle) -> bool {
     app.state::<Life>().released.load(Ordering::SeqCst)
 }
 
-/// Создаёт закрытое окно заново и зовёт `then`. Из обработчика событий окно
-/// создавать нельзя — WebView2 повиснет, — поэтому всегда в своём потоке.
-pub fn recreate(app: &AppHandle, then: impl FnOnce(&AppHandle) + Send + 'static) {
+/// Закрытое окно попросили показать.
+pub fn bring_back(app: &AppHandle) {
+    app.state::<Life>().wanted.store(true, Ordering::SeqCst);
+    recreate(app);
+}
+
+/// Создаёт закрытое окно заново: попросили показать — показывает, нет — оставляет
+/// спрятанным на `REFRESH_STAY`. Из обработчика событий окно создавать нельзя —
+/// WebView2 повиснет, — поэтому всегда в своём потоке.
+fn recreate(app: &AppHandle) {
     if app.state::<Life>().creating.swap(true, Ordering::SeqCst) {
         return;
     }
     let app = app.clone();
     std::thread::spawn(move || {
         let conf = app.config().app.windows.first().cloned().expect("окно описано в tauri.conf.json");
+        // Фокуса при создании нет (`focus` в tauri.conf.json): человек может быть в
+        // игре, а окно нужно лишь для проверки. Показанное по просьбе получит его в
+        // `tray::restore`.
         let built = WebviewWindowBuilder::from_config(&app, &conf).and_then(|b| b.build());
         let life = app.state::<Life>();
         life.creating.store(false, Ordering::SeqCst);
@@ -109,7 +138,11 @@ pub fn recreate(app: &AppHandle, then: impl FnOnce(&AppHandle) + Send + 'static)
             Ok(_) => {
                 life.released.store(false, Ordering::SeqCst);
                 commands::paint_title_bar(&app, config::load(&app).theme.window_mode());
-                then(&app);
+                if life.wanted.swap(false, Ordering::SeqCst) {
+                    tray::restore(&app);
+                } else {
+                    release_after(&app, REFRESH_STAY);
+                }
             }
             Err(e) => log::error!("[window] не удалось создать окно заново: {e}"),
         }
@@ -121,13 +154,13 @@ pub fn start_clock(app: &AppHandle) {
     let app = app.clone();
     std::thread::spawn(move || {
         let mut shown_text: Option<String> = None;
-        let mut without_window = Duration::ZERO;
+        let mut since = now();
         loop {
             std::thread::sleep(TICK);
             let life = app.state::<Life>();
             if !life.released.load(Ordering::SeqCst) {
                 shown_text = None;
-                without_window = Duration::ZERO;
+                since = now();
                 continue;
             }
             let text = planned(&life.plan.lock().unwrap(), now()).map(str::to_string);
@@ -135,10 +168,11 @@ pub fn start_clock(app: &AppHandle) {
                 let _ = tray::set_status(&app, text.as_deref().unwrap_or_default());
                 shown_text = text;
             }
-            without_window += TICK;
-            if without_window >= REFRESH_EVERY {
-                without_window = Duration::ZERO;
-                recreate(&app, hidden);
+            // По часам, а не по числу проверок: пока компьютер спал, их не было, а
+            // данные старели.
+            if now() - since >= REFRESH_EVERY {
+                since = now();
+                recreate(&app);
             }
         }
     });
