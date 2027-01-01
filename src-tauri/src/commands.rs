@@ -187,7 +187,7 @@ pub async fn get_games(app: AppHandle) -> Vec<GameView> {
     let hub = crate::hub::load_local(&app);
     let ctx = crate::art::ArtContext::build(cfg.store_art, &cfg.games, &hub.games);
     // Лаунчеры ищутся в реестре один раз на весь список.
-    let launchers = crate::stores::launchers::LauncherPaths::find();
+    let launchers = crate::stores::launchers::LauncherPaths::find_recently();
     let views = cfg.games.iter().map(|g| view_of(&app, g, &ctx, &launchers)).collect();
     remove_unneeded_pictures(&app, &cfg.games, &ctx);
     // Докачка недостающих картинок Epic стартует отсюда: список игр строится

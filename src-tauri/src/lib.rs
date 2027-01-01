@@ -16,6 +16,7 @@ mod library;
 mod localcopy;
 mod migrate;
 mod pe;
+mod recent;
 mod screenshots;
 mod stores;
 mod storeart;
@@ -54,6 +55,11 @@ struct ShowSlot {
 /// человек сам решает, что добавить.
 fn sync_games_with_stores(app: &tauri::AppHandle) {
     let installed = stores::installed();
+    // Остальное, о чём спросит первый список игр, ищется, пока открывается окно.
+    std::thread::spawn(|| {
+        stores::launchers::LauncherPaths::find_recently();
+        storeart::epic_pictures_recently();
+    });
     // Локальная копия, без сети: setup() выполняется до появления окна,
     // и сетевой запрос отсюда заставил бы окно ждать сеть.
     let hub_games = hub::load_local(app).games;

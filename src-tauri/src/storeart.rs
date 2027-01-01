@@ -4,8 +4,12 @@
 //! устройство после обновления магазина. Отсюда правило всего модуля: любое
 //! расхождение с ожидаемым видом даёт `None`, а не панику и не ошибку наружу.
 
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::time::SystemTime;
+
+use crate::recent::Recent;
 
 const STEAM_HERO: &str = "library_hero.jpg";
 
@@ -109,13 +113,30 @@ pub fn parse_epic_catalog(bytes: &[u8]) -> Option<serde_json::Value> {
     value.is_array().then_some(value)
 }
 
-/// Адрес широкой картинки игры (тип `DieselGameBox`, 2560 на 1440) — или `None`,
-/// если игры в каталоге нет, картинки нет или адресу нельзя доверять.
-pub fn epic_key_image_url(catalog: &serde_json::Value, catalog_item_id: &str) -> Option<String> {
-    let item = catalog
-        .as_array()?
-        .iter()
-        .find(|i| i.get("id").and_then(|v| v.as_str()) == Some(catalog_item_id))?;
+/// Из каталога нужны только картинки: позиция → адрес. Сам разобранный каталог —
+/// несколько мегабайт, и держать его в памяти ради этого незачем.
+pub type EpicPictures = Arc<HashMap<String, String>>;
+
+/// Картинки каталога с диска; годится и недавний ответ (`recent`).
+pub fn epic_pictures_recently() -> Option<EpicPictures> {
+    static RECENT: Recent<Option<EpicPictures>> = Recent::new();
+    RECENT.get(|| Some(Arc::new(epic_pictures(&read_epic_catalog(&epic_catalog_path()?)?))))
+}
+
+/// Широкие картинки игр (тип `DieselGameBox`, 2560 на 1440). Позиции без картинки
+/// или с адресом, которому нельзя доверять, пропускаются. Одна позиция записана
+/// дважды — верна первая.
+pub fn epic_pictures(catalog: &serde_json::Value) -> HashMap<String, String> {
+    let mut first: HashMap<&str, Option<String>> = HashMap::new();
+    for item in catalog.as_array().into_iter().flatten() {
+        if let Some(id) = item.get("id").and_then(|v| v.as_str()) {
+            first.entry(id).or_insert_with(|| wide_picture(item));
+        }
+    }
+    first.into_iter().filter_map(|(id, url)| Some((id.to_string(), url?))).collect()
+}
+
+fn wide_picture(item: &serde_json::Value) -> Option<String> {
     let url = item
         .get("keyImages")?
         .as_array()?
@@ -200,6 +221,10 @@ fn decode_base64(input: &[u8]) -> Option<Vec<u8>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn epic_key_image_url(catalog: &serde_json::Value, catalog_item_id: &str) -> Option<String> {
+        epic_pictures(catalog).remove(catalog_item_id)
+    }
     use std::path::Path;
 
     fn tempdir(tag: &str) -> PathBuf {
@@ -422,5 +447,14 @@ mod tests {
         file.set_len(MAX_CATALOG_BYTES + 1).unwrap();
         assert_eq!(read_epic_catalog(&path), None);
         std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn of_two_entries_for_one_game_the_first_counts() {
+        let entry = |url: &str| serde_json::json!({ "id": "x", "keyImages": [{ "type": "DieselGameBox", "url": url }] });
+        let (good, other, foreign) = ("https://cdn1.epicgames.com/a.jpg", "https://cdn1.epicgames.com/b.jpg", "https://evil.test/a.jpg");
+        assert_eq!(epic_key_image_url(&serde_json::json!([entry(good), entry(other)]), "x").as_deref(), Some(good));
+        // Первой нельзя доверять — вторая её не подменяет.
+        assert_eq!(epic_key_image_url(&serde_json::json!([entry(foreign), entry(other)]), "x"), None);
     }
 }

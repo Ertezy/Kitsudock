@@ -7,6 +7,7 @@ pub mod epic;
 pub mod launchers;
 pub mod steam;
 
+use crate::recent::Recent;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
@@ -238,8 +239,20 @@ fn merge_finds(stores: Vec<InstalledGame>, launchers: Vec<InstalledGame>) -> Vec
     all
 }
 
-/// Всё установленное во всех магазинах и собственных лаунчерах.
+static RECENT: Recent<Vec<InstalledGame>> = Recent::new();
+
+/// Всё установленное во всех магазинах и собственных лаунчерах — прямо сейчас:
+/// для поиска игр, который человек попросил сам.
 pub fn installed() -> Vec<InstalledGame> {
+    RECENT.put(find_installed())
+}
+
+/// То же, но годится и недавний ответ (`recent`) — для списка игр.
+pub fn installed_recently() -> Vec<InstalledGame> {
+    RECENT.get(find_installed)
+}
+
+fn find_installed() -> Vec<InstalledGame> {
     let mut stores = steam::installed();
     stores.extend(epic::installed());
     merge_finds(stores, launchers::installed())

@@ -428,6 +428,12 @@ impl LauncherPaths {
         }
     }
 
+    /// Недавний ответ (`recent`) — для списка игр. Запуск ищет лаунчер заново.
+    pub fn find_recently() -> Self {
+        static RECENT: crate::recent::Recent<LauncherPaths> = crate::recent::Recent::new();
+        RECENT.get(Self::find)
+    }
+
     /// Все три с настоящим реестром. Вне Windows лаунчеров нет.
     pub fn find() -> Self {
         #[cfg(windows)]

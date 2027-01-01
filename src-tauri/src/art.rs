@@ -98,7 +98,7 @@ pub struct ArtContext {
     store_art: bool,
     installed: Vec<InstalledGame>,
     steam_roots: Vec<PathBuf>,
-    epic_catalog: Option<serde_json::Value>,
+    epic_pictures: Option<crate::storeart::EpicPictures>,
     /// Каталог Epic нужен был, но не прочитался (испорчен, отсутствует,
     /// превысил потолок размера).
     epic_catalog_unreadable: bool,
@@ -112,7 +112,7 @@ impl ArtContext {
             store_art,
             installed: Vec::new(),
             steam_roots: Vec::new(),
-            epic_catalog: None,
+            epic_pictures: None,
             epic_catalog_unreadable: false,
             launcher: launcher_map(store_art, hub_games),
         };
@@ -121,13 +121,12 @@ impl ArtContext {
         }
         // Манифесты нужны только для игр с прямым запуском.
         if games.iter().any(|g| matches!(g.launch, crate::config::Launch::Exe)) {
-            ctx.installed = crate::stores::installed();
+            ctx.installed = crate::stores::installed_recently();
         }
         ctx.steam_roots = crate::stores::steam::install_roots();
         if games.iter().any(|g| matches!(ctx.store_of(g), Some(StoreRef::Epic { .. }))) {
-            ctx.epic_catalog = crate::storeart::epic_catalog_path()
-                .and_then(|path| crate::storeart::read_epic_catalog(&path));
-            ctx.epic_catalog_unreadable = ctx.epic_catalog.is_none();
+            ctx.epic_pictures = crate::storeart::epic_pictures_recently();
+            ctx.epic_catalog_unreadable = ctx.epic_pictures.is_none();
         }
         ctx
     }
@@ -151,7 +150,7 @@ impl ArtContext {
             store_art,
             installed,
             steam_roots: Vec::new(),
-            epic_catalog,
+            epic_pictures: epic_catalog.map(|c| crate::storeart::epic_pictures(&c).into()),
             epic_catalog_unreadable: false,
             launcher: Default::default(),
         }
@@ -214,7 +213,7 @@ pub fn epic_image_url(game: &Game, ctx: &ArtContext) -> Option<String> {
     let Some(StoreRef::Epic { catalog_item_id }) = ctx.store_of(game) else {
         return None;
     };
-    crate::storeart::epic_key_image_url(ctx.epic_catalog.as_ref()?, &catalog_item_id)
+    ctx.epic_pictures.as_ref()?.get(&catalog_item_id).cloned()
 }
 
 /// Фон игры, готовый к показу в окне: своё видео, своя картинка, официальный
