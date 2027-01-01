@@ -145,6 +145,17 @@ pub fn ensure(app: &AppHandle, game: &Game) -> Option<PathBuf> {
     ensure_in(&dir, game)
 }
 
+/// Убирает иконки удалённых игр и прежние свои картинки. Своя картинка, чей
+/// исходник пропал, остаётся: диск с ней мог быть просто отключён.
+pub fn remove_unneeded(dir: &Path, games: &[Game]) -> usize {
+    let mut keep = std::collections::HashSet::from([format!("rule-{RULE}")]);
+    for game in games {
+        keep.extend(game.icon.as_ref().map(|own| crate::localcopy::stem_for(own, "custom-")));
+        keep.extend(source_exe(game).map(|exe| format!("{:016x}", hash_of(&exe))));
+    }
+    crate::images::keep_only(dir, &keep)
+}
+
 /// Логика добычи без части, которой нужен `AppHandle`: готовая папка кеша
 /// передаётся явным параметром — тот же приём, что у `own_icon` и `is_fresh`,
 /// ради модульных тестов.
@@ -412,5 +423,33 @@ mod tests {
 
     fn write(dir: &Path, name: &str, size: usize) {
         std::fs::write(dir.join(name), vec![0u8; size]).unwrap();
+    }
+
+    #[test]
+    fn only_icons_of_listed_games_stay() {
+        let dir = tempdir("sweep");
+        let exe = dir.join("game").join("game.exe");
+        std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
+        std::fs::write(&exe, b"x").unwrap();
+        let mut game = steam_game(None);
+        game.exe_path = Some(exe.clone());
+        // Исходника своей картинки на диске нет, а копия есть.
+        game.icon = Some(PathBuf::from(r"D:\pics\mine.png"));
+
+        let own = format!("custom-{}", crate::localcopy::file_name_for(Path::new(r"D:\pics\mine.png")));
+        let kept = [file_name_for(&exe), miss_marker_for(&exe), format!("rule-{RULE}"), own];
+        let gone = [
+            file_name_for(Path::new(r"C:\gone\gone.exe")),
+            miss_marker_for(Path::new(r"C:\gone\gone.exe")),
+            format!("custom-{}", crate::localcopy::file_name_for(Path::new(r"D:\pics\old.png"))),
+        ];
+        for name in kept.iter().chain(&gone) {
+            std::fs::write(dir.join(name), b"x").unwrap();
+        }
+        assert_eq!(source_exe(&game).as_ref(), Some(&exe));
+        assert_eq!(remove_unneeded(&dir, &[game]), 3);
+        assert!(kept.iter().all(|name| dir.join(name).exists()));
+        assert!(gone.iter().all(|name| !dir.join(name).exists()));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

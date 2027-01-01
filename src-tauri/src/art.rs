@@ -387,6 +387,31 @@ pub fn pending_store_downloads(games: &[Game], ctx: &ArtContext, dir: &Path) -> 
     urls
 }
 
+/// Убирает фоны, которые больше никому не нужны: прежние свои картинки, фоны
+/// удалённых игр, арт, который магазин сменил.
+///
+/// Остаётся всё, что `resolve` может показать, и всё, что скачала бы
+/// `start_missing_downloads`, — иначе удалённое качалось бы заново. Картинки
+/// магазинов выключены или каталог Epic не прочитался — что нужно, неизвестно, и
+/// папка не трогается. Своя картинка, чей исходник пропал, тоже остаётся: диск с
+/// ней мог быть просто отключён.
+pub fn remove_unneeded(dir: &Path, games: &[Game], ctx: &ArtContext) -> usize {
+    if !ctx.store_art || ctx.epic_catalog_unreadable {
+        return 0;
+    }
+    let mut keep = HashSet::new();
+    for game in games {
+        keep.extend(game.background.as_ref().map(|own| crate::localcopy::stem_for(own, "")));
+        keep.extend(epic_image_url(game, ctx).map(|url| crate::images::cache_stem(&url)));
+        keep.extend(steam_big_hero_url(game, ctx).map(|url| crate::images::cache_stem(&url)));
+        if let Some(StoreRef::Steam { appid }) = ctx.store_of(game) {
+            let hero = crate::storeart::steam_hero(&ctx.steam_roots, appid);
+            keep.extend(hero.map(|hero| crate::localcopy::stem_for(&hero, "steam-")));
+        }
+    }
+    crate::images::keep_only(dir, &keep)
+}
+
 /// Докачка картинок магазинов за время работы приложения.
 #[derive(Debug, Default)]
 pub struct DownloadState {
@@ -877,6 +902,42 @@ mod tests {
         assert!(pending_store_downloads(&[steam_game(7)], &ctx, &dir).is_empty(), "уже в кеше");
         std::fs::remove_dir_all(&root).ok();
         std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn only_backgrounds_nobody_needs_are_removed() {
+        let root = steam_root_with_hero("steam-root-sweep", 7);
+        let dir = scratch("dir-sweep");
+        let own = scratch("own-sweep").join("mine.png");
+        std::fs::write(&own, b"mine").unwrap();
+        let mut with_own = epic_game("a");
+        with_own.background = Some(own.clone());
+        let games = [with_own, steam_game(7)];
+        let ctx = ArtContext::for_test(true, Vec::new(), Some(two_game_catalog())).with_steam_roots(vec![root.clone()]);
+
+        let copy = crate::localcopy::copy_into(&dir, &own, "").unwrap();
+        let small = store_picture(&dir, &steam_game(7), &ctx).unwrap().picture.unwrap();
+        let epic = dir.join(crate::images::file_name_for("https://cdn1.epicgames.com/a.jpg", "jpg"));
+        let big = dir.join(crate::images::file_name_for(&big_hero_url(7), "jpg"));
+        // Игры с этой картинкой в списке нет, и прежней своей картинки тоже.
+        let gone = dir.join(crate::images::file_name_for("https://cdn1.epicgames.com/b.jpg", "jpg"));
+        let old_own = dir.join(crate::localcopy::file_name_for(Path::new(r"C:\old\art.png")));
+        for file in [&epic, &big, &gone, &old_own] {
+            std::fs::write(file, b"x").unwrap();
+        }
+        // Исходник пропал — копия всё равно остаётся.
+        std::fs::remove_file(&own).unwrap();
+
+        // Что нужно, неизвестно — ничего не трогаем.
+        let off = ArtContext::for_test(false, Vec::new(), None);
+        assert_eq!(remove_unneeded(&dir, &games, &off), 0);
+
+        assert_eq!(remove_unneeded(&dir, &games, &ctx), 2);
+        assert!([&copy, &small, &epic, &big].into_iter().all(|f| f.exists()));
+        assert!(!gone.exists() && !old_own.exists());
+        for d in [root, dir, own.parent().unwrap().to_path_buf()] {
+            std::fs::remove_dir_all(&d).ok();
+        }
     }
 
     #[test]

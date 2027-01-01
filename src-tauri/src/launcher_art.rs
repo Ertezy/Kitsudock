@@ -76,22 +76,7 @@ pub fn remove_stale(dir: &Path, wanted: &[String]) -> usize {
     }
     let keep: std::collections::HashSet<String> =
         wanted.iter().map(|url| crate::images::cache_stem(url)).collect();
-    let Ok(entries) = std::fs::read_dir(dir) else { return 0 };
-    let mut removed = 0;
-    for entry in entries.flatten() {
-        let path = entry.path();
-        // У `хеш.webm.part` отбрасываем `.part`, дальше всё как у готового файла.
-        let named = if path.extension().is_some_and(|e| e == "part") {
-            path.with_extension("")
-        } else {
-            path.clone()
-        };
-        let stem = named.file_stem().and_then(|s| s.to_str()).unwrap_or("").to_string();
-        if path.is_file() && !keep.contains(&stem) && std::fs::remove_file(&path).is_ok() {
-            removed += 1;
-        }
-    }
-    removed
+    crate::images::keep_only(dir, &keep)
 }
 
 /// Состояние докачки, которое хранит Tauri (`manage`).

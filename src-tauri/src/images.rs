@@ -111,6 +111,27 @@ pub(crate) fn cache_stem(url: &str) -> String {
     name.trim_end_matches('.').to_string()
 }
 
+/// Удаляет из папки файлы, чьих основ имени нет среди нужных. Недокачанный
+/// `хеш.расширение.part` — тот же файл, что и `хеш.расширение`.
+pub(crate) fn keep_only(dir: &Path, keep: &std::collections::HashSet<String>) -> usize {
+    let Ok(entries) = fs::read_dir(dir) else { return 0 };
+    let mut removed = 0;
+    for entry in entries.flatten() {
+        let path = entry.path();
+        // У `хеш.webm.part` отбрасываем `.part`, дальше всё как у готового файла.
+        let named = if path.extension().is_some_and(|e| e == "part") {
+            path.with_extension("")
+        } else {
+            path.clone()
+        };
+        let stem = named.file_stem().and_then(|s| s.to_str()).unwrap_or("");
+        if path.is_file() && !keep.contains(stem) && fs::remove_file(&path).is_ok() {
+            removed += 1;
+        }
+    }
+    removed
+}
+
 pub fn cache_dir(app: &AppHandle) -> Result<PathBuf, String> {
     let dir = app
         .path()

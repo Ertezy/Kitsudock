@@ -27,6 +27,11 @@ pub fn file_name_for(path: &Path) -> String {
     format!("{hash:016x}.img")
 }
 
+/// То же имя без расширения — по нему уборка узнаёт нужную копию.
+pub fn stem_for(path: &Path, prefix: &str) -> String {
+    format!("{prefix}{}", file_name_for(path).trim_end_matches(".img"))
+}
+
 /// Копия годна, если она не старше источника.
 pub fn is_fresh(cached: &Path, source: &Path) -> bool {
     let Ok(cached_time) = std::fs::metadata(cached).and_then(|m| m.modified()) else {

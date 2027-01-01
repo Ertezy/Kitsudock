@@ -165,6 +165,21 @@ pub fn view_of(
     }
 }
 
+/// Уборка фонов и иконок, раз за запуск — при первом построении списка: в этот
+/// миг ничего ещё не качается и человек ничего не меняет, так что свежий файл под
+/// неё не попадёт. Пустой список — не повод чистить: конфиг мог не прочитаться.
+fn remove_unneeded_pictures(app: &AppHandle, games: &[Game], ctx: &crate::art::ArtContext) {
+    static DONE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    if DONE.swap(true, std::sync::atomic::Ordering::Relaxed) || games.is_empty() {
+        return;
+    }
+    let art = crate::art::cache_dir(app).map_or(0, |dir| crate::art::remove_unneeded(&dir, games, ctx));
+    let icons = crate::icons::cache_dir(app).map_or(0, |dir| crate::icons::remove_unneeded(&dir, games));
+    if art + icons > 0 {
+        log::info!("[cache] убрано ненужных фонов: {art}, иконок: {icons}");
+    }
+}
+
 #[tauri::command]
 pub async fn get_games(app: AppHandle) -> Vec<GameView> {
     let cfg = config::load(&app);
@@ -174,6 +189,7 @@ pub async fn get_games(app: AppHandle) -> Vec<GameView> {
     // Лаунчеры ищутся в реестре один раз на весь список.
     let launchers = crate::stores::launchers::LauncherPaths::find();
     let views = cfg.games.iter().map(|g| view_of(&app, g, &ctx, &launchers)).collect();
+    remove_unneeded_pictures(&app, &cfg.games, &ctx);
     // Докачка недостающих картинок Epic стартует отсюда: список игр строится
     // при запуске, после настроек и после каждой их правки, так что одна
     // дорога покрывает все случаи.
