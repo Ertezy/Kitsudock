@@ -1,37 +1,11 @@
-**What's new in 0.1.9**
-- **Dailies.** Tick off each game when you're done for today. The ticks clear themselves at 4:00 server time; pick the server of each game in Settings → Behavior.
-- **Redeemed codes.** Tick a code you've used and it moves out of the way. The number on a game's icon shows how many are left.
-- **All codes on one screen.** The gift button next to the settings gear shows the codes of every game at once: copy them, open the redeem page and tick them off without switching games.
-- **Ending soon in other games.** The panel reminds you about codes and banners that end within three days in the games you haven't opened.
-- **Banner calendar.** The banners of all your games on one timeline: what's running, what ends soon and what starts next. The button is next to the settings gear.
-- **Pull forecast.** In the calendar, enter the currency and tickets you have saved: it shows roughly how many pulls you'll have when each banner starts.
-- **Tray icon.** Hover over it to see how many codes are left to redeem and which dailies are waiting, without opening the window.
-- **Keyboard.** `1`–`9` or the arrows pick a game, `Enter` launches it, `Ctrl`+`,` opens the settings, `Esc` closes them.
-- **Moving to another computer.** Settings → Data saves your games, themes and marks to a file and loads them back.
-- **Fixed: no pictures on the very first start.** Icons, backgrounds and banners used to appear only after a restart.
-- **Fixed: games installed through Epic Games** no longer offer "Launches directly": started that way, they hung and kept Epic from opening them. They now always start through Epic.
-- **Fixed: colours.** The colour picker no longer closes at the first touch, text stays readable on any background, and the light theme reaches the window's title bar.
-- **Fixed: codes without a known end date** were labelled "no expiry". Many of them do expire, so they now say "expiry unknown".
-- Codes and banners are there as soon as the window opens, even on a slow connection: the saved data is shown first and refreshed right after.
-- Settings → About: "Report a problem" opens the GitHub form with your versions filled in, and "Question or idea" opens the discussions.
-- The open window takes about half the processor time it used to: the background no longer redraws at the full monitor rate.
-- Less memory while you play: the background video is unloaded after a minute out of focus.
+**What's new in 0.1.10**
+- **New codes stand out.** A code that appeared within the last day is marked "new", and the tray icon says how many there are.
+- **Pity in the pull forecast.** Enter how many pulls you've made since your last 5★, and the banner calendar says whether your savings reach the guarantee.
+- **Energy counter.** Enter your Resin, Trailblaze Power or Battery Charge, and the panel works out when it's full. Turn it on in Settings → Behavior.
+- **Weekly tasks.** A second row of marks under the dailies that clears on Monday. Turn it on in Settings → Behavior.
 
-**Что нового в 0.1.9**
-- **Ежедневки.** Отмечайте игры, в которых на сегодня всё сделано. Отметки снимаются сами в 4:00 по времени сервера; сервер каждой игры выбирается в Настройки → Поведение.
-- **Забранные коды.** Отметьте использованный код, и он уйдёт вниз. Число на иконке игры показывает, сколько осталось забрать.
-- **Все промокоды на одном экране.** Кнопка с подарком рядом с шестерёнкой показывает коды сразу всех игр: копируйте, открывайте страницу «забрать» и отмечайте, не переключая игры.
-- **Скоро в других играх.** Панель напоминает о кодах и баннерах, которые закончатся в ближайшие три дня в играх, которые сейчас не открыты.
-- **Календарь баннеров.** Баннеры всех ваших игр на одной шкале: что идёт, что скоро закончится и что начнётся следом. Кнопка — рядом с шестерёнкой.
-- **Прогноз круток.** Впишите в календаре накопленную валюту и билеты: он покажет, сколько примерно круток будет к началу каждого баннера.
-- **Значок в трее.** Наведите на него: видно, сколько кодов не забрано и сколько игр ждут ежедневок, без открытия окна.
-- **Клавиатура.** `1`–`9` или стрелки выбирают игру, `Enter` запускает её, `Ctrl`+`,` открывает настройки, `Esc` закрывает.
-- **Перенос на другой компьютер.** Настройки → Данные сохраняют игры, темы и отметки в файл и загружают обратно.
-- **Исправлено: первый запуск без картинок.** Иконки, фон и баннеры появлялись только после перезапуска.
-- **Исправлено: у игр из Epic Games** больше нет способа «Напрямую»: так они зависали и не давали Epic открыть их снова. Теперь они всегда запускаются через Epic.
-- **Исправлено: цвета.** Выбор цвета больше не закрывается от первого касания, текст читается на любом фоне, а светлая тема доходит и до заголовка окна.
-- **Исправлено: коды без известного срока** были подписаны «бессрочный». Многие из них всё-таки сгорают, поэтому теперь там «срок неизвестен».
-- Коды и баннеры видны сразу, как открылось окно, даже при плохом интернете: сначала показываются сохранённые данные, а следом обновляются.
-- Настройки → О программе: «Сообщить о проблеме» открывает форму на GitHub с уже вписанными версиями, а «Вопрос или идея» — обсуждения.
-- Открытое окно примерно вдвое меньше нагружает процессор: фон больше не перерисовывается с частотой монитора.
-- Меньше памяти, пока вы играете: видео фона выгружается через минуту после ухода из окна.
+**Что нового в 0.1.10**
+- **Новые коды видно сразу.** Код, который появился за последние сутки, помечен «новый», а значок в трее показывает, сколько таких.
+- **Гарант в прогнозе круток.** Впишите, сколько круток прошло с последней 5★, и календарь баннеров скажет, хватит ли накопленного до гаранта.
+- **Счётчик энергии.** Впишите смолу, энергию освоения или заряд батареи, и панель посчитает, когда они заполнятся. Включается в Настройки → Поведение.
+- **Недельные задания.** Вторая строка отметок под ежедневками, снимается в понедельник. Включается в Настройки → Поведение.
