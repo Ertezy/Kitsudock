@@ -541,6 +541,9 @@ pub struct AppConfig {
     /// Накопленное на крутки; ключ — идентификатор игры дока.
     #[serde(default)]
     pub savings: BTreeMap<String, Saving>,
+    /// Чьих баннеров человек ждёт: «игра:персонаж».
+    #[serde(default)]
+    pub wishes: Vec<String>,
     /// Когда какой промокод появился в данных впервые: «игра:код» → unix-секунды.
     #[serde(default)]
     pub codes_seen: BTreeMap<String, i64>,
@@ -574,6 +577,7 @@ impl Default for AppConfig {
             dailies: Default::default(),
             savings: Default::default(),
             codes_seen: Default::default(),
+            wishes: Vec::new(),
             last_version: None,
             language: Language::En,
             video_language: VideoLanguage::En,
@@ -668,6 +672,7 @@ pub fn migrate_v1(raw: &serde_json::Value) -> Option<AppConfig> {
         dailies: Default::default(),
         savings: Default::default(),
         codes_seen: Default::default(),
+        wishes: Vec::new(),
         last_version: None,
         language: Language::En,
         video_language: VideoLanguage::En,
@@ -725,6 +730,7 @@ pub fn migrate_v2(raw: &serde_json::Value) -> Option<AppConfig> {
         dailies: Default::default(),
         savings: Default::default(),
         codes_seen: Default::default(),
+        wishes: Vec::new(),
         last_version: None,
         language: Language::En,
         video_language: VideoLanguage::En,
@@ -925,6 +931,8 @@ fn assemble_current(raw: &serde_json::Value, version: u32, games: Vec<Game>) -> 
         dailies: Dailies::from_raw(raw.get("dailies")),
         savings: savings_from(raw.get("savings")),
         codes_seen: codes_seen_from(raw.get("codesSeen")),
+        // Тот же список отметок, что у кодов: тот же потолок, те же проверки.
+        wishes: redeemed_from(raw.get("wishes")),
         last_version: raw.get("lastVersion").and_then(|v| v.as_str()).map(str::to_string),
         redeemed: redeemed_from(raw.get("redeemed")),
         // Блок `look` от прежней настройки цвета намеренно не читается. У тех,
@@ -1189,6 +1197,7 @@ mod tests {
             dailies: Default::default(),
             savings: Default::default(),
             codes_seen: Default::default(),
+            wishes: Vec::new(),
             last_version: None,
             language: Language::En,
             video_language: VideoLanguage::En,
@@ -1335,6 +1344,7 @@ mod tests {
             dailies: Default::default(),
             savings: Default::default(),
             codes_seen: Default::default(),
+            wishes: Vec::new(),
             last_version: None,
             language: Language::En,
             video_language: VideoLanguage::En,
@@ -1710,6 +1720,14 @@ mod tests {
         }
         assert_eq!(seen.len(), MAX_CODES_SEEN);
         assert!(seen.contains_key("hsr:A") && !seen.contains_key("hsr:B"));
+    }
+
+    #[test]
+    fn wishes_survive_a_reload_and_odd_entries_are_skipped() {
+        let raw = serde_json::json!({ "version": 3, "wishes": ["genshin:Varka", 7, "", "hsr:Ellen"] });
+        let cfg = assemble_current(&raw, 3, Vec::new());
+        assert_eq!(cfg.wishes, ["genshin:Varka", "hsr:Ellen"]);
+        assert_eq!(assemble_current(&serde_json::to_value(&cfg).unwrap(), 3, Vec::new()).wishes, cfg.wishes);
     }
 
     #[test]

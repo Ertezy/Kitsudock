@@ -806,6 +806,20 @@ pub async fn set_redeemed(app: AppHandle, key: String, redeemed: bool) -> Result
     })
 }
 
+/// Чьих баннеров человек ждёт.
+#[tauri::command]
+pub async fn get_wishes(app: AppHandle) -> Vec<String> {
+    config::load(&app).wishes
+}
+
+#[tauri::command]
+pub async fn set_wish(app: AppHandle, key: String, wished: bool) -> Result<(), AppError> {
+    config::update(&app, |cfg| {
+        config::mark_redeemed(&mut cfg.wishes, &key, wished);
+        Ok(())
+    })
+}
+
 /// Когда какой код появился в данных (`config::note_codes`).
 #[tauri::command]
 pub async fn get_codes_seen(app: AppHandle) -> std::collections::BTreeMap<String, i64> {

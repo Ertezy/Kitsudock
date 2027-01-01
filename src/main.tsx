@@ -13,6 +13,7 @@ import { NOTHING_COLLAPSED, asCollapsed, setCollapsedAll } from "./lib/collapse"
 import { asRedeemed, setDockCodes, setRedeemedAll } from "./lib/redeemed";
 import { NO_DAILIES, asDailies, setDailiesAll } from "./lib/dailies";
 import { asCodesSeen, setCodesSeen } from "./lib/newCodes";
+import { asWishes, setWishesAll } from "./lib/wishes";
 import { asSavings, setSavingsAll } from "./lib/savings";
 import { DEFAULT_THEME, asTheme, setThemeAll, startTheme } from "./lib/theme";
 import "./styles.css";
@@ -32,7 +33,8 @@ void Promise.all([
   api.getDailies().then(asDailies, () => NO_DAILIES),
   api.getSavings().then(asSavings, () => ({})),
   api.getCodesSeen().then(asCodesSeen, () => ({})),
-]).then(([lang, videoLang, collapsed, theme, redeemed, dockCodes, dailies, savings, codesSeen]) => {
+  api.getWishes().then(asWishes, () => []),
+]).then(([lang, videoLang, collapsed, theme, redeemed, dockCodes, dailies, savings, codesSeen, wishes]) => {
   setThemeAll(theme);
   startTheme();
   setLanguage(lang);
@@ -43,6 +45,7 @@ void Promise.all([
   setDailiesAll(dailies);
   setSavingsAll(savings);
   setCodesSeen(codesSeen);
+  setWishesAll(wishes);
   // Предохранитель снаружи App: упавшая отрисовка не должна оставлять пустое
   // окно — вместо него короткое сообщение и кнопка перезагрузки.
   ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(

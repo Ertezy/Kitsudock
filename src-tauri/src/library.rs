@@ -272,6 +272,7 @@ mod tests {
             dailies: Default::default(),
             savings: Default::default(),
             codes_seen: Default::default(),
+            wishes: Vec::new(),
             last_version: None,
             language: Language::En,
             video_language: VideoLanguage::En,

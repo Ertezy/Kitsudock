@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import EmptyState from "../components/EmptyState";
 import { calendarOf } from "../lib/calendar";
@@ -7,6 +7,8 @@ import { settingsAction } from "../lib/keys";
 import { useNow } from "../lib/now";
 import { hubTooOld, plainSpaces } from "../lib/panel";
 import { missingToPity, pityOf, pullCost, pullsAt, useSavings } from "../lib/savings";
+import { markWish, useWishes, wishKey } from "../lib/wishes";
+import { api } from "../lib/api";
 import { useLang, useT } from "../i18n";
 import { dayMonth } from "../i18n/format";
 import type { GameView, HubData } from "../types";
@@ -33,6 +35,7 @@ export default function Calendar({ hub, games, onClose, onPick }: Props) {
   const back = useRef<HTMLButtonElement>(null);
   const grid = useRef<HTMLDivElement>(null);
   const savings = useSavings();
+  const wishes = useWishes();
   /** Чьё накопленное сейчас вписывают. */
   const [editing, setEditing] = useState<string | null>(null);
   const { rows, ticks, now } = calendarOf(hub, games, nowSec);
@@ -134,23 +137,41 @@ export default function Calendar({ hub, games, onClose, onPick }: Props) {
                       const have = pulls(when);
                       const pity = toPity(when);
                       const dates = `${dayMonth(lang, banner.startsAt)} – ${dayMonth(lang, banner.endsAt)}`;
+                      const wish = wishKey(banner);
+                      const wished = wishes.has(wish);
+                      const place = { "--at": from, "--span": to - from, "--lane": lane } as React.CSSProperties;
                       return (
-                        <button
-                          key={key}
-                          type="button"
-                          className={`calendar-bar is-${state}${cutStart ? " cut-start" : ""}${cutEnd ? " cut-end" : ""}`}
-                          style={{ "--at": from, "--span": to - from, "--lane": lane } as React.CSSProperties}
-                          title={[name, plainSpaces(banner.title), dates, have && (upcoming ? t.calendar.pullsByStart(have) : t.calendar.pullsByEnd(have)), pity].filter(Boolean).join("\n")}
-                          aria-label={[name, dates, have, pity].filter(Boolean).join(", ")}
-                          onClick={() => onPick(game.id)}
-                        >
-                          <span className="calendar-who">{name}</span>
-                          <span className="calendar-when">
-                            {upcoming ? t.calendar.from(dayMonth(lang, banner.startsAt)) : t.calendar.until(dayMonth(lang, banner.endsAt))}
-                            {have && ` · ${have}`}
-                            {pity && ` · ${pity}`}
-                          </span>
-                        </button>
+                        <Fragment key={key}>
+                          <button
+                            type="button"
+                            className={`calendar-bar is-${state}${cutStart ? " cut-start" : ""}${cutEnd ? " cut-end" : ""}`}
+                            style={place}
+                            title={[name, plainSpaces(banner.title), dates, have && (upcoming ? t.calendar.pullsByStart(have) : t.calendar.pullsByEnd(have)), pity].filter(Boolean).join("\n")}
+                            aria-label={[name, dates, have, pity].filter(Boolean).join(", ")}
+                            onClick={() => onPick(game.id)}
+                          >
+                            <span className="calendar-who">{name}</span>
+                            <span className="calendar-when">
+                              {upcoming ? t.calendar.from(dayMonth(lang, banner.startsAt)) : t.calendar.until(dayMonth(lang, banner.endsAt))}
+                              {have && ` · ${have}`}
+                              {pity && ` · ${pity}`}
+                            </span>
+                          </button>
+                          {/* Соседом, а не внутри: кнопка в кнопке недоступна с клавиатуры. */}
+                          <button
+                            type="button"
+                            className="calendar-wish"
+                            style={place}
+                            aria-pressed={wished}
+                            aria-label={t.calendar.wish(name)}
+                            title={t.calendar.wish(name)}
+                            onClick={() => void markWish(wish, !wished, api.setWish)}
+                          >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                              <path d="M12 3.5l2.6 5.3 5.9.85-4.25 4.15 1 5.85L12 16.9l-5.25 2.75 1-5.85L3.5 9.65l5.9-.85z" />
+                            </svg>
+                          </button>
+                        </Fragment>
                       );
                     })}
                     <span className="calendar-now" aria-hidden="true" />

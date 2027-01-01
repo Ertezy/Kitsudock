@@ -182,6 +182,8 @@ export const ja: Dictionary = {
     report: "問題を報告",
   },
   tray: {
+    wishSoon: (name: string, d: string) => `${name}：${d} から`,
+    wishNow: (name: string, d: string) => `${name}：${d} まで`,
     codesNew: (n: number) => `新しいコード：${n}`,
     codes: (n: number) => `コード：${n}`,
     codesBurning: (n: number, soon: number) => `コード：${n}、24 時間以内に期限切れ：${soon}`,
@@ -195,6 +197,7 @@ export const ja: Dictionary = {
     emptyHint: "ドックにあるゲームのうち、データのあるもののコードがここに表示されます。",
   },
   calendar: {
+    wish: (name: string) => `待っている：${name}`,
     title: "ガチャカレンダー",
     today: "今日",
     until: (d: string) => `${d} まで`,

@@ -181,6 +181,8 @@ export const zh: Dictionary = {
     report: "反馈问题",
   },
   tray: {
+    wishSoon: (name: string, d: string) => `${name}：${d} 开始`,
+    wishNow: (name: string, d: string) => `${name}：${d} 截止`,
     codesNew: (n: number) => `新兑换码：${n}`,
     codes: (n: number) => `兑换码：${n}`,
     codesBurning: (n: number, soon: number) => `兑换码：${n}，一天内过期：${soon}`,
@@ -194,6 +196,7 @@ export const zh: Dictionary = {
     emptyHint: "启动栏中有数据的游戏，其兑换码会显示在这里。",
   },
   calendar: {
+    wish: (name: string) => `期待：${name}`,
     title: "卡池日历",
     today: "今天",
     until: (d: string) => `${d} 截止`,

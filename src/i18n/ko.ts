@@ -183,6 +183,8 @@ export const ko: Dictionary = {
     report: "문제 신고",
   },
   tray: {
+    wishSoon: (name: string, d: string) => `${name}: ${d}부터`,
+    wishNow: (name: string, d: string) => `${name}: ${d}까지`,
     codesNew: (n: number) => `새 코드: ${n}`,
     codes: (n: number) => `코드: ${n}`,
     codesBurning: (n: number, soon: number) => `코드: ${n}, 하루 안에 만료: ${soon}`,
@@ -196,6 +198,7 @@ export const ko: Dictionary = {
     emptyHint: "독에 있는 게임 중 데이터가 있는 게임의 코드가 여기에 표시됩니다.",
   },
   calendar: {
+    wish: (name: string) => `기다리는 캐릭터: ${name}`,
     title: "배너 일정",
     today: "오늘",
     until: (d: string) => `${d}까지`,

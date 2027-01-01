@@ -214,6 +214,8 @@ export const ru: Dictionary = {
   // Экран настроек и первый запуск (было в Settings.tsx и
   // src/screens/settings/*).
   tray: {
+    wishSoon: (name: string, d: string) => `${name}: с ${d}`,
+    wishNow: (name: string, d: string) => `${name}: до ${d}`,
     codesNew: (n: number) => `Новые коды: ${n}`,
     codes: (n: number) => `Коды: ${n}`,
     codesBurning: (n: number, soon: number) => `Коды: ${n}, сгорят за сутки: ${soon}`,
@@ -227,6 +229,7 @@ export const ru: Dictionary = {
     emptyHint: "Здесь появятся промокоды игр из дока, по которым есть данные.",
   },
   calendar: {
+    wish: (name: string) => `Жду: ${name}`,
     title: "Календарь баннеров",
     today: "Сегодня",
     until: (d: string) => `до ${d}`,

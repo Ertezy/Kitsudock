@@ -204,6 +204,8 @@ export const en = {
   // надписи (вкладки, «Дополнительно», «Сохранить», «Найти заново»)
   // используются из одного поля в нескольких местах.
   tray: {
+    wishSoon: (name: string, d: string) => `${name}: from ${d}`,
+    wishNow: (name: string, d: string) => `${name}: until ${d}`,
     codesNew: (n: number) => `New codes: ${n}`,
     codes: (n: number) => `Codes: ${n}`,
     codesBurning: (n: number, soon: number) => `Codes: ${n}, expiring within a day: ${soon}`,
@@ -217,6 +219,7 @@ export const en = {
     emptyHint: "Codes appear here for the games in your dock that we have data for.",
   },
   calendar: {
+    wish: (name: string) => `Waiting for ${name}`,
     title: "Banner calendar",
     today: "Today",
     until: (d: string) => `until ${d}`,

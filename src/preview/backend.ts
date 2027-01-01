@@ -147,6 +147,8 @@ const APP_COMMANDS = [
   "get_just_updated",
   "seen_update",
   "set_tray_status",
+  "get_wishes",
+  "set_wish",
   "get_codes_seen",
   "note_codes",
   "get_savings",
@@ -262,6 +264,7 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
     theme: { mode: "dark", colors: {} } as unknown,
     collapsed: Object.fromEntries(COLLAPSE_PARTS.map((part) => [part, settings.collapsed?.includes(part) ?? false])) as Collapsed,
     redeemed: [] as string[],
+    wishes: [] as string[],
     dockCodes: true,
     dailies: { shown: true, done: {}, weeklyShown: false, weekly: {}, energyShown: false, energy: {}, servers: {} } as Dailies,
     savings: {} as Record<string, Saving>,
@@ -449,6 +452,12 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
     get_just_updated: () => false,
     seen_update: () => null,
     set_tray_status: () => null,
+    get_wishes: () => clone(state.wishes),
+    set_wish: ({ key, wished }) => {
+      state.wishes = state.wishes.filter((k) => k !== key);
+      if (wished) state.wishes.push(String(key));
+      return null;
+    },
     // Два кода новые — чтобы метку было видно.
     get_codes_seen: () => ({}),
     note_codes: ({ keys, now }) =>

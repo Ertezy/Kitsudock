@@ -5,14 +5,15 @@
 import { useEffect, useRef } from "react";
 import type { GameView, HubData } from "../types";
 import { dictionary, useLang, type Lang } from "../i18n";
-import { clockTime } from "../i18n/format";
+import { clockTime, dayMonth } from "../i18n/format";
 import { api } from "./api";
 import { isDone, nextReset, serverOf, trackingOf, useDailies, type Dailies } from "./dailies";
 import { energyOf, isFull } from "./energy";
 import { isNewCode, useCodesSeen, type CodesSeen } from "./newCodes";
-import { activeCodes, hubTooOld } from "./panel";
+import { activeCodes, hubTooOld, plainSpaces } from "./panel";
 import { codeKey, useRedeemed } from "./redeemed";
 import { burnsToday } from "./time";
+import { nextWish, useWishes } from "./wishes";
 
 /** Раз в минуту: сгоревший код и начавшийся игровой день меняют сводку сами. */
 const TICK_MS = 60_000;
@@ -23,6 +24,7 @@ interface Source {
   redeemed: ReadonlySet<string>;
   dailies: Dailies;
   seen: CodesSeen;
+  wishes: ReadonlySet<string>;
 }
 
 /**
@@ -30,9 +32,15 @@ interface Source {
  * дока: коды игры, которой у человека нет, ему ни к чему. Сброс назван
  * временем, а не остатком: остаток пришлось бы обновлять каждую минуту.
  */
-export function trayStatus({ games, hub, redeemed, dailies, seen }: Source, nowSec: number, lang: Lang): string {
+export function trayStatus({ games, hub, redeemed, dailies, seen, wishes }: Source, nowSec: number, lang: Lang): string {
   const t = dictionary(lang).tray;
   const lines: string[] = [];
+
+  const wish = nextWish(hub, games, wishes, nowSec);
+  if (wish) {
+    const name = plainSpaces(wish.featured.join(" · ") || wish.title);
+    lines.push(wish.startsAt > nowSec ? t.wishSoon(name, dayMonth(lang, wish.startsAt)) : t.wishNow(name, dayMonth(lang, wish.endsAt)));
+  }
 
   if (hub && !hubTooOld(hub, nowSec)) {
     const mine = new Set(games.map((g) => g.contentId));
@@ -69,11 +77,12 @@ export function useTrayStatus(games: GameView[], hub: HubData | null): void {
   const redeemed = useRedeemed();
   const dailies = useDailies();
   const seen = useCodesSeen();
+  const wishes = useWishes();
   const sent = useRef<string | null>(null);
 
   useEffect(() => {
     const send = () => {
-      const text = trayStatus({ games, hub, redeemed, dailies, seen }, Math.floor(Date.now() / 1000), lang);
+      const text = trayStatus({ games, hub, redeemed, dailies, seen, wishes }, Math.floor(Date.now() / 1000), lang);
       if (text === sent.current) return;
       sent.current = text;
       // Не дошло — следующая минута попробует снова.
@@ -84,5 +93,5 @@ export function useTrayStatus(games: GameView[], hub: HubData | null): void {
     send();
     const id = window.setInterval(send, TICK_MS);
     return () => window.clearInterval(id);
-  }, [games, hub, redeemed, dailies, seen, lang]);
+  }, [games, hub, redeemed, dailies, seen, wishes, lang]);
 }
