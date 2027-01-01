@@ -334,6 +334,8 @@ export const zh: Dictionary = {
       closeToTrayHint: "应用会继续运行，可以从托盘图标重新打开窗口。",
       trayOnLaunch: "启动游戏后隐藏到托盘",
       trayOnLaunchHint: "窗口不会妨碍游戏。",
+      trayMark: "托盘图标上的圆点",
+      trayMarkHint: "距每日重置或兑换码过期不到三小时，或体力已满时出现。",
       autostart: "开机时启动",
       autostartHint: "启动后隐藏在托盘中，让兑换码和卡池保持最新。",
     },

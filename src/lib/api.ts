@@ -6,6 +6,7 @@ import type { About, AppConfig, Behaviour, FoundGame, GameView, HubData, LaunchW
 import { currentT, type Lang, type VideoLang } from "../i18n";
 import type { CollapsePart } from "./collapse";
 import type { Streak, Tracking } from "./dailies";
+import type { TrayStep } from "./trayStatus";
 import type { Energy } from "./energy";
 import type { PanelPart } from "./panelParts";
 import type { Saving } from "./savings";
@@ -83,7 +84,7 @@ export const api = {
 
   getBehaviour: () => invoke<Behaviour>("get_behaviour"),
   setBehaviour: (b: Behaviour) =>
-    invoke<void>("set_behaviour", { closeToTray: b.closeToTray, trayOnLaunch: b.trayOnLaunch }),
+    invoke<void>("set_behaviour", { closeToTray: b.closeToTray, trayOnLaunch: b.trayOnLaunch, trayMark: b.trayMark }),
 
   getStoreArt: () => invoke<boolean>("get_store_art"),
   setStoreArt: (enabled: boolean) => invoke<void>("set_store_art", { enabled }),
@@ -95,7 +96,7 @@ export const api = {
   getJustUpdated: () => invoke<boolean>("get_just_updated"),
   seenUpdate: () => invoke<void>("seen_update"),
   /** Сводка в подсказке значка в трее (`lib/trayStatus.ts`). */
-  setTrayStatus: (plan: [number, string][]) => invoke<void>("set_tray_status", { plan }),
+  setTrayStatus: (plan: TrayStep[]) => invoke<void>("set_tray_status", { plan }),
   /** Отказ запуска из трея, случившийся, пока окна не было. */
   takeTrayFailure: () => invoke<{ gameId: string; error: unknown } | null>("take_tray_failure"),
   /** Игра, на которой закрыли окно в трее; null — приложение только запущено. */

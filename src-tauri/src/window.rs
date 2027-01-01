@@ -28,6 +28,10 @@ const REFRESH_EVERY: i64 = if cfg!(debug_assertions) { 60 } else { 3 * 60 * 60 }
 const REFRESH_STAY: Duration = Duration::from_secs(if cfg!(debug_assertions) { 15 } else { 60 });
 const TICK: Duration = Duration::from_secs(if cfg!(debug_assertions) { 5 } else { 30 });
 
+/// Сводка наперёд: с какого времени (unix-секунды) какой текст и нужна ли точка
+/// на значке.
+pub type Planned = (i64, String, bool);
+
 /// Состояние главного окна.
 #[derive(Default)]
 pub struct Life {
@@ -48,13 +52,13 @@ pub struct Life {
     /// Игра, выбранная в доке. Живёт, пока живо приложение: новый запуск, как и
     /// раньше, открывается на последней запущенной.
     selected: Mutex<Option<String>>,
-    /// Подсказка значка наперёд: с какого времени (unix-секунды) какой текст.
-    plan: Mutex<Vec<(i64, String)>>,
+    /// Подсказка и точка значка наперёд.
+    plan: Mutex<Vec<Planned>>,
 }
 
-/// Текст, который должен стоять в `now`: последний из наступивших.
-fn planned(plan: &[(i64, String)], now: i64) -> Option<&str> {
-    plan.iter().rev().find(|(from, _)| *from <= now).map(|(_, text)| text.as_str())
+/// Текст и точка, которые должны стоять в `now`: последние из наступивших.
+fn planned(plan: &[Planned], now: i64) -> (&str, bool) {
+    plan.iter().rev().find(|(from, ..)| *from <= now).map_or(("", false), |(_, text, mark)| (text.as_str(), *mark))
 }
 
 fn now() -> i64 {
@@ -62,10 +66,21 @@ fn now() -> i64 {
 }
 
 /// Запоминает подсказку наперёд и сразу ставит нынешнюю.
-pub fn set_plan(app: &AppHandle, plan: Vec<(i64, String)>) -> tauri::Result<()> {
-    let text = planned(&plan, now()).unwrap_or_default().to_string();
+pub fn set_plan(app: &AppHandle, plan: Vec<Planned>) -> tauri::Result<()> {
     *app.state::<Life>().plan.lock().unwrap() = plan;
-    tray::set_status(app, &text)
+    apply_plan(app)
+}
+
+/// Ставит подсказку и точку, которые положены сейчас.
+pub fn apply_plan(app: &AppHandle) -> tauri::Result<()> {
+    let (text, mark) = {
+        let life = app.state::<Life>();
+        let plan = life.plan.lock().unwrap();
+        let (text, mark) = planned(&plan, now());
+        (text.to_string(), mark)
+    };
+    // Конфиг читается, только когда точка вообще нужна.
+    tray::set_status(app, &text, mark && config::load(app).behaviour.tray_mark)
 }
 
 /// Показали или спрятали: прежнее отложенное закрытие больше не действует.
@@ -182,20 +197,24 @@ fn recreate(app: &AppHandle) {
 pub fn start_clock(app: &AppHandle) {
     let app = app.clone();
     std::thread::spawn(move || {
-        let mut shown_text: Option<String> = None;
+        let mut shown: Option<(String, bool)> = None;
         let mut since = now();
         loop {
             std::thread::sleep(TICK);
             let life = app.state::<Life>();
             if !life.released.load(Ordering::SeqCst) {
-                shown_text = None;
+                shown = None;
                 since = now();
                 continue;
             }
-            let text = planned(&life.plan.lock().unwrap(), now()).map(str::to_string);
-            if text != shown_text {
-                let _ = tray::set_status(&app, text.as_deref().unwrap_or_default());
-                shown_text = text;
+            let due = {
+                let plan = life.plan.lock().unwrap();
+                let (text, mark) = planned(&plan, now());
+                Some((text.to_string(), mark))
+            };
+            if due != shown {
+                let _ = apply_plan(&app);
+                shown = due;
             }
             // По часам, а не по числу проверок: пока компьютер спал, их не было, а
             // данные старели.
@@ -213,11 +232,11 @@ mod tests {
 
     #[test]
     fn the_planned_text_is_the_latest_that_has_begun() {
-        let plan = vec![(100, "утро".to_string()), (200, "день".to_string()), (300, String::new())];
-        assert_eq!(planned(&plan, 50), None);
-        assert_eq!(planned(&plan, 100), Some("утро"));
-        assert_eq!(planned(&plan, 299), Some("день"));
-        assert_eq!(planned(&plan, 9999), Some(""));
-        assert_eq!(planned(&[], 100), None);
+        let plan = vec![(100, "утро".to_string(), false), (200, "день".to_string(), true), (300, String::new(), false)];
+        assert_eq!(planned(&plan, 50), ("", false));
+        assert_eq!(planned(&plan, 100), ("утро", false));
+        assert_eq!(planned(&plan, 299), ("день", true));
+        assert_eq!(planned(&plan, 9999), ("", false));
+        assert_eq!(planned(&[], 100), ("", false));
     }
 }

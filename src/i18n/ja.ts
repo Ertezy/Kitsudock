@@ -335,6 +335,8 @@ export const ja: Dictionary = {
       closeToTrayHint: "アプリは動き続けます。トレイのアイコンからウィンドウを戻せます。",
       trayOnLaunch: "ゲーム起動後にトレイに隠す",
       trayOnLaunchHint: "ウィンドウがゲームの邪魔になりません。",
+      trayMark: "トレイアイコンの点",
+      trayMarkHint: "デイリーのリセットやコードの期限まで 3 時間を切ったとき、またはスタミナが満タンのときに表示されます。",
       autostart: "Windows の起動時に起動",
       autostartHint: "トレイに隠れた状態で起動し、コードとガチャを最新に保ちます。",
     },

@@ -281,7 +281,7 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
     savings: {} as Record<string, Saving>,
     animation: settings.motion ?? DEFAULT_PARAMS.motion,
     storeArt: true,
-    behaviour: { closeToTray: true, trayOnLaunch: false } as Behaviour,
+    behaviour: { closeToTray: true, trayOnLaunch: false, trayMark: true } as Behaviour,
     autostart: false,
     hubUrl: null as string | null,
     cacheBytes: 48_234_496,
@@ -423,8 +423,8 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
     },
 
     get_behaviour: () => clone(state.behaviour),
-    set_behaviour: ({ closeToTray, trayOnLaunch }) => {
-      state.behaviour = { closeToTray: Boolean(closeToTray), trayOnLaunch: Boolean(trayOnLaunch) };
+    set_behaviour: ({ closeToTray, trayOnLaunch, trayMark }) => {
+      state.behaviour = { closeToTray: Boolean(closeToTray), trayOnLaunch: Boolean(trayOnLaunch), trayMark: Boolean(trayMark) };
       return null;
     },
     get_store_art: () => state.storeArt,

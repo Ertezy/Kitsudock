@@ -524,14 +524,21 @@ pub async fn set_behaviour(
     app: AppHandle,
     close_to_tray: bool,
     tray_on_launch: bool,
+    tray_mark: bool,
 ) -> Result<(), AppError> {
     config::update(&app, |cfg| {
         cfg.behaviour = config::Behaviour {
             close_to_tray,
             tray_on_launch,
+            tray_mark,
         };
-        Ok(())
-    })
+        Ok::<_, AppError>(())
+    })?;
+    // Точка появляется или пропадает сразу, а не со следующей сводкой.
+    if let Err(e) = crate::window::apply_plan(&app) {
+        log::warn!("[tray] значок не обновился: {e}");
+    }
+    Ok(())
 }
 
 #[tauri::command]
@@ -738,7 +745,7 @@ pub async fn set_daily_server(app: AppHandle, game_id: String, server: config::S
 /// Не `async` по той же причине, что и `set_window_theme`: из двух сводок подряд
 /// последней должна примениться последняя.
 #[tauri::command]
-pub fn set_tray_status(app: AppHandle, plan: Vec<(i64, String)>) -> Result<(), String> {
+pub fn set_tray_status(app: AppHandle, plan: Vec<crate::window::Planned>) -> Result<(), String> {
     crate::window::set_plan(&app, plan).map_err(|e| e.to_string())
 }
 

@@ -358,6 +358,8 @@ export const en = {
       closeToTrayHint: "The app keeps running; bring the window back from the tray icon.",
       trayOnLaunch: "Hide to tray after launching a game",
       trayOnLaunchHint: "The window doesn't get in the game's way.",
+      trayMark: "Dot on the tray icon",
+      trayMarkHint: "It appears when dailies reset or a code expires within three hours, or when energy is full.",
       autostart: "Launch with Windows",
       autostartHint: "Starts hidden in the tray and keeps codes and banners fresh.",
     },

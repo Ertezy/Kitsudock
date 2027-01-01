@@ -227,6 +227,19 @@ function Behaviours() {
         </div>
         <div className="settings-row">
           <div className="settings-row-text">
+            <span className="settings-row-title">{t.settings.behaviour.trayMark}</span>
+            <span className="settings-row-hint">{t.settings.behaviour.trayMarkHint}</span>
+          </div>
+          <div className="settings-row-control">
+            <Switch
+              checked={b.trayMark}
+              label={t.settings.behaviour.trayMark}
+              onChange={(next) => save({ ...b, trayMark: next })}
+            />
+          </div>
+        </div>
+        <div className="settings-row">
+          <div className="settings-row-text">
             <span className="settings-row-title">{t.settings.behaviour.autostart}</span>
             <span className="settings-row-hint">{t.settings.behaviour.autostartHint}</span>
           </div>

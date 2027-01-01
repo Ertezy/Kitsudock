@@ -160,6 +160,14 @@ pub struct Behaviour {
     pub close_to_tray: bool,
     /// После удачного запуска игры окно уходит в трей.
     pub tray_on_launch: bool,
+    /// Точка на значке в трее, когда что-то скоро пропадёт. Поле моложе блока:
+    /// без умолчания старый конфиг потерял бы весь блок.
+    #[serde(default = "on")]
+    pub tray_mark: bool,
+}
+
+fn on() -> bool {
+    true
 }
 
 impl Default for Behaviour {
@@ -167,6 +175,7 @@ impl Default for Behaviour {
         Self {
             close_to_tray: true,
             tray_on_launch: false,
+            tray_mark: true,
         }
     }
 }
@@ -1424,7 +1433,7 @@ mod tests {
             hub_url: Some("https://example.test/hub.json".into()),
             last_played: Some("zzz".into()),
             seeded: true,
-            behaviour: Behaviour { close_to_tray: false, tray_on_launch: true },
+            behaviour: Behaviour { close_to_tray: false, tray_on_launch: true, tray_mark: false },
             store_art: true,
             animation: true,
             dock_codes: true,
@@ -1447,6 +1456,7 @@ mod tests {
         assert_eq!(back.version, 3);
         assert!(!back.behaviour.close_to_tray);
         assert!(back.behaviour.tray_on_launch);
+        assert!(!back.behaviour.tray_mark);
         assert!(back.seeded);
     }
 
@@ -1526,6 +1536,8 @@ mod tests {
         let cfg = assemble_current(&raw, 3, Vec::new());
         assert!(!cfg.behaviour.close_to_tray);
         assert!(cfg.behaviour.tray_on_launch);
+        // Поля в сохранённом блоке ещё нет — умолчание, а остальное на месте.
+        assert!(cfg.behaviour.tray_mark);
     }
 
     #[test]

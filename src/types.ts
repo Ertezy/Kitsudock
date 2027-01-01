@@ -135,6 +135,8 @@ export interface LaunchResult {
 export interface Behaviour {
   closeToTray: boolean;
   trayOnLaunch: boolean;
+  /** Точка на значке в трее, когда что-то скоро пропадёт. */
+  trayMark: boolean;
 }
 
 export interface FoundGame {

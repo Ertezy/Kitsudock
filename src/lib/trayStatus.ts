@@ -3,7 +3,7 @@
 // открывать незачем.
 
 import { useEffect, useRef } from "react";
-import type { GameView, HubData } from "../types";
+import type { Code, GameView, HubData } from "../types";
 import { dictionary, useLang, type Lang } from "../i18n";
 import { clockTime, dayMonth } from "../i18n/format";
 import { api } from "./api";
@@ -33,25 +33,39 @@ interface Source {
   wishes: ReadonlySet<string>;
 }
 
+/** Незабранные коды игр дока: коды игры, которой у человека нет, ему ни к чему. */
+function openCodes(games: GameView[], hub: HubData | null, redeemed: ReadonlySet<string>, nowSec: number): Code[] {
+  if (!hub || hubTooOld(hub, nowSec)) return [];
+  const mine = new Set(games.map((g) => g.contentId));
+  return activeCodes(hub.codes, nowSec).filter((c) => mine.has(c.gameId) && !redeemed.has(codeKey(c)));
+}
+
+/** Игры, за ежедневками которых следят. */
+const trackedOf = (games: GameView[], dailies: Dailies) => (dailies.shown ? games.filter((g) => trackingOf(dailies, g) !== "off") : []);
+
+/** Из них — с полной энергией, если её просили показывать. */
+const fullOf = (tracked: GameView[], dailies: Dailies, nowSec: number) =>
+  tracked.filter((g) => {
+    const rules = energyOf(g.contentId);
+    const saved = dailies.energy[g.id];
+    return dailies.energyShown && rules !== null && saved !== undefined && isFull(saved, rules.rate, nowSec);
+  });
+
 /**
- * Строки сводки, каждая — только когда ей есть что сказать. Считаются игры
- * дока: коды игры, которой у человека нет, ему ни к чему. Сброс назван
+ * Строки сводки, каждая — только когда ей есть что сказать. Сброс назван
  * временем, а не остатком: остаток пришлось бы обновлять каждую минуту.
  */
 export function trayStatus({ games, hub, redeemed, dailies, seen, wishes }: Source, nowSec: number, lang: Lang): string {
   const t = dictionary(lang).tray;
   const lines: string[] = [];
 
-  if (hub && !hubTooOld(hub, nowSec)) {
-    const mine = new Set(games.map((g) => g.contentId));
-    const open = activeCodes(hub.codes, nowSec).filter((c) => mine.has(c.gameId) && !redeemed.has(codeKey(c)));
-    const burning = open.filter((c) => c.expiresAt !== null && burnsToday(c.expiresAt, nowSec)).length;
-    const fresh = open.filter((c) => isNewCode(seen, c, nowSec)).length;
-    if (fresh > 0) lines.push(t.codesNew(fresh));
-    if (open.length > 0) lines.push(burning > 0 ? t.codesBurning(open.length, burning) : t.codes(open.length));
-  }
+  const open = openCodes(games, hub, redeemed, nowSec);
+  const burning = open.filter((c) => c.expiresAt !== null && burnsToday(c.expiresAt, nowSec)).length;
+  const fresh = open.filter((c) => isNewCode(seen, c, nowSec)).length;
+  if (fresh > 0) lines.push(t.codesNew(fresh));
+  if (open.length > 0) lines.push(burning > 0 ? t.codesBurning(open.length, burning) : t.codes(open.length));
 
-  const tracked = dailies.shown ? games.filter((g) => trackingOf(dailies, g) !== "off") : [];
+  const tracked = trackedOf(games, dailies);
   if (tracked.length > 0) {
     const waiting = tracked.filter((g) => !isDone(dailies, g, nowSec));
     // Ждут — важен ближайший сброс среди них; всё сделано — когда начнётся новое.
@@ -59,14 +73,8 @@ export function trayStatus({ games, hub, redeemed, dailies, seen, wishes }: Sour
     const at = clockTime(lang, reset);
     lines.push(waiting.length > 0 ? t.dailies(waiting.length, at) : t.dailiesDone(at));
   }
-  if (dailies.energyShown) {
-    const full = tracked.filter((g) => {
-      const rules = energyOf(g.contentId);
-      const saved = dailies.energy[g.id];
-      return rules !== null && saved !== undefined && isFull(saved, rules.rate, nowSec);
-    }).length;
-    if (full > 0) lines.push(t.energyFull(full));
-  }
+  const full = fullOf(tracked, dailies, nowSec).length;
+  if (full > 0) lines.push(t.energyFull(full));
   // Последней: не поместится всё — в подсказке пропадёт она, а не то, что горит
   // сегодня. Дата баннера есть и в календаре.
   const wish = nextWish(hub, games, wishes, nowSec);
@@ -77,17 +85,40 @@ export function trayStatus({ games, hub, redeemed, dailies, seen, wishes }: Sour
   return lines.join("\n");
 }
 
+/** Меньше этого до сброса или сгорания — пора напомнить. */
+const SOON = 3 * 3600;
+
+/**
+ * Нужна ли точка на значке: скоро пропадёт то, что ещё можно успеть, — или
+ * энергия уже полная и копится впустую. Просто незабранные коды и ежедневки
+ * точку не зажигают: она горела бы почти всегда, и её перестали бы замечать.
+ */
+export function trayMark({ games, hub, redeemed, dailies }: Source, nowSec: number): boolean {
+  const soon = (at: number) => at > nowSec && at - nowSec <= SOON;
+  const tracked = trackedOf(games, dailies);
+  return (
+    openCodes(games, hub, redeemed, nowSec).some((c) => c.expiresAt !== null && soon(c.expiresAt)) ||
+    tracked.some((g) => !isDone(dailies, g, nowSec) && soon(nextReset(nowSec, serverOf(dailies, g.id), g.contentId))) ||
+    fullOf(tracked, dailies, nowSec).length > 0
+  );
+}
+
 /** На сколько вперёд и с каким шагом считать: окно в трее закрывается, и дальше
  *  текст меняет Rust. Раз в три часа он создаёт окно снова — сутки с запасом. */
 const PLAN_SEC = 86_400;
 const PLAN_STEP = 300;
 
-/** Сводка наперёд: [с какого времени, текст]. Повторы не пишутся. */
-export function trayPlan(source: Source, nowSec: number, lang: Lang): [number, string][] {
-  const plan: [number, string][] = [];
+/** С какого времени какой текст и нужна ли точка на значке. */
+export type TrayStep = [from: number, text: string, mark: boolean];
+
+/** Сводка наперёд. Повторы не пишутся. */
+export function trayPlan(source: Source, nowSec: number, lang: Lang): TrayStep[] {
+  const plan: TrayStep[] = [];
   for (let at = nowSec; at <= nowSec + PLAN_SEC; at += PLAN_STEP) {
     const text = trayStatus(source, at, lang);
-    if (plan.length === 0 || plan[plan.length - 1]![1] !== text) plan.push([at, text]);
+    const mark = trayMark(source, at);
+    const last = plan[plan.length - 1];
+    if (!last || last[1] !== text || last[2] !== mark) plan.push([at, text, mark]);
   }
   return plan;
 }
@@ -107,7 +138,7 @@ export function useTrayStatus(games: GameView[], hub: HubData | null): void {
     const send = () => {
       const plan = trayPlan({ games, hub, redeemed, dailies, seen, wishes }, Math.floor(Date.now() / 1000), lang);
       // Начало сдвигается каждую минуту — сравниваются тексты и времена смен.
-      const key = JSON.stringify([plan[0]![1], plan.slice(1)]);
+      const key = JSON.stringify([plan[0]!.slice(1), plan.slice(1)]);
       if (key === sent.current && ++quiet.current < RESEND_TICKS) return;
       sent.current = key;
       quiet.current = 0;

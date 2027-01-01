@@ -3,6 +3,8 @@
 //! Меню: все игры в порядке дока, черта, «показать окно», «выход». Запуск игр
 //! из трея добавлен позже — раньше меню намеренно было из двух пунктов.
 
+use std::sync::atomic::{AtomicBool, Ordering};
+
 use serde::Serialize;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
@@ -163,13 +165,44 @@ fn tooltip(status: &str) -> String {
     text
 }
 
-/// Меняет сводку в подсказке значка. Саму сводку считает страница: у неё и
-/// данные, и отметки, и язык. Без трея — ничего не делает.
-pub fn set_status(app: &AppHandle, status: &str) -> tauri::Result<()> {
-    match app.tray_by_id("main") {
-        Some(tray) => tray.set_tooltip(Some(tooltip(status))),
-        None => Ok(()),
+/// Точка «что-то скоро пропадёт»: в правом нижнем углу, центр и радиус в точках
+/// рисунка 32×32. На панели задач значок вдвое меньше, поэтому она крупная.
+const MARK_CENTRE: f32 = 24.5;
+const MARK_RADIUS: f32 = 6.5;
+/// Прозрачный ободок отделяет её от белой мордочки.
+const MARK_GAP: f32 = 2.0;
+const MARK_COLOUR: [u8; 3] = [0xe5, 0x48, 0x4d];
+
+/// Значок с точкой. Рисуется из обычного, чтобы не держать второй рисунок.
+fn marked_icon() -> Vec<u8> {
+    let mut pixels = TRAY_ICON.to_vec();
+    for (i, pixel) in pixels.chunks_exact_mut(4).enumerate() {
+        let (x, y) = (i as u32 % TRAY_ICON_SIZE, i as u32 / TRAY_ICON_SIZE);
+        let far = (x as f32 + 0.5 - MARK_CENTRE).hypot(y as f32 + 0.5 - MARK_CENTRE);
+        // Доля точки экрана внутри круга: край сглажен.
+        let inside = |radius: f32| (radius - far + 0.5).clamp(0.0, 1.0);
+        let dot = inside(MARK_RADIUS);
+        if dot > 0.0 {
+            pixel[..3].copy_from_slice(&MARK_COLOUR);
+            pixel[3] = (dot * 255.0) as u8;
+        } else {
+            pixel[3] = (f32::from(pixel[3]) * (1.0 - inside(MARK_RADIUS + MARK_GAP))) as u8;
+        }
     }
+    pixels
+}
+
+/// Меняет сводку в подсказке значка и точку на нём. Саму сводку считает
+/// страница: у неё и данные, и отметки, и язык. Без трея — ничего не делает.
+pub fn set_status(app: &AppHandle, status: &str, mark: bool) -> tauri::Result<()> {
+    /// Стоит ли точка сейчас: рисунок меняется только вместе с ней.
+    static MARKED: AtomicBool = AtomicBool::new(false);
+    let Some(tray) = app.tray_by_id("main") else { return Ok(()) };
+    if MARKED.swap(mark, Ordering::SeqCst) != mark {
+        let pixels = if mark { marked_icon() } else { TRAY_ICON.to_vec() };
+        tray.set_icon(Some(tauri::image::Image::new_owned(pixels, TRAY_ICON_SIZE, TRAY_ICON_SIZE)))?;
+    }
+    tray.set_tooltip(Some(tooltip(status)))
 }
 
 pub fn setup(app: &AppHandle) -> tauri::Result<()> {
@@ -299,6 +332,19 @@ mod tests {
         assert_eq!(tooltip(&format!("{fits}я")), "Kitsudock");
         // Знак вне основной плоскости занимает два места.
         assert_eq!(tooltip(&"🦊".repeat(59)), "Kitsudock");
+    }
+
+    #[test]
+    fn the_mark_sits_in_the_corner_and_leaves_the_face_alone() {
+        let marked = marked_icon();
+        assert_eq!(marked.len(), TRAY_ICON.len());
+        let at = |pixels: &[u8], x: usize, y: usize| pixels[(y * 32 + x) * 4..][..4].to_vec();
+        assert_eq!(at(&marked, 24, 24), [0xe5, 0x48, 0x4d, 255]);
+        // Ободок прозрачный, дальше рисунок прежний.
+        assert_eq!(at(&marked, 24, 16)[3], 0);
+        for (x, y) in [(0, 15), (8, 8), (16, 12), (10, 24)] {
+            assert_eq!(at(&marked, x, y), at(TRAY_ICON, x, y));
+        }
     }
 
     #[test]

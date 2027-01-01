@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { trayPlan, trayStatus } from "./trayStatus";
+import { trayMark, trayPlan, trayStatus } from "./trayStatus";
 import { LANGS } from "../i18n/native";
 import { codeKey } from "./redeemed";
 import { NO_DAILIES, type Dailies } from "./dailies";
@@ -66,7 +66,7 @@ describe("сводка в подсказке значка", () => {
   it("план на сутки: код сгорит, день начнётся заново — и всё это записано заранее", () => {
     const source = { games, hub: hub([code("hsr", "FOX", NOW + 5 * HOUR)]), redeemed: none, seen: {}, wishes: none, dailies: dailies({ done: { hsr: NOW, zzz: NOW }, servers: { hsr: "asia", zzz: "asia" } }) };
     const plan = trayPlan(source, NOW, "ru");
-    expect(plan[0]).toEqual([NOW, trayStatus(source, NOW, "ru")]);
+    expect(plan[0]).toEqual([NOW, trayStatus(source, NOW, "ru"), false]);
     const at = (sec: number) => plan.filter(([from]) => from <= sec).pop()![1];
     expect(at(NOW + 4 * HOUR)).toContain("Коды: 1");
     expect(at(NOW + 6 * HOUR)).not.toContain("Коды");
@@ -74,6 +74,31 @@ describe("сводка в подсказке значка", () => {
     expect(at(NOW + 7 * HOUR)).toContain("Ежедневки сделаны");
     expect(at(NOW + 9 * HOUR)).toContain("Ежедневки: 2");
     expect(plan.length).toBeLessThan(8);
+    // Код сгорает через пять часов: точка горит последние три из них.
+    const marked = (sec: number) => plan.filter(([from]) => from <= sec).pop()![2];
+    expect([1, 3, 4.9, 5.1].map((h) => marked(NOW + h * HOUR))).toEqual([false, true, true, false]);
+  });
+
+  it("точка — когда до сброса или сгорания меньше трёх часов либо энергия полная", () => {
+    const mark = (d: Dailies, at = NOW, data: HubData | null = null, redeemed: ReadonlySet<string> = none) =>
+      trayMark({ games, hub: data, redeemed, seen: {}, wishes: none, dailies: d }, at);
+    const asia = { servers: { hsr: "asia", zzz: "asia" } } as Partial<Dailies>;
+    // Азиатский сброс — в 20:00 UTC.
+    expect(mark(dailies(asia))).toBe(false);
+    expect(mark(dailies(asia), NOW + 6 * HOUR)).toBe(true);
+    expect(mark(dailies({ ...asia, done: { hsr: NOW, zzz: NOW } }), NOW + 6 * HOUR)).toBe(false);
+    expect(mark(dailies({ ...asia, shown: false }), NOW + 6 * HOUR)).toBe(false);
+
+    const off = dailies({ shown: false });
+    const data = hub([code("hsr", "FOX", NOW + 2 * HOUR), code("genshin", "NOT_MINE", NOW + HOUR)]);
+    expect(mark(off, NOW, data)).toBe(true);
+    expect(mark(off, NOW, data, new Set([codeKey(data.codes[0]!)]))).toBe(false);
+    // Просто незабранный код точку не зажигает.
+    expect(mark(off, NOW, hub(codes))).toBe(false);
+
+    const energy = { hsr: { value: 300, cap: 300, at: NOW } };
+    expect(mark(dailies({ ...asia, energyShown: true, energy }))).toBe(true);
+    expect(mark(dailies({ ...asia, energy }))).toBe(false);
   });
 
   it("на любом языке помещается в подсказку Windows", () => {

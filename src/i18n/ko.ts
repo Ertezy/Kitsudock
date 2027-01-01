@@ -336,6 +336,8 @@ export const ko: Dictionary = {
       closeToTrayHint: "앱은 계속 실행됩니다. 트레이 아이콘에서 창을 다시 열 수 있습니다.",
       trayOnLaunch: "게임 실행 후 트레이로 숨기기",
       trayOnLaunchHint: "창이 게임을 방해하지 않습니다.",
+      trayMark: "트레이 아이콘의 점",
+      trayMarkHint: "일일 임무 초기화나 코드 만료까지 3시간이 남지 않았거나 스태미나가 가득 찼을 때 나타납니다.",
       autostart: "Windows 시작 시 실행",
       autostartHint: "트레이에 숨은 상태로 시작해 코드와 배너를 최신으로 유지합니다.",
     },
