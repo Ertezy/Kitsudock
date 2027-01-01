@@ -209,6 +209,11 @@ export const ru: Dictionary = {
     dailies: (n: number, at: string) => `Ежедневки: ${n}, сброс в ${at}`,
     dailiesDone: (at: string) => `Ежедневки сделаны, сброс в ${at}`,
   },
+  allCodes: {
+    title: "Все промокоды",
+    emptyTitle: "Кодов пока нет",
+    emptyHint: "Здесь появятся промокоды игр из дока, по которым есть данные.",
+  },
   calendar: {
     title: "Календарь баннеров",
     today: "Сегодня",

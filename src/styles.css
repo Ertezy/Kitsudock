@@ -2602,12 +2602,15 @@ img.daily-icon { display: block; }
   transform: none;
 }
 
-/* Кнопки внизу панели: настройки и календарь баннеров. */
+/* Кнопки внизу панели: настройки, календарь баннеров и все коды. */
 .panel-tools { display: flex; gap: 10px; }
-.panel-calendar svg { width: 24px; height: 24px; }
+.panel-calendar svg,
+.panel-all-codes svg { width: 24px; height: 24px; }
 /* Поворачивается только шестерёнка. */
 .panel-calendar:hover svg,
-.panel-calendar:focus-visible svg { transform: none; }
+.panel-calendar:focus-visible svg,
+.panel-all-codes:hover svg,
+.panel-all-codes:focus-visible svg { transform: none; }
 
 .panel-stale { font-size: var(--text-xs); font-variant-numeric: tabular-nums; color: var(--ink-faint); }
 
@@ -2925,6 +2928,20 @@ img.daily-icon { display: block; }
 .calendar-bar.is-hot .calendar-when { color: var(--ink); }
 :root[data-motion="off"] .calendar-bar,
 :root[data-motion="off"] .calendar-bar::before { transition: none; }
+
+/* Все коды (`screens/AllCodes.tsx`): столбец на игру, сколько помещается в окно.
+   Список здесь не в коробке с потолком: прокручивается весь экран. */
+.all-codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  align-items: start;
+  gap: 26px 24px;
+  padding-top: 6px;
+}
+.all-codes > section { min-width: 0; }
+.all-codes-game { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.all-codes-left { margin-left: auto; font-size: var(--text-sm); font-variant-numeric: tabular-nums; color: var(--ink-dim); }
+.all-codes .codes-box { max-height: none; overflow-y: visible; }
 
 /* Экран настроек. Размеры — переменными здесь, а не числами по месту: так же
    сделано у дока. */

@@ -13,6 +13,7 @@ import GameArt from "./components/GameArt";
 import PlayButton from "./components/PlayButton";
 import GameDock from "./components/GameDock";
 import SocialLinks from "./components/SocialLinks";
+import AllCodes from "./screens/AllCodes";
 import Calendar from "./screens/Calendar";
 import Settings from "./screens/Settings";
 import FirstRunView from "./screens/settings/FirstRunView";
@@ -20,7 +21,7 @@ import { currentLang, currentT, setLanguage, systemLang, useT } from "./i18n";
 import { errorText } from "./i18n/errors";
 import type { GameView, HubData, LaunchResult, LaunchWay } from "./types";
 
-type Screen = "loading" | "firstRun" | "main" | "settings" | "calendar";
+type Screen = "loading" | "firstRun" | "main" | "settings" | "calendar" | "codes";
 
 export default function App() {
   const [games, setGames] = useState<GameView[]>([]);
@@ -157,8 +158,9 @@ export default function App() {
   useEffect(() => {
     const unlisten = listen<{ gameId: string; error: unknown }>("tray-launch-failed", (e) => {
       setSelectedId(e.payload.gameId);
-      // В календаре кнопки Play нет, и ошибку было бы негде увидеть.
-      setScreen((current) => (current === "calendar" ? "main" : current));
+      // В календаре и на экране кодов кнопки Play нет, и ошибку было бы негде
+      // увидеть.
+      setScreen((current) => (current === "calendar" || current === "codes" ? "main" : current));
       trayFailureId.current += 1;
       setTrayFailure({ gameId: e.payload.gameId, text: errorText(currentT(), e.payload.error), id: trayFailureId.current });
     });
@@ -311,6 +313,11 @@ export default function App() {
     setScreen("main");
   }, []);
 
+  const closeCodes = useCallback(() => {
+    returnFocus.current = ".panel-all-codes";
+    setScreen("main");
+  }, []);
+
   // Игра выбрана в календаре: фокус — на её иконке, как после выбора в панели.
   const pickFromCalendar = useCallback((id: string) => {
     returnFocus.current = '.dock-item[aria-current="true"]';
@@ -380,6 +387,10 @@ export default function App() {
     return <Settings onClose={closeSettings} />;
   }
 
+  if (screen === "codes") {
+    return <AllCodes hub={hub} games={games} onClose={closeCodes} />;
+  }
+
   if (screen === "calendar") {
     return <Calendar hub={hub} games={games} onClose={closeCalendar} onPick={pickFromCalendar} />;
   }
@@ -397,6 +408,7 @@ export default function App() {
         gamesFailed={error !== ""}
         onOpenSettings={() => setScreen("settings")}
         onOpenCalendar={() => setScreen("calendar")}
+        onOpenCodes={() => setScreen("codes")}
         appVersion={appVersion}
       />
       <main className="stage">

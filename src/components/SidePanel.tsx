@@ -34,11 +34,12 @@ interface Props {
   /** Открыть экран настроек — вызывается по клику на шестерёнку. */
   onOpenSettings: () => void;
   onOpenCalendar: () => void;
+  onOpenCodes: () => void;
   /** Версия работающего приложения; null — ещё не узнали. */
   appVersion: string | null;
 }
 
-export default function SidePanel({ hub, games, onSelect, selectedContentId, selectedTitle, gamesFailed, onOpenSettings, onOpenCalendar, appVersion }: Props) {
+export default function SidePanel({ hub, games, onSelect, selectedContentId, selectedTitle, gamesFailed, onOpenSettings, onOpenCalendar, onOpenCodes, appVersion }: Props) {
   const lang = useLang();
   const t = useT();
   const videoLang = useVideoLanguage();
@@ -196,6 +197,18 @@ export default function SidePanel({ hub, games, onSelect, selectedContentId, sel
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
               <path d="M8 3v4M16 3v4M7.5 11.5h6M10.5 16h6" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className="panel-gear panel-all-codes"
+            onClick={onOpenCodes}
+            aria-label={t.allCodes.title}
+            title={t.allCodes.title}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4.5 12v6.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V12M3.5 8h17v4h-17zM12 8v12.5" />
+              <path d="M12 8c-5.5 0-5.5-5-2.5-5C11.500 3 12 8 12 8s.5-5 2.500-5c3 0 3 5-2.500 5" />
             </svg>
           </button>
         </div>

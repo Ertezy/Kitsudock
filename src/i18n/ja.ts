@@ -177,6 +177,11 @@ export const ja: Dictionary = {
     dailies: (n: number, at: string) => `未完了のデイリー：${n}、${at} リセット`,
     dailiesDone: (at: string) => `デイリー完了、${at} リセット`,
   },
+  allCodes: {
+    title: "すべてのコード",
+    emptyTitle: "コードはまだありません",
+    emptyHint: "ドックにあるゲームのうち、データのあるもののコードがここに表示されます。",
+  },
   calendar: {
     title: "ガチャカレンダー",
     today: "今日",

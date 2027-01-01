@@ -178,6 +178,11 @@ export const ko: Dictionary = {
     dailies: (n: number, at: string) => `남은 일일 임무: ${n}, ${at} 초기화`,
     dailiesDone: (at: string) => `일일 임무 완료, ${at} 초기화`,
   },
+  allCodes: {
+    title: "모든 코드",
+    emptyTitle: "아직 코드가 없습니다",
+    emptyHint: "독에 있는 게임 중 데이터가 있는 게임의 코드가 여기에 표시됩니다.",
+  },
   calendar: {
     title: "배너 일정",
     today: "오늘",

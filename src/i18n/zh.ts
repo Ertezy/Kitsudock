@@ -176,6 +176,11 @@ export const zh: Dictionary = {
     dailies: (n: number, at: string) => `未完成每日：${n}，${at} 重置`,
     dailiesDone: (at: string) => `每日已全部完成，${at} 重置`,
   },
+  allCodes: {
+    title: "全部兑换码",
+    emptyTitle: "暂无兑换码",
+    emptyHint: "启动栏中有数据的游戏，其兑换码会显示在这里。",
+  },
   calendar: {
     title: "卡池日历",
     today: "今天",

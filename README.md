@@ -117,6 +117,8 @@ unsigned (see [Install](#install)).*
   in your other games.
 - **Dailies:** tick off each game when you're done for today. The ticks clear themselves at
   4:00 server time; pick the server of each game in Settings → Behavior.
+- **All codes on one screen:** copy, redeem and tick off the codes of every game without
+  switching between them.
 - **Banner calendar:** the banners of all your games on one timeline — what's running, what
   ends soon and what starts next. Enter the currency and tickets you have saved, and it
   estimates how many pulls you'll have when each banner starts.

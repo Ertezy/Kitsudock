@@ -1,6 +1,7 @@
 **What's new in 0.1.9**
 - **Dailies.** Tick off each game when you're done for today. The ticks clear themselves at 4:00 server time; pick the server of each game in Settings → Behavior.
 - **Redeemed codes.** Tick a code you've used and it moves out of the way. The number on a game's icon shows how many are left.
+- **All codes on one screen.** The gift button next to the settings gear shows the codes of every game at once: copy them, open the redeem page and tick them off without switching games.
 - **Ending soon in other games.** The panel reminds you about codes and banners that end within three days in the games you haven't opened.
 - **Banner calendar.** The banners of all your games on one timeline: what's running, what ends soon and what starts next. The button is next to the settings gear.
 - **Pull forecast.** In the calendar, enter the currency and tickets you have saved: it shows roughly how many pulls you'll have when each banner starts.
@@ -18,6 +19,7 @@
 **Что нового в 0.1.9**
 - **Ежедневки.** Отмечайте игры, в которых на сегодня всё сделано. Отметки снимаются сами в 4:00 по времени сервера; сервер каждой игры выбирается в Настройки → Поведение.
 - **Забранные коды.** Отметьте использованный код, и он уйдёт вниз. Число на иконке игры показывает, сколько осталось забрать.
+- **Все промокоды на одном экране.** Кнопка с подарком рядом с шестерёнкой показывает коды сразу всех игр: копируйте, открывайте страницу «забрать» и отмечайте, не переключая игры.
 - **Скоро в других играх.** Панель напоминает о кодах и баннерах, которые закончатся в ближайшие три дня в играх, которые сейчас не открыты.
 - **Календарь баннеров.** Баннеры всех ваших игр на одной шкале: что идёт, что скоро закончится и что начнётся следом. Кнопка — рядом с шестерёнкой.
 - **Прогноз круток.** Впишите в календаре накопленную валюту и билеты: он покажет, сколько примерно круток будет к началу каждого баннера.

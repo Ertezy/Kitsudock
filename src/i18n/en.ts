@@ -199,6 +199,11 @@ export const en = {
     dailies: (n: number, at: string) => `Dailies left: ${n}, reset at ${at}`,
     dailiesDone: (at: string) => `Dailies done, reset at ${at}`,
   },
+  allCodes: {
+    title: "All codes",
+    emptyTitle: "No codes right now",
+    emptyHint: "Codes appear here for the games in your dock that we have data for.",
+  },
   calendar: {
     title: "Banner calendar",
     today: "Today",
