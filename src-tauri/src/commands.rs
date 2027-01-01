@@ -806,6 +806,21 @@ pub async fn set_redeemed(app: AppHandle, key: String, redeemed: bool) -> Result
     })
 }
 
+/// Заметки к играм.
+#[tauri::command]
+pub async fn get_notes(app: AppHandle) -> std::collections::BTreeMap<String, String> {
+    config::load(&app).notes
+}
+
+/// Записать заметку к игре; пустая — убрать.
+#[tauri::command]
+pub async fn set_note(app: AppHandle, game_id: String, text: String) -> Result<(), AppError> {
+    config::update(&app, |cfg| {
+        config::set_note(cfg, game_id, &text);
+        Ok(())
+    })
+}
+
 /// Чьих баннеров человек ждёт.
 #[tauri::command]
 pub async fn get_wishes(app: AppHandle) -> Vec<String> {

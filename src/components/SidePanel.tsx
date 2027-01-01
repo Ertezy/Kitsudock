@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import DailiesRow from "./panel/DailiesRow";
+import GameNote from "./panel/GameNote";
 import EndingSoon from "./panel/EndingSoon";
 import PromoCodes from "./panel/PromoCodes";
 import Banners from "./panel/Banners";
@@ -28,6 +29,8 @@ interface Props {
   /** Название выбранной игры; null — игр нет вовсе. Нужно пустой панели:
    *  сказать, что игр нет, или что для этой игры данных нет. */
   selectedTitle: string | null;
+  /** Игра дока — для заметки; null — игр нет. */
+  selectedId: string | null;
   /** Список игр не загрузился (над артом при этом баннер ошибки). Пустая
    *  панель тогда не говорит «игр нет»: игры есть, их просто не прочитали. */
   gamesFailed: boolean;
@@ -39,7 +42,7 @@ interface Props {
   appVersion: string | null;
 }
 
-export default function SidePanel({ hub, games, onSelect, selectedContentId, selectedTitle, gamesFailed, onOpenSettings, onOpenCalendar, onOpenCodes, appVersion }: Props) {
+export default function SidePanel({ hub, games, onSelect, selectedContentId, selectedTitle, selectedId, gamesFailed, onOpenSettings, onOpenCalendar, onOpenCodes, appVersion }: Props) {
   const lang = useLang();
   const t = useT();
   const videoLang = useVideoLanguage();
@@ -158,6 +161,7 @@ export default function SidePanel({ hub, games, onSelect, selectedContentId, sel
         {hub && <PromoCodes codes={codes} games={hub.games} nowSec={nowSec} />}
         <Banners banners={banners} nowSec={nowSec} />
         <Videos videos={videos} nowSec={nowSec} />
+        {selectedId !== null && <GameNote key={selectedId} gameId={selectedId} title={selectedTitle ?? ""} />}
         {empty && <EmptyState className="panel-empty" title={emptyTitle} hint={emptyHint} art={emptyArt(reason)} />}
       </div>
 

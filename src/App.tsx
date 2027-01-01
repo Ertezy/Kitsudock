@@ -407,6 +407,7 @@ export default function App() {
         onSelect={pick}
         selectedContentId={selected?.contentId ?? null}
         selectedTitle={selected?.title ?? null}
+        selectedId={selected?.id ?? null}
         // Ошибка здесь бывает только от загрузки списка игр (`load`, `reloadGames`),
         // и удачная загрузка её снимает.
         gamesFailed={error !== ""}

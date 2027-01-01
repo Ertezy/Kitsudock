@@ -451,6 +451,31 @@ pub fn mark_redeemed(list: &mut Vec<String>, key: &str, redeemed: bool) {
     }
 }
 
+/// Самая длинная заметка, в знаках. Столько же пускает поле (`lib/notes.ts`).
+const MAX_NOTE: usize = 2000;
+
+/// Записывает заметку; пустая — убирает её. Заодно уходят заметки игр, которых
+/// больше нет.
+pub fn set_note(cfg: &mut AppConfig, game_id: String, text: &str) {
+    let text: String = text.trim_end().chars().take(MAX_NOTE).collect();
+    if text.trim().is_empty() {
+        cfg.notes.remove(&game_id);
+    } else {
+        cfg.notes.insert(game_id, text);
+    }
+    let games = &cfg.games;
+    cfg.notes.retain(|id, _| games.iter().any(|g| &g.id == id));
+}
+
+/// Из файла поштучно: чужая запись пропускается, длинная обрезается.
+fn notes_from(raw: Option<&serde_json::Value>) -> BTreeMap<String, String> {
+    raw.and_then(|v| v.as_object())
+        .into_iter()
+        .flatten()
+        .filter_map(|(k, v)| Some((k.clone(), v.as_str()?.chars().take(MAX_NOTE).collect())))
+        .collect()
+}
+
 /// Сколько кодов помнит `codes_seen`. Живых кодов десятки, и тысячи хватает на
 /// годы: забываются сначала те, которых в данных уже нет.
 const MAX_CODES_SEEN: usize = 1000;
@@ -541,6 +566,9 @@ pub struct AppConfig {
     /// Накопленное на крутки; ключ — идентификатор игры дока.
     #[serde(default)]
     pub savings: BTreeMap<String, Saving>,
+    /// Заметки к играм; ключ — идентификатор игры дока.
+    #[serde(default)]
+    pub notes: BTreeMap<String, String>,
     /// Чьих баннеров человек ждёт: «игра:персонаж».
     #[serde(default)]
     pub wishes: Vec<String>,
@@ -578,6 +606,7 @@ impl Default for AppConfig {
             savings: Default::default(),
             codes_seen: Default::default(),
             wishes: Vec::new(),
+            notes: Default::default(),
             last_version: None,
             language: Language::En,
             video_language: VideoLanguage::En,
@@ -673,6 +702,7 @@ pub fn migrate_v1(raw: &serde_json::Value) -> Option<AppConfig> {
         savings: Default::default(),
         codes_seen: Default::default(),
         wishes: Vec::new(),
+        notes: Default::default(),
         last_version: None,
         language: Language::En,
         video_language: VideoLanguage::En,
@@ -731,6 +761,7 @@ pub fn migrate_v2(raw: &serde_json::Value) -> Option<AppConfig> {
         savings: Default::default(),
         codes_seen: Default::default(),
         wishes: Vec::new(),
+        notes: Default::default(),
         last_version: None,
         language: Language::En,
         video_language: VideoLanguage::En,
@@ -933,6 +964,7 @@ fn assemble_current(raw: &serde_json::Value, version: u32, games: Vec<Game>) -> 
         codes_seen: codes_seen_from(raw.get("codesSeen")),
         // Тот же список отметок, что у кодов: тот же потолок, те же проверки.
         wishes: redeemed_from(raw.get("wishes")),
+        notes: notes_from(raw.get("notes")),
         last_version: raw.get("lastVersion").and_then(|v| v.as_str()).map(str::to_string),
         redeemed: redeemed_from(raw.get("redeemed")),
         // Блок `look` от прежней настройки цвета намеренно не читается. У тех,
@@ -1198,6 +1230,7 @@ mod tests {
             savings: Default::default(),
             codes_seen: Default::default(),
             wishes: Vec::new(),
+            notes: Default::default(),
             last_version: None,
             language: Language::En,
             video_language: VideoLanguage::En,
@@ -1345,6 +1378,7 @@ mod tests {
             savings: Default::default(),
             codes_seen: Default::default(),
             wishes: Vec::new(),
+            notes: Default::default(),
             last_version: None,
             language: Language::En,
             video_language: VideoLanguage::En,
@@ -1728,6 +1762,22 @@ mod tests {
         let cfg = assemble_current(&raw, 3, Vec::new());
         assert_eq!(cfg.wishes, ["genshin:Varka", "hsr:Ellen"]);
         assert_eq!(assemble_current(&serde_json::to_value(&cfg).unwrap(), 3, Vec::new()).wishes, cfg.wishes);
+    }
+
+    #[test]
+    fn notes_survive_a_reload_and_empty_long_or_orphaned_ones_are_handled() {
+        let mut cfg = AppConfig { games: vec![Game::manual("zzz".into(), "ZZZ".into())], ..AppConfig::default() };
+        set_note(&mut cfg, "zzz".into(), "докачать Элис\n  до 60  \n\n");
+        assert_eq!(cfg.notes["zzz"], "докачать Элис\n  до 60");
+        assert_eq!(assemble_current(&serde_json::to_value(&cfg).unwrap(), 3, Vec::new()).notes, cfg.notes);
+        set_note(&mut cfg, "gone".into(), "чья-то");
+        assert_eq!(cfg.notes.len(), 1);
+        set_note(&mut cfg, "zzz".into(), &"я".repeat(MAX_NOTE + 5));
+        assert_eq!(cfg.notes["zzz"].chars().count(), MAX_NOTE);
+        set_note(&mut cfg, "zzz".into(), " \n ");
+        assert!(cfg.notes.is_empty());
+        let odd = serde_json::json!({ "version": 3, "notes": { "a": 5, "b": "ок" } });
+        assert_eq!(assemble_current(&odd, 3, Vec::new()).notes, BTreeMap::from([("b".to_string(), "ок".to_string())]));
     }
 
     #[test]

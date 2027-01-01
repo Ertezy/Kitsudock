@@ -147,6 +147,8 @@ const APP_COMMANDS = [
   "get_just_updated",
   "seen_update",
   "set_tray_status",
+  "get_notes",
+  "set_note",
   "get_wishes",
   "set_wish",
   "get_codes_seen",
@@ -266,6 +268,7 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
     collapsed: Object.fromEntries(COLLAPSE_PARTS.map((part) => [part, settings.collapsed?.includes(part) ?? false])) as Collapsed,
     redeemed: [] as string[],
     wishes: [] as string[],
+    notes: {} as Record<string, string>,
     dockCodes: true,
     dailies: { shown: true, done: {}, weeklyShown: false, weekly: {}, energyShown: false, energy: {}, servers: {} } as Dailies,
     savings: {} as Record<string, Saving>,
@@ -453,6 +456,12 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
     get_just_updated: () => false,
     seen_update: () => null,
     set_tray_status: () => null,
+    get_notes: () => clone(state.notes),
+    set_note: ({ gameId, text }) => {
+      if (text === "") delete state.notes[String(gameId)];
+      else state.notes[String(gameId)] = String(text);
+      return null;
+    },
     get_wishes: () => clone(state.wishes),
     set_wish: ({ key, wished }) => {
       state.wishes = state.wishes.filter((k) => k !== key);

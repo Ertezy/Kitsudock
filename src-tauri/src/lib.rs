@@ -261,6 +261,8 @@ pub fn run() {
             commands::get_just_updated,
             commands::seen_update,
             commands::set_tray_status,
+            commands::get_notes,
+            commands::set_note,
             commands::get_wishes,
             commands::set_wish,
             commands::get_codes_seen,

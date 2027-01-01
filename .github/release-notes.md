@@ -3,6 +3,7 @@
 - **Pity in the pull forecast.** Enter how many pulls you've made since your last 5★, and the banner calendar says whether your savings reach the guarantee.
 - **Characters you're waiting for.** Put a star on a banner in the calendar, and the tray icon reminds you a week before it starts and while it runs.
 - **Screenshots in one click.** A camera button next to Play opens the folder where the game keeps them.
+- **Notes.** Each game has room for a note at the bottom of the panel: who to level, what to save for.
 - **Energy counter.** Enter your Resin, Trailblaze Power or Battery Charge, and the panel works out when it's full. Turn it on in Settings → Behavior.
 - **Weekly tasks.** A second row of marks under the dailies that clears on Monday. Turn it on in Settings → Behavior.
 - The installer is about a fifth smaller, and the app itself a third.
@@ -12,6 +13,7 @@
 - **Гарант в прогнозе круток.** Впишите, сколько круток прошло с последней 5★, и календарь баннеров скажет, хватит ли накопленного до гаранта.
 - **Ожидаемые персонажи.** Поставьте звёздочку на баннере в календаре, и значок в трее напомнит о нём за неделю до начала и пока баннер идёт.
 - **Скриншоты в один щелчок.** Кнопка с камерой рядом с «Играть» открывает папку, где игра их хранит.
+- **Заметки.** У каждой игры внизу панели есть место для записи: кого прокачать, на кого копить.
 - **Счётчик энергии.** Впишите смолу, энергию освоения или заряд батареи, и панель посчитает, когда они заполнятся. Включается в Настройки → Поведение.
 - **Недельные задания.** Вторая строка отметок под ежедневками, снимается в понедельник. Включается в Настройки → Поведение.
 - Установщик стал меньше примерно на пятую часть, а сама программа — на треть.

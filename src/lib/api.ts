@@ -95,6 +95,9 @@ export const api = {
   seenUpdate: () => invoke<void>("seen_update"),
   /** Сводка в подсказке значка в трее (`lib/trayStatus.ts`). */
   setTrayStatus: (text: string) => invoke<void>("set_tray_status", { text }),
+  /** Заметки к играм (`lib/notes.ts`). */
+  getNotes: () => invoke<unknown>("get_notes"),
+  setNote: (gameId: string, text: string) => invoke<void>("set_note", { gameId, text }),
   /** Чьих баннеров ждут (`lib/wishes.ts`). */
   getWishes: () => invoke<unknown>("get_wishes"),
   setWish: (key: string, wished: boolean) => invoke<void>("set_wish", { key, wished }),
