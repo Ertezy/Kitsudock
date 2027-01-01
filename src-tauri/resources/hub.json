@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1793904136,
+  "updatedAt": 1798742456,
   "games": [
     {
       "id": "genshin",
@@ -14,8 +14,8 @@
         ]
       },
       "background": {
-        "image": "https://launcher-webstatic.hoyoverse.com/launcher-public/2026/10/30/f4188a48e3a68a52d00a3b28bb042e58_5159184125052880341.webp",
-        "video": "https://launcher-webstatic.hoyoverse.com/launcher-public/2026/10/30/23bb82e77d271193e9e9da25aa9e026f_7756217358019526142.webm"
+        "image": "https://launcher-webstatic.hoyoverse.com/launcher-public/2026/12/17/643ee357f865ad9ef1b1ace76574e270_2799933792572858066.webp",
+        "video": "https://launcher-webstatic.hoyoverse.com/launcher-public/2026/12/16/582bd9b48d13ca7bcc5efbc49a73ae05_5246673539034653075.webm"
       },
       "socials": {
         "ru": [
@@ -81,8 +81,8 @@
         ]
       },
       "background": {
-        "image": "https://fastcdn.hoyoverse.com/static-resource-v2/2026/09/23/b067c095be4ca6c516284042152e4551_816935452132736602.webp",
-        "video": "https://fastcdn.hoyoverse.com/static-resource-v2/2026/09/23/c305e408c4adabc857e4cc98f91bbbea_6081680392926634459.webm"
+        "image": "https://fastcdn.hoyoverse.com/static-resource-v2/2026/12/18/bcf0691ba8052d7f74c2baab0082ed22_7156657778280872831.webp",
+        "video": "https://fastcdn.hoyoverse.com/static-resource-v2/2026/12/18/4cbf248ca699cfbac1a7d68c7244c663_1245618824020377393.webm"
       },
       "socials": {
         "ru": [
@@ -167,8 +167,8 @@
         ]
       },
       "background": {
-        "image": "https://fastcdn.hoyoverse.com/static-resource-v2/2026/10/19/7fed3cc9957dc9d9ee124489ca986432_2474341198014569023.webp",
-        "video": "https://fastcdn.hoyoverse.com/static-resource-v2/2026/10/19/d9666bfb6df441d244dc24dfdfac5a58_8954332136235293402.webm"
+        "image": "https://fastcdn.hoyoverse.com/static-resource-v2/2026/11/30/f4d339e8f6fe9f94d123abb5ebef49d1_1654432811875979207.webp",
+        "video": "https://fastcdn.hoyoverse.com/static-resource-v2/2026/11/30/5ec745ea3d0e834498370b88a8ee767c_7681296575276399853.webm"
       },
       "socials": {
         "ru": [
@@ -370,87 +370,50 @@
   "codes": [
     {
       "gameId": "genshin",
-      "code": "KeepUpWithMitya",
-      "rewards": "Guide to Charity ×3, \"Energy-Replenishing Meal\" ×3, Kristallfold ×3",
-      "expiresAt": null,
-      "region": "all",
-      "source": "https://genshin-impact.fandom.com/wiki/Promotional_Code"
-    },
-    {
-      "gameId": "genshin",
-      "code": "MIJIQ23V2437",
-      "rewards": "Mora ×10000, Adventurer's Experience ×10, Fine Enhancement Ore ×5, Stir-Fried Fish Noodles ×5, Jueyun Chili Chicken ×5",
-      "expiresAt": null,
-      "region": "all",
-      "source": "https://genshin-impact.fandom.com/wiki/Promotional_Code"
-    },
-    {
-      "gameId": "genshin",
-      "code": "CDOF4X83H7X2",
-      "rewards": "Mora ×10000, Adventurer's Experience ×10, Fine Enhancement Ore ×5, Stir-Fried Fish Noodles ×5, Jueyun Chili Chicken ×5",
-      "expiresAt": null,
-      "region": "all",
-      "source": "https://genshin-impact.fandom.com/wiki/Promotional_Code"
-    },
-    {
-      "gameId": "genshin",
-      "code": "PJ2KEBRAYSRM",
-      "rewards": "Primogem ×60, Adventurer's Experience ×5",
-      "expiresAt": null,
-      "region": "all",
-      "source": "https://genshin-impact.fandom.com/wiki/Promotional_Code"
-    },
-    {
-      "gameId": "genshin",
-      "code": "OKTCV81F9H8D",
-      "rewards": "Mora ×10000, Adventurer's Experience ×10, Fine Enhancement Ore ×5, Stir-Fried Fish Noodles ×5, Jueyun Chili Chicken ×5",
-      "expiresAt": null,
-      "region": "all",
-      "source": "https://genshin-impact.fandom.com/wiki/Promotional_Code"
-    },
-    {
-      "gameId": "genshin",
-      "code": "6LS3F3LS5K87",
-      "rewards": "Primogem ×20, Geode of Replication ×160",
-      "expiresAt": null,
-      "region": "all",
-      "source": "https://genshin-impact.fandom.com/wiki/Promotional_Code"
-    },
-    {
-      "gameId": "genshin",
-      "code": "DATG5HG1PL89",
-      "rewards": "Mora ×10000, Adventurer's Experience ×10, Fine Enhancement Ore ×5, Stir-Fried Fish Noodles ×5, Jueyun Chili Chicken ×5",
-      "expiresAt": null,
-      "region": "all",
-      "source": "https://genshin-impact.fandom.com/wiki/Promotional_Code"
-    },
-    {
-      "gameId": "genshin",
-      "code": "PNKZ3WLNN8G6",
-      "rewards": "Teachings of Charity ×5, Teachings of Fortitude ×5, Teachings of Glory ×5",
-      "expiresAt": null,
-      "region": "all",
-      "source": "https://genshin-impact.fandom.com/wiki/Promotional_Code"
-    },
-    {
-      "gameId": "genshin",
-      "code": "OPERACOLLAB",
+      "code": "Tsaritsa",
       "rewards": "Primogem ×30, Mora ×20000, Hero's Wit ×2",
+      "expiresAt": 1801324799,
+      "expiresDayOnly": true,
+      "region": "all",
+      "source": "https://genshin-impact.fandom.com/wiki/Promotional_Code"
+    },
+    {
+      "gameId": "genshin",
+      "code": "HappyNewYear",
+      "rewards": "Mora ×20000, Grace of Everwinter ×1, Hero's Wit ×3, Order of the Morning ×1, Hoarfrost Soup ×1, Iridescent Aria ×1, \"Energy-Replenishing Meal\" ×1",
+      "expiresAt": 1799596799,
+      "expiresDayOnly": true,
+      "region": "all",
+      "source": "https://genshin-impact.fandom.com/wiki/Promotional_Code"
+    },
+    {
+      "gameId": "genshin",
+      "code": "ULBBS93Q1I7R",
+      "rewards": "Mora ×10000, Adventurer's Experience ×10, Fine Enhancement Ore ×5, Stir-Fried Fish Noodles ×5, Jueyun Chili Chicken ×5",
       "expiresAt": null,
       "region": "all",
       "source": "https://genshin-impact.fandom.com/wiki/Promotional_Code"
     },
     {
       "gameId": "genshin",
-      "code": "EPIC2026",
-      "rewards": "Primogem ×40, Mora ×20000, Hero's Wit ×5",
+      "code": "TsaritsasCallToArms",
+      "rewards": "Primogem ×40, Mora ×20000, Hero's Wit ×3",
+      "expiresAt": 1800028799,
+      "expiresDayOnly": true,
+      "region": "all",
+      "source": "https://genshin-impact.fandom.com/wiki/Promotional_Code"
+    },
+    {
+      "gameId": "genshin",
+      "code": "AmongSnezhnaya",
+      "rewards": "Mora ×20000, Hero's Wit ×3, Rimecurrant Ice Cream ×1, Mint Jelly ×1",
       "expiresAt": null,
       "region": "all",
       "source": "https://genshin-impact.fandom.com/wiki/Promotional_Code"
     },
     {
       "gameId": "genshin",
-      "code": "GS71XAVWDS",
+      "code": "GS73XIABBB",
       "rewards": "Mora ×30000, Hero's Wit ×3, Mystic Enhancement Ore ×5",
       "expiresAt": null,
       "region": "all",
@@ -458,7 +421,7 @@
     },
     {
       "gameId": "genshin",
-      "code": "GS71XDYGEO",
+      "code": "GS73XOQOTQ",
       "rewards": "Mora ×30000, Hero's Wit ×3, Mystic Enhancement Ore ×5",
       "expiresAt": null,
       "region": "all",
@@ -466,7 +429,7 @@
     },
     {
       "gameId": "genshin",
-      "code": "GS71XYNSYJ",
+      "code": "GS73XANLRT",
       "rewards": "Mora ×30000, Hero's Wit ×3, Mystic Enhancement Ore ×5",
       "expiresAt": null,
       "region": "all",
@@ -474,7 +437,7 @@
     },
     {
       "gameId": "genshin",
-      "code": "GS71XOXYLG",
+      "code": "GS73XANALH",
       "rewards": "Mora ×30000, Hero's Wit ×3, Mystic Enhancement Ore ×5",
       "expiresAt": null,
       "region": "all",
@@ -482,67 +445,37 @@
     },
     {
       "gameId": "genshin",
-      "code": "Y6JYMKV6JKSL",
+      "code": "GS73XDGELU",
+      "rewards": "Mora ×30000, Hero's Wit ×3, Mystic Enhancement Ore ×5",
+      "expiresAt": null,
+      "region": "all",
+      "source": "https://genshin-impact.fandom.com/wiki/Promotional_Code"
+    },
+    {
+      "gameId": "genshin",
+      "code": "ANASTASYA",
+      "rewards": "Mora ×20000, Hero's Wit ×2, Mystic Enhancement Ore ×2",
+      "expiresAt": null,
+      "region": "all",
+      "source": "https://genshin-impact.fandom.com/wiki/Promotional_Code"
+    },
+    {
+      "gameId": "genshin",
+      "code": "BDDXLL2RKD9S",
       "rewards": "Primogem ×60, Adventurer's Experience ×5",
-      "expiresAt": null,
+      "expiresAt": 1802447999,
+      "expiresDayOnly": true,
       "region": "all",
       "source": "https://genshin-impact.fandom.com/wiki/Promotional_Code"
     },
     {
       "gameId": "genshin",
-      "code": "YOAL3V36XHS7",
-      "rewards": "Mora ×10000, Adventurer's Experience ×10, Fine Enhancement Ore ×5, Jueyun Chili Chicken ×5, Stir-Fried Fish Noodles ×5",
-      "expiresAt": null,
-      "region": "all",
-      "source": "https://genshin-impact.fandom.com/wiki/Promotional_Code"
-    },
-    {
-      "gameId": "genshin",
-      "code": "DUGODWKRHAKDNJ",
-      "rewards": "Primogem ×30, Mora ×10000, Hero's Wit ×3, Mystic Enhancement Ore ×3",
-      "expiresAt": null,
-      "region": "all",
-      "source": "https://genshin-impact.fandom.com/wiki/Promotional_Code"
-    },
-    {
-      "gameId": "genshin",
-      "code": "BALLETCOLLAB",
-      "rewards": "Primogem ×30, Mora ×10000, Hero's Wit ×3, Mystic Enhancement Ore ×3",
-      "expiresAt": null,
-      "region": "all",
-      "source": "https://genshin-impact.fandom.com/wiki/Promotional_Code"
-    },
-    {
-      "gameId": "genshin",
-      "code": "2BJ64QRZ7RT8",
+      "code": "YSUQJBOHAYII",
       "rewards": "Primogem ×60, Adventurer's Experience ×5",
-      "expiresAt": null,
+      "expiresAt": 1802447999,
+      "expiresDayOnly": true,
       "region": "all",
       "source": "https://genshin-impact.fandom.com/wiki/Promotional_Code"
-    },
-    {
-      "gameId": "hsr",
-      "code": "NSJR3B97ZZ5X",
-      "rewards": "Stellar Jade ×50, Credit ×10000",
-      "expiresAt": null,
-      "region": "all",
-      "source": "https://honkai-star-rail.fandom.com/wiki/Redemption_Code"
-    },
-    {
-      "gameId": "hsr",
-      "code": "STARRAILFATE2026",
-      "rewards": "The Fluffy Multi-Functional Fan Glowstick ×2, Traveler's Guide ×3",
-      "expiresAt": null,
-      "region": "all",
-      "source": "https://honkai-star-rail.fandom.com/wiki/Redemption_Code"
-    },
-    {
-      "gameId": "hsr",
-      "code": "BESTCOFFEEEVER",
-      "rewards": "Traveler's Guide ×3, Express Special Blend: Rustic Infusion ×2",
-      "expiresAt": null,
-      "region": "all",
-      "source": "https://honkai-star-rail.fandom.com/wiki/Redemption_Code"
     },
     {
       "gameId": "hsr",
@@ -586,7 +519,23 @@
     },
     {
       "gameId": "zzz",
-      "code": "INKSHIFT33",
+      "code": "SEASUNBRINGER",
+      "rewards": "W-Engine Energy Module ×1, Denny ×20000",
+      "expiresAt": null,
+      "region": "all",
+      "source": "https://zenless-zone-zero.fandom.com/wiki/Redemption_Code"
+    },
+    {
+      "gameId": "zzz",
+      "code": "RETURN2ZZZ",
+      "rewards": "Polychrome ×60, Denny ×6666",
+      "expiresAt": null,
+      "region": "all",
+      "source": "https://zenless-zone-zero.fandom.com/wiki/Redemption_Code"
+    },
+    {
+      "gameId": "zzz",
+      "code": "INKSHIFT34",
       "rewards": "Polychrome ×20, Denny ×2222",
       "expiresAt": null,
       "region": "all",
@@ -594,7 +543,7 @@
     },
     {
       "gameId": "zzz",
-      "code": "LEVELUP33",
+      "code": "LEVELUP34",
       "rewards": "Polychrome ×20, Denny ×2222",
       "expiresAt": null,
       "region": "all",
@@ -602,8 +551,24 @@
     },
     {
       "gameId": "zzz",
-      "code": "HOLLOWRUN33",
+      "code": "HOLLOWRUN34",
       "rewards": "Polychrome ×20, Denny ×2222",
+      "expiresAt": null,
+      "region": "all",
+      "source": "https://zenless-zone-zero.fandom.com/wiki/Redemption_Code"
+    },
+    {
+      "gameId": "zzz",
+      "code": "ZZZ34SUNBRINGER",
+      "rewards": "Polychrome ×60, Denny ×6666",
+      "expiresAt": null,
+      "region": "all",
+      "source": "https://zenless-zone-zero.fandom.com/wiki/Redemption_Code"
+    },
+    {
+      "gameId": "zzz",
+      "code": "ZZZHSRCOLLAB",
+      "rewards": "Polychrome ×50",
       "expiresAt": null,
       "region": "all",
       "source": "https://zenless-zone-zero.fandom.com/wiki/Redemption_Code"
@@ -628,198 +593,194 @@
   "banners": [
     {
       "gameId": "genshin",
-      "title": "Chanson of Many Waters",
+      "title": "In the Pale Star's Service",
       "featured": [
-        "Furina"
+        "Danica"
       ],
       "rarity": 5,
-      "image": "https://static.wikia.nocookie.net/gensin-impact/images/3/34/Chanson_of_Many_Waters_2026-11-04.png/revision/latest/scale-to-width-down/400?cb=20261102040537",
-      "startsAt": 1793761200,
-      "endsAt": 1795539599,
-      "url": "https://genshin-impact.fandom.com/wiki/Chanson_of_Many_Waters/2026-11-04"
+      "image": "https://static.wikia.nocookie.net/gensin-impact/images/1/13/In_the_Pale_Star%27s_Service_2026-12-16.png/revision/latest/scale-to-width-down/400?cb=20261214040218",
+      "startsAt": 1797390000,
+      "endsAt": 1799168399,
+      "url": "https://genshin-impact.fandom.com/wiki/In_the_Pale_Star's_Service/2026-12-16"
     },
     {
       "gameId": "genshin",
-      "title": "Myriad Patterns Unfold",
+      "title": "Darkest Night Turns to Dawn",
       "featured": [
-        "Mitya"
+        "Anastasya"
       ],
       "rarity": 5,
-      "image": "https://static.wikia.nocookie.net/gensin-impact/images/f/fd/Myriad_Patterns_Unfold_2026-11-04.png/revision/latest/scale-to-width-down/400?cb=20261102040459",
-      "startsAt": 1793761200,
-      "endsAt": 1795539599,
-      "url": "https://genshin-impact.fandom.com/wiki/Myriad_Patterns_Unfold/2026-11-04"
+      "image": "https://static.wikia.nocookie.net/gensin-impact/images/a/a8/Darkest_Night_Turns_to_Dawn_2026-12-16.png/revision/latest/scale-to-width-down/400?cb=20261214040216",
+      "startsAt": 1797390000,
+      "endsAt": 1799168399,
+      "url": "https://genshin-impact.fandom.com/wiki/Darkest_Night_Turns_to_Dawn/2026-12-16"
+    },
+    {
+      "gameId": "genshin",
+      "title": "The Northerly Wind's Song of Triumph",
+      "featured": [
+        "Varka"
+      ],
+      "rarity": 5,
+      "image": "https://static.wikia.nocookie.net/gensin-impact/images/6/68/The_Northerly_Wind%27s_Song_of_Triumph_2027-01-05.png/revision/latest/scale-to-width-down/400?cb=20261231080150",
+      "startsAt": 1799168400,
+      "endsAt": 1800971999,
+      "url": "https://genshin-impact.fandom.com/wiki/The_Northerly_Wind's_Song_of_Triumph/2027-01-05"
+    },
+    {
+      "gameId": "genshin",
+      "title": "Angel's Reverie",
+      "featured": [
+        "Nicole"
+      ],
+      "rarity": 5,
+      "image": "https://static.wikia.nocookie.net/gensin-impact/images/9/9e/Angel%27s_Reverie_2027-01-05.png/revision/latest/scale-to-width-down/400?cb=20261231080148",
+      "startsAt": 1799168400,
+      "endsAt": 1800971999,
+      "url": "https://genshin-impact.fandom.com/wiki/Angel's_Reverie/2027-01-05"
     },
     {
       "gameId": "hsr",
-      "title": "An Ocean in a Pearl",
+      "title": "Summer Chorus",
       "featured": [
-        "Pearl"
+        "Robin • Summeretto"
       ],
       "rarity": 5,
-      "image": "https://static.wikia.nocookie.net/houkai-star-rail/images/b/b9/An_Ocean_in_a_Pearl_2026-09-28.png/revision/latest/scale-to-width-down/400?cb=20260928065909",
-      "startsAt": 1790564400,
-      "endsAt": 1794319200,
-      "url": "https://honkai-star-rail.fandom.com/wiki/An_Ocean_in_a_Pearl/2026-09-28"
+      "image": "https://static.wikia.nocookie.net/houkai-star-rail/images/a/aa/Summer_Chorus_2026-12-23.png/revision/latest/scale-to-width-down/400?cb=20261224065301",
+      "startsAt": 1797994800,
+      "endsAt": 1799837999,
+      "url": "https://honkai-star-rail.fandom.com/wiki/Summer_Chorus/2026-12-23"
     },
     {
       "gameId": "hsr",
-      "title": "Now I Am Become Blade",
+      "title": "Let Sleeping Sharks Lie",
       "featured": [
-        "Mortenax Blade"
+        "Ellen"
       ],
       "rarity": 5,
-      "image": "https://static.wikia.nocookie.net/houkai-star-rail/images/e/e2/Now_I_Am_Become_Blade_2026-10-21.png/revision/latest/scale-to-width-down/400?cb=20261021194914",
-      "startsAt": 1792580400,
-      "endsAt": 1794319199,
-      "url": "https://honkai-star-rail.fandom.com/wiki/Now_I_Am_Become_Blade/2026-10-21"
+      "image": "https://static.wikia.nocookie.net/houkai-star-rail/images/4/46/Let_Sleeping_Sharks_Lie_2026-12-23.png/revision/latest/scale-to-width-down/400?cb=20261224070056",
+      "startsAt": 1797994800,
+      "endsAt": 1801425599,
+      "url": "https://honkai-star-rail.fandom.com/wiki/Let_Sleeping_Sharks_Lie/2026-12-23"
     },
     {
       "gameId": "hsr",
-      "title": "Indelible Coterie",
+      "title": "The Greatest Glow",
       "featured": [
-        "Silver Wolf LV.999",
-        "Sparxie",
-        "Yao Guang"
+        "Astra Yao"
       ],
       "rarity": 5,
-      "image": "https://static.wikia.nocookie.net/houkai-star-rail/images/1/11/Indelible_Coterie_2026-05-13.png/revision/latest/scale-to-width-down/400?cb=20260515060027",
-      "startsAt": 1794366000,
-      "endsAt": 1796209140,
-      "url": "https://honkai-star-rail.fandom.com/wiki/Indelible_Coterie/2026-11-11"
+      "image": "https://static.wikia.nocookie.net/houkai-star-rail/images/c/c3/The_Greatest_Glow_2026-12-23.png/revision/latest/scale-to-width-down/400?cb=20261224070312",
+      "startsAt": 1797994800,
+      "endsAt": 1801425599,
+      "url": "https://honkai-star-rail.fandom.com/wiki/The_Greatest_Glow/2026-12-23"
     },
     {
       "gameId": "hsr",
-      "title": "A Comedy of Stars",
+      "title": "Over the Gilded Tides",
       "featured": [
-        "Aeon ★ Aha"
+        "Aventurine • Waveflair"
+      ],
+      "rarity": 5,
+      "image": "https://static.wikia.nocookie.net/houkai-star-rail/images/0/00/Over_the_Gilded_Tides_2026-09-12.png/revision/latest/scale-to-width-down/400?cb=20260912200318",
+      "startsAt": 1799838000,
+      "endsAt": 1801425599,
+      "url": "https://honkai-star-rail.fandom.com/wiki/Over_the_Gilded_Tides/2027-01-13"
+    },
+    {
+      "gameId": "zzz",
+      "title": "Radiant Timbre",
+      "featured": [
+        "Robin"
+      ],
+      "rarity": 5,
+      "image": "https://static.wikia.nocookie.net/zenless-zone-zero/images/3/34/Radiant_Timbre_2026-12-02.png/revision/latest/scale-to-width-down/400?cb=20261202061201",
+      "startsAt": 1796180400,
+      "endsAt": 1799762399,
+      "url": "https://zenless-zone-zero.fandom.com/wiki/Radiant_Timbre/2026-12-02"
+    },
+    {
+      "gameId": "zzz",
+      "title": "Burning Night Into Day",
+      "featured": [
+        "Sunbringer"
+      ],
+      "rarity": 5,
+      "image": "https://static.wikia.nocookie.net/zenless-zone-zero/images/4/4a/Burning_Night_Into_Day_2026-12-02.png/revision/latest/scale-to-width-down/400?cb=20261202061158",
+      "startsAt": 1796180400,
+      "endsAt": 1799762399,
+      "url": "https://zenless-zone-zero.fandom.com/wiki/Burning_Night_Into_Day/2026-12-02"
+    },
+    {
+      "gameId": "zzz",
+      "title": "Sworn to Noble Courage",
+      "featured": [
+        "Alice Thymefield"
+      ],
+      "rarity": 5,
+      "image": "https://static.wikia.nocookie.net/zenless-zone-zero/images/8/89/Sworn_to_Noble_Courage_2025-08-06.png/revision/latest/scale-to-width-down/400?cb=20250806163818",
+      "startsAt": 1798801200,
+      "endsAt": 1799762399,
+      "url": "https://zenless-zone-zero.fandom.com/wiki/Sworn_to_Noble_Courage/2027-01-01"
+    },
+    {
+      "gameId": "zzz",
+      "title": "Final Act's Nocturne",
+      "featured": [
+        "Kafka"
       ],
       "rarity": 5,
       "image": null,
-      "startsAt": 1794366000,
-      "endsAt": 1797948000,
-      "url": "https://honkai-star-rail.fandom.com/wiki/A_Comedy_of_Stars/2026-11-11"
+      "startsAt": 1798801200,
+      "endsAt": 1800539999,
+      "url": "https://zenless-zone-zero.fandom.com/wiki/Final_Act's_Nocturne/2027-01-01"
     },
     {
-      "gameId": "hsr",
-      "title": "Indelible Coterie",
+      "gameId": "wuthering",
+      "title": "Night Drowned in Crimson",
       "featured": [
-        "Acheron",
-        "Dan Heng • Imbibitor Lunae",
-        "Jing Yuan"
-      ],
-      "rarity": 5,
-      "image": "https://static.wikia.nocookie.net/houkai-star-rail/images/1/11/Indelible_Coterie_2026-05-13.png/revision/latest/scale-to-width-down/400?cb=20260515060027",
-      "startsAt": 1796209200,
-      "endsAt": 1797948000,
-      "url": "https://honkai-star-rail.fandom.com/wiki/Indelible_Coterie/2026-12-02"
-    },
-    {
-      "gameId": "zzz",
-      "title": "Graceful Gale",
-      "featured": [
-        "Velina Airgid"
-      ],
-      "rarity": 5,
-      "image": "https://static.wikia.nocookie.net/zenless-zone-zero/images/6/60/Graceful_Gale_2026-10-21.png/revision/latest/scale-to-width-down/400?cb=20261021054220",
-      "startsAt": 1792551600,
-      "endsAt": 1794394799,
-      "url": "https://zenless-zone-zero.fandom.com/wiki/Graceful_Gale/2026-10-21"
-    },
-    {
-      "gameId": "zzz",
-      "title": "Into the Flames of Life",
-      "featured": [
-        "Phoenix Reffaella"
-      ],
-      "rarity": 5,
-      "image": "https://static.wikia.nocookie.net/zenless-zone-zero/images/a/a8/Into_the_Flames_of_Life_2026-10-21.png/revision/latest/scale-to-width-down/400?cb=20261021054158",
-      "startsAt": 1792551600,
-      "endsAt": 1794394799,
-      "url": "https://zenless-zone-zero.fandom.com/wiki/Into_the_Flames_of_Life/2026-10-21"
-    },
-    {
-      "gameId": "zzz",
-      "title": "Outlier of Prodigies",
-      "featured": [
-        "Norma Hollowell"
-      ],
-      "rarity": 5,
-      "image": "https://static.wikia.nocookie.net/zenless-zone-zero/images/e/ef/Outlier_of_Prodigies_2026-07-08.png/revision/latest/scale-to-width-down/400?cb=20260714141304",
-      "startsAt": 1794394800,
-      "endsAt": 1796133599,
-      "url": "https://zenless-zone-zero.fandom.com/wiki/Outlier_of_Prodigies/2026-11-11"
-    },
-    {
-      "gameId": "zzz",
-      "title": "Answers in the Wind",
-      "featured": [
-        "Severian Lowell"
+        "Anna"
       ],
       "rarity": 5,
       "image": null,
-      "startsAt": 1794394800,
-      "endsAt": 1796133599,
-      "url": "https://zenless-zone-zero.fandom.com/wiki/Answers_in_the_Wind/2026-11-11"
+      "startsAt": 1797908400,
+      "endsAt": 1799917140,
+      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/6027"
     },
     {
       "gameId": "wuthering",
-      "title": "Tomorrow in the Frame",
+      "title": "Take Flight in Spring",
       "featured": [
-        "Lucilla"
+        "Aemeath"
       ],
       "rarity": 5,
-      "image": "https://static.wikia.nocookie.net/wutheringwaves/images/4/48/Tomorrow_in_the_Frame_2026-10-22.jpg/revision/latest/scale-to-width-down/400?cb=20261022185451",
-      "startsAt": 1792659600,
-      "endsAt": 1794394740,
-      "url": "https://wutheringwaves.fandom.com/wiki/Tomorrow_in_the_Frame/2026-10-22"
+      "image": "https://static.wikia.nocookie.net/wutheringwaves/images/9/9c/Take_Flight_in_Spring_2026-07-30.jpg/revision/latest/scale-to-width-down/400?cb=20260730092002",
+      "startsAt": 1797908400,
+      "endsAt": 1799917140,
+      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/6027"
     },
     {
       "gameId": "wuthering",
-      "title": "Undefined Spectrum",
+      "title": "Distant May the Starlights Be",
       "featured": [
-        "Lynae"
+        "Mornye"
       ],
       "rarity": 5,
-      "image": "https://static.wikia.nocookie.net/wutheringwaves/images/0/01/Undefined_Spectrum_2026-10-22.jpg/revision/latest/scale-to-width-down/400?cb=20261022185448",
-      "startsAt": 1792659600,
-      "endsAt": 1794394740,
-      "url": "https://wutheringwaves.fandom.com/wiki/Undefined_Spectrum/2026-10-22"
-    },
-    {
-      "gameId": "wuthering",
-      "title": "Nine Deaths, One Unbent Heart",
-      "featured": [
-        "Suoming"
-      ],
-      "rarity": 5,
-      "image": "https://static.wikia.nocookie.net/wutheringwaves/images/a/a3/Nine_Deaths%2C_One_Unbent_Heart_2026-10-22.jpg/revision/latest/scale-to-width-down/400?cb=20261022185300",
-      "startsAt": 1792659600,
-      "endsAt": 1794394740,
-      "url": "https://wutheringwaves.fandom.com/wiki/Nine_Deaths%2C_One_Unbent_Heart/2026-10-22"
+      "image": "https://static.wikia.nocookie.net/wutheringwaves/images/e/ea/Distant_May_the_Starlights_Be_2026-09-10.jpg/revision/latest/scale-to-width-down/400?cb=20260919130045",
+      "startsAt": 1797908400,
+      "endsAt": 1799917140,
+      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/6027"
     },
     {
       "gameId": "endfield",
-      "title": "Ancestral Spring Flows Anew",
+      "title": "[[Precious Scarlet]]",
       "featured": [
-        "Tangtang"
+        "Rossi"
       ],
       "rarity": 6,
-      "image": "https://endfield.wiki.gg/images/thumb/Ancestral_Spring_Flows_Anew_banner.png/400px-Ancestral_Spring_Flows_Anew_banner.png?3c0a89",
-      "startsAt": 1793293200,
-      "endsAt": 1795060740,
-      "url": "https://endfield.wiki.gg/wiki/Headhunting/Banners"
-    },
-    {
-      "gameId": "endfield",
-      "title": "The Hearth Fire Beckons the Starry Flow",
-      "featured": [
-        "Argent Flow"
-      ],
-      "rarity": 6,
-      "image": "https://endfield.wiki.gg/images/thumb/The_Hearth_Fire_Beckons_the_Starry_Flow_banner.png/400px-The_Hearth_Fire_Beckons_the_Starry_Flow_banner.png?e66d09",
-      "startsAt": 1793898000,
-      "endsAt": 1795665540,
+      "image": "https://endfield.wiki.gg/images/thumb/Precious_Scarlet_1_banner.png/400px-Precious_Scarlet_1_banner.png?330642",
+      "startsAt": 1797440400,
+      "endsAt": 1799294340,
       "url": "https://endfield.wiki.gg/wiki/Headhunting/Banners"
     }
   ],
@@ -827,600 +788,600 @@
     {
       "gameId": "genshin",
       "lang": "en",
-      "title": "Do me a favor. Keep Mr. Valeriy busy for me. #GenshinImpact #Mitya #Valeriy",
-      "url": "https://www.youtube.com/shorts/rHF-lm4qkFw",
-      "thumb": "https://i3.ytimg.com/vi/rHF-lm4qkFw/hqdefault.jpg",
-      "publishedAt": 1793786409,
+      "title": "Story Teaser: What Cannot Be Remembered | Genshin Impact #TeyvatVSPhanes #TeamCryoArchon",
+      "url": "https://www.youtube.com/watch?v=6wyYT35ZfhQ",
+      "thumb": "https://i3.ytimg.com/vi/6wyYT35ZfhQ/hqdefault.jpg",
+      "publishedAt": 1798711837,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "genshin",
       "lang": "en",
-      "title": "New Archon Quests Act V and Act VI Now Available #GenshinImpact #HourOfRuin",
-      "url": "https://www.youtube.com/shorts/aaZxyTfgGpM",
-      "thumb": "https://i2.ytimg.com/vi/aaZxyTfgGpM/hqdefault.jpg",
-      "publishedAt": 1793763039,
+      "title": "Story Teaser: ...Be Remembered | Genshin Impact #GenshinImpact #TeyvatVSPhanes #TeamCryoArchon",
+      "url": "https://www.youtube.com/watch?v=BWz6cOuJ-so",
+      "thumb": "https://i3.ytimg.com/vi/BWz6cOuJ-so/hqdefault.jpg",
+      "publishedAt": 1798711227,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "genshin",
       "lang": "en",
-      "title": "Version 7.2 Now Available | Genshin Impact #GenshinImpact #HourOfRuin",
-      "url": "https://www.youtube.com/shorts/aUv_MxpacXw",
-      "thumb": "https://i2.ytimg.com/vi/aUv_MxpacXw/hqdefault.jpg",
-      "publishedAt": 1793763015,
+      "title": "\"The moon's blessing is yours, whenever you might find yourself in need.\" | Genshin Impact",
+      "url": "https://www.youtube.com/shorts/XVR9lCVJ1d8",
+      "thumb": "https://i1.ytimg.com/vi/XVR9lCVJ1d8/hqdefault.jpg",
+      "publishedAt": 1798686008,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "genshin",
       "lang": "en",
-      "title": "Pleasure working with you. #GenshinImpact #Mitya",
-      "url": "https://www.youtube.com/shorts/lIefM1Mte-E",
-      "thumb": "https://i1.ytimg.com/vi/lIefM1Mte-E/hqdefault.jpg",
-      "publishedAt": 1793700038,
+      "title": "Cutscene Animation: \"To a Dawn Unstained\" | Genshin Impact #Anastasya #TeyvatVSPhanes",
+      "url": "https://www.youtube.com/watch?v=2uFVucF3gGI",
+      "thumb": "https://i3.ytimg.com/vi/2uFVucF3gGI/hqdefault.jpg",
+      "publishedAt": 1798624820,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "genshin",
       "lang": "en",
-      "title": "Mitya's Character Trailer (Extract 4) | Genshin Impact #GenshinImpact #Mitya",
-      "url": "https://www.youtube.com/shorts/9mQ_t8qS6YI",
-      "thumb": "https://i2.ytimg.com/vi/9mQ_t8qS6YI/hqdefault.jpg",
-      "publishedAt": 1793678658,
+      "title": "Genshin Impact Special EP - \"And the Snow Falls\" MV #Anastasya #TeyvatVSPhanes #TeamCryoArchon",
+      "url": "https://www.youtube.com/watch?v=M0zSvKh2HHs",
+      "thumb": "https://i2.ytimg.com/vi/M0zSvKh2HHs/hqdefault.jpg",
+      "publishedAt": 1798603238,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "genshin",
       "lang": "en",
-      "title": "Mitya's Character Trailer (Extract 3) | Genshin Impact #GenshinImpact #Mitya",
-      "url": "https://www.youtube.com/shorts/wGu1hmjO4dM",
-      "thumb": "https://i4.ytimg.com/vi/wGu1hmjO4dM/hqdefault.jpg",
-      "publishedAt": 1793678616,
+      "title": "Cutscene Animation: \"The False Horned Steed\" | Genshin Impact #TeyvatVSPhanes #TeamCryoArchon",
+      "url": "https://www.youtube.com/watch?v=t6748THl-80",
+      "thumb": "https://i1.ytimg.com/vi/t6748THl-80/hqdefault.jpg",
+      "publishedAt": 1798538415,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "genshin",
       "lang": "ja",
-      "title": "【原神】キャストインタビュー　小林裕介（ミティヤ 役）",
-      "url": "https://www.youtube.com/watch?v=nR646iSGO2A",
-      "thumb": "https://i3.ytimg.com/vi/nR646iSGO2A/hqdefault.jpg",
-      "publishedAt": 1793872806,
+      "title": "【原神】ストーリームービー「叶わぬ追憶」",
+      "url": "https://www.youtube.com/watch?v=89LAZmOJ1Ek",
+      "thumb": "https://i1.ytimg.com/vi/89LAZmOJ1Ek/hqdefault.jpg",
+      "publishedAt": 1798711820,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "genshin",
       "lang": "ja",
-      "title": "【原神】頼みがある。バレリーを半日だけ足止めしてくれないか。 #原神 #原神スネージナヤ",
-      "url": "https://www.youtube.com/shorts/zCIeGzBJ7Rs",
-      "thumb": "https://i3.ytimg.com/vi/zCIeGzBJ7Rs/hqdefault.jpg",
-      "publishedAt": 1793786408,
+      "title": "【原神】ストーリームービー「…追憶」",
+      "url": "https://www.youtube.com/watch?v=mfh4CpPa7zM",
+      "thumb": "https://i2.ytimg.com/vi/mfh4CpPa7zM/hqdefault.jpg",
+      "publishedAt": 1798711200,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "genshin",
       "lang": "ja",
-      "title": "【原神】Ver.7.2正式リリース #終焉へ墜ちる時 #原神スネージナヤ #原神",
-      "url": "https://www.youtube.com/shorts/bfbxoTprN_k",
-      "thumb": "https://i3.ytimg.com/vi/bfbxoTprN_k/hqdefault.jpg",
-      "publishedAt": 1793763011,
+      "title": "【原神】「もしキミが望むのなら、月の祝福を授けてあげる。」 #原神カレンダー #原神",
+      "url": "https://www.youtube.com/shorts/wh_xbp0tMFs",
+      "thumb": "https://i4.ytimg.com/vi/wh_xbp0tMFs/hqdefault.jpg",
+      "publishedAt": 1798686031,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "genshin",
       "lang": "ja",
-      "title": "【原神】魔神任務 第五幕、第六幕開放 #終焉へ墜ちる時 #原神スネージナヤ #原神",
-      "url": "https://www.youtube.com/shorts/k6RtS9Hw8KI",
-      "thumb": "https://i4.ytimg.com/vi/k6RtS9Hw8KI/hqdefault.jpg",
-      "publishedAt": 1793763011,
+      "title": "【原神】〇〇な人に回しますリレーやってみた！ テイワット放送局 スネージナヤ通信Ver.7.3  #shorts",
+      "url": "https://www.youtube.com/shorts/QF9SnXYH8RI",
+      "thumb": "https://i2.ytimg.com/vi/QF9SnXYH8RI/hqdefault.jpg",
+      "publishedAt": 1798626621,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "genshin",
       "lang": "ja",
-      "title": "【原神】いい連携だったな。 #原神 #ミティヤ",
-      "url": "https://www.youtube.com/shorts/cVMLPhgwzNk",
-      "thumb": "https://i4.ytimg.com/vi/cVMLPhgwzNk/hqdefault.jpg",
-      "publishedAt": 1793700005,
+      "title": "【原神ラジオ】テイワット放送局 スネージナヤ通信Ver.7.3 公開録音＜堀江瞬×前野智昭×村瀬歩×戸松遥×原由実＞",
+      "url": "https://www.youtube.com/watch?v=ThZtqSCZsMs",
+      "thumb": "https://i1.ytimg.com/vi/ThZtqSCZsMs/hqdefault.jpg",
+      "publishedAt": 1798626608,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "genshin",
       "lang": "ja",
-      "title": "【原神】キャラクタートレーラー ミティヤ（ショートVer.4） #原神 #ミティヤ #原神スネージナヤ",
-      "url": "https://www.youtube.com/shorts/g-3F4yUZRx8",
-      "thumb": "https://i4.ytimg.com/vi/g-3F4yUZRx8/hqdefault.jpg",
-      "publishedAt": 1793678675,
+      "title": "【原神】ストーリームービー「無垢なる夜明けに捧ぐ」",
+      "url": "https://www.youtube.com/watch?v=m2HcJZ9Y9ck",
+      "thumb": "https://i2.ytimg.com/vi/m2HcJZ9Y9ck/hqdefault.jpg",
+      "publishedAt": 1798624831,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "hsr",
       "lang": "en",
-      "title": "Aha's Coltastic Melody | Honkai: Star Rail",
-      "url": "https://www.youtube.com/watch?v=eXaeZnq8Ca8",
-      "thumb": "https://i2.ytimg.com/vi/eXaeZnq8Ca8/hqdefault.jpg",
-      "publishedAt": 1793851234,
+      "title": "Stellar Photography | Astral Express Livestream Returns",
+      "url": "https://www.youtube.com/shorts/73X7IG1DDxY",
+      "thumb": "https://i4.ytimg.com/vi/73X7IG1DDxY/hqdefault.jpg",
+      "publishedAt": 1798732800,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "hsr",
       "lang": "en",
-      "title": "Improv Tour Trailer: \"When Aha Comes Knocking\" (Excerpt 1) | Honkai: Star Rail",
-      "url": "https://www.youtube.com/shorts/npsD7oBdw9s",
-      "thumb": "https://i3.ytimg.com/vi/npsD7oBdw9s/hqdefault.jpg",
-      "publishedAt": 1793765713,
+      "title": "🌟 Aeon, Aeon! Please Hear My Wish~",
+      "url": "https://www.youtube.com/shorts/5ENpHGBCSP0",
+      "thumb": "https://i2.ytimg.com/vi/5ENpHGBCSP0/hqdefault.jpg",
+      "publishedAt": 1798711237,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "hsr",
       "lang": "en",
-      "title": "Improv Tour Trailer: \"When Aha Comes Knocking\" | Honkai: Star Rail",
-      "url": "https://www.youtube.com/watch?v=Asggb78zcYA",
-      "thumb": "https://i2.ytimg.com/vi/Asggb78zcYA/hqdefault.jpg",
-      "publishedAt": 1793764805,
+      "title": "🌟A Holiday Party on the Express? Himeko Has an Idea",
+      "url": "https://www.youtube.com/shorts/TqfEYIQ5YA8",
+      "thumb": "https://i1.ytimg.com/vi/TqfEYIQ5YA8/hqdefault.jpg",
+      "publishedAt": 1798624807,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "hsr",
       "lang": "en",
-      "title": "Character Preview | Aeon ★ Aha",
-      "url": "https://www.youtube.com/shorts/LxsRESfLAZ0",
-      "thumb": "https://i1.ytimg.com/vi/LxsRESfLAZ0/hqdefault.jpg",
-      "publishedAt": 1793761231,
+      "title": "🌟 Mind-Blowing Delicacies! Aventurine's Must-Eat List of the Year?",
+      "url": "https://www.youtube.com/shorts/QzbuN5ClsKc",
+      "thumb": "https://i2.ytimg.com/vi/QzbuN5ClsKc/hqdefault.jpg",
+      "publishedAt": 1798538419,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "hsr",
       "lang": "en",
-      "title": "Keeping Up With Star Rail — Aeon ★ Aha: Claiming to be an Aeon to Dodge Deadlines? | HSR",
-      "url": "https://www.youtube.com/watch?v=gXAqh3C8EXs",
-      "thumb": "https://i4.ytimg.com/vi/gXAqh3C8EXs/hqdefault.jpg",
-      "publishedAt": 1793678407,
+      "title": "🌟 Relaaax~ Try Out Kafka's Relaxation Technique",
+      "url": "https://www.youtube.com/shorts/62CkHj9SUi0",
+      "thumb": "https://i3.ytimg.com/vi/62CkHj9SUi0/hqdefault.jpg",
+      "publishedAt": 1798452028,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "hsr",
       "lang": "en",
-      "title": "Stellar Journey Diary | Let's prepare a little prank~",
-      "url": "https://www.youtube.com/shorts/CJnziBXL6hw",
-      "thumb": "https://i4.ytimg.com/vi/CJnziBXL6hw/hqdefault.jpg",
-      "publishedAt": 1793412004,
+      "title": "🌟 Let's Have A Vacation Here! Firefly's Dream Getaway Is...",
+      "url": "https://www.youtube.com/shorts/QerDIgIz9pc",
+      "thumb": "https://i2.ytimg.com/vi/QerDIgIz9pc/hqdefault.jpg",
+      "publishedAt": 1798365620,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "hsr",
       "lang": "ja",
-      "title": "『崩壊：スターレイル』アッハのはちゃめちゃソング",
-      "url": "https://www.youtube.com/watch?v=rmJ_jRdzf5I",
-      "thumb": "https://i3.ytimg.com/vi/rmJ_jRdzf5I/hqdefault.jpg",
-      "publishedAt": 1793851212,
+      "title": "星旅の記念写真 | 星穹列車ライブ配信、再びスタート",
+      "url": "https://www.youtube.com/shorts/fr4Uy7-nRJc",
+      "thumb": "https://i3.ytimg.com/vi/fr4Uy7-nRJc/hqdefault.jpg",
+      "publishedAt": 1798732826,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "hsr",
       "lang": "ja",
-      "title": "【崩壊：スターレイル】 即興芝居PV 「アッハが訪れた時」（抜粋 1）",
-      "url": "https://www.youtube.com/shorts/JUUns3hT8O8",
-      "thumb": "https://i3.ytimg.com/vi/JUUns3hT8O8/hqdefault.jpg",
-      "publishedAt": 1793765735,
+      "title": "🌟星神様、星神様、願いを聞いてくれますか？",
+      "url": "https://www.youtube.com/shorts/p_bKptuCrek",
+      "thumb": "https://i1.ytimg.com/vi/p_bKptuCrek/hqdefault.jpg",
+      "publishedAt": 1798711224,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "hsr",
       "lang": "ja",
-      "title": "【崩壊：スターレイル】 即興芝居PV 「アッハが訪れた時」",
-      "url": "https://www.youtube.com/watch?v=lSfsFcXLCm8",
-      "thumb": "https://i1.ytimg.com/vi/lSfsFcXLCm8/hqdefault.jpg",
-      "publishedAt": 1793764808,
+      "title": "🌟列車でホリデーパーティー？姫子にアイデアがあるみたい",
+      "url": "https://www.youtube.com/shorts/B1_RIpQfvd8",
+      "thumb": "https://i3.ytimg.com/vi/B1_RIpQfvd8/hqdefault.jpg",
+      "publishedAt": 1798624807,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "hsr",
       "lang": "ja",
-      "title": "キャラクタープレビュー | 星神★アッハ",
-      "url": "https://www.youtube.com/shorts/dLfNf96Ptzk",
-      "thumb": "https://i1.ytimg.com/vi/dLfNf96Ptzk/hqdefault.jpg",
-      "publishedAt": 1793761231,
+      "title": "🌟驚きの美味しさ！絶対に食べるべきアベンチュリンのおすすめグルメ！",
+      "url": "https://www.youtube.com/shorts/xsLPuN4g7mU",
+      "thumb": "https://i1.ytimg.com/vi/xsLPuN4g7mU/hqdefault.jpg",
+      "publishedAt": 1798538409,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "hsr",
       "lang": "ja",
-      "title": "【崩壊：スターレイル】イッテ星穹！——「星神★アッハ：自分が星神だと言い出したのは締切を延ばすため？」",
-      "url": "https://www.youtube.com/watch?v=0INcZqlf9Aw",
-      "thumb": "https://i1.ytimg.com/vi/0INcZqlf9Aw/hqdefault.jpg",
-      "publishedAt": 1793678436,
+      "title": "🌟リラックス～カフカの休息術",
+      "url": "https://www.youtube.com/shorts/YMgs4Lhgc6E",
+      "thumb": "https://i2.ytimg.com/vi/YMgs4Lhgc6E/hqdefault.jpg",
+      "publishedAt": 1798452020,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "hsr",
       "lang": "ja",
-      "title": "星旅のメモ | さあ「イタズラ」の準備をしよう！",
-      "url": "https://www.youtube.com/shorts/dIxWtX8IWvY",
-      "thumb": "https://i1.ytimg.com/vi/dIxWtX8IWvY/hqdefault.jpg",
-      "publishedAt": 1793412030,
+      "title": "🌟休暇はここへ！ホタル憧れのリゾート地",
+      "url": "https://www.youtube.com/shorts/C5cNR0Akd0g",
+      "thumb": "https://i4.ytimg.com/vi/C5cNR0Akd0g/hqdefault.jpg",
+      "publishedAt": 1798365625,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "zzz",
       "lang": "en",
-      "title": "Random Play | Holographic Trial - Severian",
-      "url": "https://www.youtube.com/shorts/gjld2fplkCI",
-      "thumb": "https://i4.ytimg.com/vi/gjld2fplkCI/hqdefault.jpg",
-      "publishedAt": 1793764805,
+      "title": "Ridu Studio Behind-the-Scenes",
+      "url": "https://www.youtube.com/shorts/6f3S2Lsw3xc",
+      "thumb": "https://i3.ytimg.com/vi/6f3S2Lsw3xc/hqdefault.jpg",
+      "publishedAt": 1798691439,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "zzz",
       "lang": "en",
-      "title": "Agent Record | Robin",
-      "url": "https://www.youtube.com/shorts/HoaqdQCfHzk",
-      "thumb": "https://i1.ytimg.com/vi/HoaqdQCfHzk/hqdefault.jpg",
-      "publishedAt": 1792816234,
+      "title": "Version 3.5 \"In Our Times\" Special Program Recap 3 - Hugie",
+      "url": "https://www.youtube.com/shorts/U7wQSxyWg4k",
+      "thumb": "https://i2.ytimg.com/vi/U7wQSxyWg4k/hqdefault.jpg",
+      "publishedAt": 1798637721,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "zzz",
       "lang": "en",
-      "title": "Agent Record | Kafka",
-      "url": "https://www.youtube.com/shorts/KC8elf2U4jU",
-      "thumb": "https://i4.ytimg.com/vi/KC8elf2U4jU/hqdefault.jpg",
-      "publishedAt": 1792815306,
+      "title": "Version 3.5 \"In Our Times\" Special Program Recap 2 - Cecilia",
+      "url": "https://www.youtube.com/shorts/sD7jE7j_qaY",
+      "thumb": "https://i4.ytimg.com/vi/sD7jE7j_qaY/hqdefault.jpg",
+      "publishedAt": 1798637434,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "zzz",
       "lang": "en",
-      "title": "Lindverne Sunbringer",
-      "url": "https://www.youtube.com/shorts/jflVtn1tgXE",
-      "thumb": "https://i3.ytimg.com/vi/jflVtn1tgXE/hqdefault.jpg",
-      "publishedAt": 1792741237,
+      "title": "Version 3.5 \"In Our Times\" Special Program Recap 1 - Banner Details & New Outfit",
+      "url": "https://www.youtube.com/shorts/R6bvG2oz7cw",
+      "thumb": "https://i3.ytimg.com/vi/R6bvG2oz7cw/hqdefault.jpg",
+      "publishedAt": 1798637139,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "zzz",
       "lang": "en",
-      "title": "Agent Record | Sunbringer",
-      "url": "https://www.youtube.com/watch?v=RhkG_c_RW8s",
-      "thumb": "https://i3.ytimg.com/vi/RhkG_c_RW8s/hqdefault.jpg",
-      "publishedAt": 1792728018,
+      "title": "Lore Teaser - \"Old Capital Reconstruction Plan\" | Zenless Zone Zero",
+      "url": "https://www.youtube.com/watch?v=xshQmHAMGWI",
+      "thumb": "https://i1.ytimg.com/vi/xshQmHAMGWI/hqdefault.jpg",
+      "publishedAt": 1798634098,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "zzz",
       "lang": "en",
-      "title": "Eldreda Sunbringer",
-      "url": "https://www.youtube.com/shorts/D1Q3weIiSfs",
-      "thumb": "https://i1.ytimg.com/vi/D1Q3weIiSfs/hqdefault.jpg",
-      "publishedAt": 1792727113,
+      "title": "Version 3.5 Teaser - \"In Our Times\" | Zenless Zone Zero",
+      "url": "https://www.youtube.com/watch?v=M2vNqmd_R_Q",
+      "thumb": "https://i2.ytimg.com/vi/M2vNqmd_R_Q/hqdefault.jpg",
+      "publishedAt": 1798633500,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "zzz",
       "lang": "ja",
-      "title": "「Random Play」｜バトルシミュレーション - セヴェリアン",
-      "url": "https://www.youtube.com/shorts/hDq404zvrmM",
-      "thumb": "https://i1.ytimg.com/vi/hDq404zvrmM/hqdefault.jpg",
-      "publishedAt": 1793764813,
+      "title": "エリー撮影メイキング",
+      "url": "https://www.youtube.com/shorts/cQ0NKTb6E2Y",
+      "thumb": "https://i4.ytimg.com/vi/cQ0NKTb6E2Y/hqdefault.jpg",
+      "publishedAt": 1798691419,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "zzz",
       "lang": "ja",
-      "title": "【声優発表】ロビン",
-      "url": "https://www.youtube.com/shorts/M82b97SWd3U",
-      "thumb": "https://i2.ytimg.com/vi/M82b97SWd3U/hqdefault.jpg",
-      "publishedAt": 1792816238,
+      "title": "『ゼンレスゾーンゼロ』声優さんからの新年お祝いメッセージ - 邪兎屋編",
+      "url": "https://www.youtube.com/watch?v=gfESMDNumOE",
+      "thumb": "https://i4.ytimg.com/vi/gfESMDNumOE/hqdefault.jpg",
+      "publishedAt": 1798682404,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "zzz",
       "lang": "ja",
-      "title": "【声優発表】カフカ",
-      "url": "https://www.youtube.com/shorts/w-ghJbF-jlA",
-      "thumb": "https://i4.ytimg.com/vi/w-ghJbF-jlA/hqdefault.jpg",
-      "publishedAt": 1792815325,
+      "title": "世界観紹介PV「旧都再建計画」｜ゼンレスゾーンゼロ",
+      "url": "https://www.youtube.com/watch?v=f9OINzXWFXs",
+      "thumb": "https://i3.ytimg.com/vi/f9OINzXWFXs/hqdefault.jpg",
+      "publishedAt": 1798634099,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "zzz",
       "lang": "ja",
-      "title": "リンドヴェルヌ・サンブリンガー",
-      "url": "https://www.youtube.com/shorts/FZboqZvlngc",
-      "thumb": "https://i3.ytimg.com/vi/FZboqZvlngc/hqdefault.jpg",
-      "publishedAt": 1792741236,
+      "title": "Ver.3.5 PV「われらの時代に」｜ゼンレスゾーンゼロ",
+      "url": "https://www.youtube.com/watch?v=MSToiwE10ro",
+      "thumb": "https://i2.ytimg.com/vi/MSToiwE10ro/hqdefault.jpg",
+      "publishedAt": 1798633500,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "zzz",
       "lang": "ja",
-      "title": "【声優発表】サンブリンガー",
-      "url": "https://www.youtube.com/watch?v=1fx05eAB1g4",
-      "thumb": "https://i2.ytimg.com/vi/1fx05eAB1g4/hqdefault.jpg",
-      "publishedAt": 1792728010,
+      "title": "『ゼンレスゾーンゼロ』Ver.3.5「われらの時代に」予告番組",
+      "url": "https://www.youtube.com/watch?v=AW0E5kIpEcA",
+      "thumb": "https://i2.ytimg.com/vi/AW0E5kIpEcA/hqdefault.jpg",
+      "publishedAt": 1798630157,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "zzz",
       "lang": "ja",
-      "title": "エルダ・サンブリンガー",
-      "url": "https://www.youtube.com/shorts/gUjPw5-0LdQ",
-      "thumb": "https://i4.ytimg.com/vi/gUjPw5-0LdQ/hqdefault.jpg",
-      "publishedAt": 1792727112,
+      "title": "『ゼンレスゾーンゼロ』声優さんからの新年お祝いメッセージ - リナ編",
+      "url": "https://www.youtube.com/watch?v=AsGlfoTiZ0E",
+      "thumb": "https://i2.ytimg.com/vi/AsGlfoTiZ0E/hqdefault.jpg",
+      "publishedAt": 1798596035,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "wuthering",
       "lang": "en",
-      "title": "Los Angeles Stop of Wuthering Waves Concert Tour | \"Unwavering Startorch\" Stage Performance",
-      "url": "https://www.youtube.com/watch?v=rqG4JM9oevE",
-      "thumb": "https://i3.ytimg.com/vi/rqG4JM9oevE/hqdefault.jpg",
-      "publishedAt": 1793530837,
+      "title": "Resonator Preview | Cairn",
+      "url": "https://www.youtube.com/shorts/SdR5iTVlq0U",
+      "thumb": "https://i4.ytimg.com/vi/SdR5iTVlq0U/hqdefault.jpg",
+      "publishedAt": 1798689931,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "wuthering",
       "lang": "en",
-      "title": "\"How to Summon a Moon Fox\"",
-      "url": "https://www.youtube.com/shorts/bMFvLcv3rZY",
-      "thumb": "https://i3.ytimg.com/vi/bMFvLcv3rZY/hqdefault.jpg",
-      "publishedAt": 1793451615,
+      "title": "Resonator Preview | Amethyst",
+      "url": "https://www.youtube.com/shorts/3VQvmA2Il4A",
+      "thumb": "https://i4.ytimg.com/vi/3VQvmA2Il4A/hqdefault.jpg",
+      "publishedAt": 1798686310,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "wuthering",
       "lang": "en",
-      "title": "Los Angeles Stop of Wuthering Waves Concert Tour | \"Running for Your Life\" Stage Performance",
-      "url": "https://www.youtube.com/watch?v=oDDeFUxTi8I",
-      "thumb": "https://i4.ytimg.com/vi/oDDeFUxTi8I/hqdefault.jpg",
-      "publishedAt": 1793448018,
+      "title": "Post-Lament Anthropocene: Stars Intertwined — Cairn",
+      "url": "https://www.youtube.com/shorts/HwhUOh8SZ4s",
+      "thumb": "https://i1.ytimg.com/vi/HwhUOh8SZ4s/hqdefault.jpg",
+      "publishedAt": 1798599934,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "wuthering",
       "lang": "en",
-      "title": "Second Coming of Solaris: Unwritten Dreams Opening Theme: ✨JUST WITH YOU - After School with You",
-      "url": "https://www.youtube.com/watch?v=9IP1UgexXgg",
-      "thumb": "https://i2.ytimg.com/vi/9IP1UgexXgg/hqdefault.jpg",
-      "publishedAt": 1793329512,
+      "title": "█ █: █ █ — Amethyst",
+      "url": "https://www.youtube.com/shorts/-KBD1yZxCCc",
+      "thumb": "https://i2.ytimg.com/vi/-KBD1yZxCCc/hqdefault.jpg",
+      "publishedAt": 1798513515,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "wuthering",
       "lang": "en",
-      "title": "Wuthering Waves Version 3.8 Preview Special Broadcast",
-      "url": "https://www.youtube.com/watch?v=Ic8dDOPKdlE",
-      "thumb": "https://i2.ytimg.com/vi/Ic8dDOPKdlE/hqdefault.jpg",
-      "publishedAt": 1793240700,
+      "title": "Wuthering Waves Chapter New Federation OST Vol.1 \"Rustbound Trail, Westbound\"",
+      "url": "https://www.youtube.com/watch?v=MrjnNo8Kexs",
+      "thumb": "https://i2.ytimg.com/vi/MrjnNo8Kexs/hqdefault.jpg",
+      "publishedAt": 1798460051,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "wuthering",
       "lang": "en",
-      "title": "Los Angeles Stop Recap | Wuthering Waves Concert Tour",
-      "url": "https://www.youtube.com/watch?v=lDRcl-QA07A",
-      "thumb": "https://i1.ytimg.com/vi/lDRcl-QA07A/hqdefault.jpg",
-      "publishedAt": 1793181619,
+      "title": "Midnight Podcast | Anna",
+      "url": "https://www.youtube.com/watch?v=PVIWbT80RyA",
+      "thumb": "https://i1.ytimg.com/vi/PVIWbT80RyA/hqdefault.jpg",
+      "publishedAt": 1798282837,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "wuthering",
       "lang": "ja",
-      "title": "共鳴ハロウィン in 池ハロ2026 イベント振り返り",
-      "url": "https://www.youtube.com/watch?v=ogmL-k9b-jE",
-      "thumb": "https://i4.ytimg.com/vi/ogmL-k9b-jE/hqdefault.jpg",
-      "publishedAt": 1793872802,
+      "title": "共鳴者アーカイブプレビュー｜ケアン  #鳴潮 #ケアン",
+      "url": "https://www.youtube.com/shorts/LP78U65E3u4",
+      "thumb": "https://i1.ytimg.com/vi/LP78U65E3u4/hqdefault.jpg",
+      "publishedAt": 1798689902,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "wuthering",
       "lang": "ja",
-      "title": "「心狐の召喚方法」 #鳴潮 #心 #シン",
-      "url": "https://www.youtube.com/shorts/5xsiyiGhZek",
-      "thumb": "https://i2.ytimg.com/vi/5xsiyiGhZek/hqdefault.jpg",
-      "publishedAt": 1793451627,
+      "title": "共鳴者アーカイブプレビュー｜アメシスト  #鳴潮 #アメシスト",
+      "url": "https://www.youtube.com/shorts/kAM4pFUHnUY",
+      "thumb": "https://i4.ytimg.com/vi/kAM4pFUHnUY/hqdefault.jpg",
+      "publishedAt": 1798686327,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "wuthering",
       "lang": "ja",
-      "title": "『第二ソラリス：題なき夢』オープニングテーマ公開 ✨JUST WITH YOU: After-School Hours with You",
-      "url": "https://www.youtube.com/watch?v=JcbyaVNNDCU",
-      "thumb": "https://i3.ytimg.com/vi/JcbyaVNNDCU/hqdefault.jpg",
-      "publishedAt": 1793329513,
+      "title": "『後悲鳴人類記事：交錯する星群れ』——ケアン  #鳴潮 #ケアン",
+      "url": "https://www.youtube.com/shorts/x4URF3of94g",
+      "thumb": "https://i1.ytimg.com/vi/x4URF3of94g/hqdefault.jpg",
+      "publishedAt": 1798599902,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "wuthering",
       "lang": "ja",
-      "title": "『鳴潮』Ver3.8予告特別通信",
-      "url": "https://www.youtube.com/watch?v=V-YCRamfKMc",
-      "thumb": "https://i3.ytimg.com/vi/V-YCRamfKMc/hqdefault.jpg",
-      "publishedAt": 1793240817,
+      "title": "『███████：███████』――アメシスト #鳴潮 #アメシスト",
+      "url": "https://www.youtube.com/shorts/Pu6JxN4B6Zw",
+      "thumb": "https://i1.ytimg.com/vi/Pu6JxN4B6Zw/hqdefault.jpg",
+      "publishedAt": 1798513500,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "wuthering",
       "lang": "ja",
-      "title": "時雨にて(￣.￣)☔︎",
-      "url": "https://www.youtube.com/watch?v=qwv-LVdy8DE",
-      "thumb": "https://i2.ytimg.com/vi/qwv-LVdy8DE/hqdefault.jpg",
-      "publishedAt": 1793160001,
+      "title": "『鳴潮』ネオユニオン編OST Vol.1「錆と灰を辿り、古き邦の西へ Rustbound Trail, Westbound」",
+      "url": "https://www.youtube.com/watch?v=mNG7IagkKcQ",
+      "thumb": "https://i2.ytimg.com/vi/mNG7IagkKcQ/hqdefault.jpg",
+      "publishedAt": 1798459249,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "wuthering",
       "lang": "ja",
-      "title": "共鳴者の瞬間 | 鎖暝 #鳴潮#鎖暝#サメイ",
-      "url": "https://www.youtube.com/shorts/8BiMzpXZVMk",
-      "thumb": "https://i1.ytimg.com/vi/8BiMzpXZVMk/hqdefault.jpg",
-      "publishedAt": 1793073603,
+      "title": "［招待……受諾完了］",
+      "url": "https://www.youtube.com/shorts/qEYzrw5vEC4",
+      "thumb": "https://i2.ytimg.com/vi/qEYzrw5vEC4/hqdefault.jpg",
+      "publishedAt": 1798279206,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "endfield",
       "lang": "en",
-      "title": "Help Me Out Argent Flow! Ranching 101!",
-      "url": "https://www.youtube.com/shorts/Lp-yRQLB0Po",
-      "thumb": "https://i1.ytimg.com/vi/Lp-yRQLB0Po/hqdefault.jpg",
-      "publishedAt": 1793872831,
+      "title": "Arknights: Endfield Version 2.0 In-Game Demo",
+      "url": "https://www.youtube.com/watch?v=yfgJOoHzAFo",
+      "thumb": "https://i2.ytimg.com/vi/yfgJOoHzAFo/hqdefault.jpg",
+      "publishedAt": 1798714825,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "endfield",
       "lang": "en",
-      "title": "Through the trials of tempering, a blade knows the way of the lands.",
-      "url": "https://www.youtube.com/shorts/HipJmgwPXTI",
-      "thumb": "https://i1.ytimg.com/vi/HipJmgwPXTI/hqdefault.jpg",
-      "publishedAt": 1793851237,
+      "title": "Get for Free | Operator Outfit [Sunshine's Regression] coming soon.",
+      "url": "https://www.youtube.com/shorts/VXyCwq2LwQg",
+      "thumb": "https://i3.ytimg.com/vi/VXyCwq2LwQg/hqdefault.jpg",
+      "publishedAt": 1798711211,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "endfield",
       "lang": "en",
-      "title": "The night is long, the stars shine bright. True to its course, the starry flow winds on.",
-      "url": "https://www.youtube.com/shorts/NP5QKWl6nzI",
-      "thumb": "https://i3.ytimg.com/vi/NP5QKWl6nzI/hqdefault.jpg",
-      "publishedAt": 1793847625,
+      "title": "Arknights: Endfield [The Pallid's End] Version Anniversary Celebration Benefits at a Glance",
+      "url": "https://www.youtube.com/shorts/6jh3uk1fVD8",
+      "thumb": "https://i3.ytimg.com/vi/6jh3uk1fVD8/hqdefault.jpg",
+      "publishedAt": 1798689629,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "endfield",
       "lang": "en",
-      "title": "Arknights: Endfield EP - Argent Flow [The Starry Flow Winds On]",
-      "url": "https://www.youtube.com/watch?v=CXHb9bupPaQ",
-      "thumb": "https://i4.ytimg.com/vi/CXHb9bupPaQ/hqdefault.jpg",
-      "publishedAt": 1793847611,
+      "title": "Arknights: Endfield Special Trailer | Mission Begins",
+      "url": "https://www.youtube.com/watch?v=jOLXtve5M54",
+      "thumb": "https://i3.ytimg.com/vi/jOLXtve5M54/hqdefault.jpg",
+      "publishedAt": 1798689609,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "endfield",
       "lang": "en",
-      "title": "The sword is forged. The time has come to repay my debt of gratitude. Come, old girl.",
-      "url": "https://www.youtube.com/shorts/3QqMjPCKfLs",
-      "thumb": "https://i4.ytimg.com/vi/3QqMjPCKfLs/hqdefault.jpg",
-      "publishedAt": 1793763072,
+      "title": "// Operator Outfit: Sunshine's Regression",
+      "url": "https://www.youtube.com/shorts/42YM5_3BCv0",
+      "thumb": "https://i1.ytimg.com/vi/42YM5_3BCv0/hqdefault.jpg",
+      "publishedAt": 1798689602,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "endfield",
       "lang": "en",
-      "title": "Arknights: Endfield Operator Story [Argent Flow: The Returning Traveler]",
-      "url": "https://www.youtube.com/watch?v=8s5c9erUtFc",
-      "thumb": "https://i1.ytimg.com/vi/8s5c9erUtFc/hqdefault.jpg",
-      "publishedAt": 1793763027,
+      "title": "Arknights: Endfield Anniversary Celebration & Version 2.0 Preview Special Program Recap",
+      "url": "https://www.youtube.com/watch?v=axuvpBxZX9c",
+      "thumb": "https://i2.ytimg.com/vi/axuvpBxZX9c/hqdefault.jpg",
+      "publishedAt": 1798686389,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "endfield",
       "lang": "ja",
-      "title": "ミンホがお助け！ゼロから始める牧場生活講座！",
-      "url": "https://www.youtube.com/shorts/R5A5UnvVX8g",
-      "thumb": "https://i3.ytimg.com/vi/R5A5UnvVX8g/hqdefault.jpg",
-      "publishedAt": 1793872831,
+      "title": "『アークナイツ：エンドフィールド』バージョン2.0実機プレイ映像",
+      "url": "https://www.youtube.com/watch?v=mfEn1x9grcE",
+      "thumb": "https://i2.ytimg.com/vi/mfEn1x9grcE/hqdefault.jpg",
+      "publishedAt": 1798714812,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "endfield",
       "lang": "ja",
-      "title": "刃は磨かれてこそ、山河を知る。",
-      "url": "https://www.youtube.com/shorts/zTEtvMJl6jg",
-      "thumb": "https://i3.ytimg.com/vi/zTEtvMJl6jg/hqdefault.jpg",
-      "publishedAt": 1793851212,
+      "title": "無料獲得 | オペレーターのコーデ【光の回帰点】がまもなく登場。",
+      "url": "https://www.youtube.com/shorts/WO_1nXPAeSc",
+      "thumb": "https://i4.ytimg.com/vi/WO_1nXPAeSc/hqdefault.jpg",
+      "publishedAt": 1798711201,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "endfield",
       "lang": "ja",
-      "title": "『アークナイツ：エンドフィールド』ミンホEP - 『The Starry Flow Winds On』",
-      "url": "https://www.youtube.com/watch?v=F4kJxFe2k_I",
-      "thumb": "https://i3.ytimg.com/vi/F4kJxFe2k_I/hqdefault.jpg",
-      "publishedAt": 1793847624,
+      "title": "C109 🔥ポカポカ企画🔥たくさんのご参加ありがとうございました！",
+      "url": "https://www.youtube.com/shorts/Nfu4l1q5cOY",
+      "thumb": "https://i3.ytimg.com/vi/Nfu4l1q5cOY/hqdefault.jpg",
+      "publishedAt": 1798698439,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "endfield",
       "lang": "ja",
-      "title": "ミンホEP - 『The Starry Flow Winds On』Short Ver.",
-      "url": "https://www.youtube.com/shorts/kgkAAW2Fjys",
-      "thumb": "https://i4.ytimg.com/vi/kgkAAW2Fjys/hqdefault.jpg",
-      "publishedAt": 1793847615,
+      "title": "【アーカイブ】『アークナイツ：エンドフィールド』周年祭&Ver.2.0予告特別番組",
+      "url": "https://www.youtube.com/watch?v=B3pz2U_4_kg",
+      "thumb": "https://i3.ytimg.com/vi/B3pz2U_4_kg/hqdefault.jpg",
+      "publishedAt": 1798692371,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "endfield",
       "lang": "ja",
-      "title": "『アークナイツ：エンドフィールド』オペレーターファイル [ミンホ：帰客]",
-      "url": "https://www.youtube.com/watch?v=ZCelTNmcjwI",
-      "thumb": "https://i3.ytimg.com/vi/ZCelTNmcjwI/hqdefault.jpg",
-      "publishedAt": 1793763038,
+      "title": "『アークナイツ：エンドフィールド』バージョン「蒼白の終焉」周年祭特典まとめ",
+      "url": "https://www.youtube.com/shorts/B3N4cjUGKMI",
+      "thumb": "https://i3.ytimg.com/vi/B3N4cjUGKMI/hqdefault.jpg",
+      "publishedAt": 1798689934,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "endfield",
       "lang": "ja",
-      "title": "オペレーターファイル [ミンホ：帰客]Short Ver.",
-      "url": "https://www.youtube.com/shorts/A6kZyRdDbD0",
-      "thumb": "https://i2.ytimg.com/vi/A6kZyRdDbD0/hqdefault.jpg",
-      "publishedAt": 1793763005,
+      "title": "『アークナイツ：エンドフィールド』特別PV「着任」",
+      "url": "https://www.youtube.com/watch?v=7nVfpetLTU4",
+      "thumb": "https://i4.ytimg.com/vi/7nVfpetLTU4/hqdefault.jpg",
+      "publishedAt": 1798689613,
       "duration": null,
       "premiere": false
     }
