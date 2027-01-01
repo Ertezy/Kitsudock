@@ -357,8 +357,11 @@ export const ja: Dictionary = {
     },
     about: {
       version: (v: string) => `バージョン ${v}`,
-      updateAvailable: (v: string) => `${v} が利用可能`,
-      download: "ダウンロード",
+      updates: "アップデート",
+      updateHint: "新しいバージョンは自動で見つかりますが、数時間遅れます。",
+      updateChecking: "確認中…",
+      updateLatest: "最新バージョンです。",
+      checkUpdates: "アップデートを確認",
       repository: "リポジトリ",
       log: "ログ",
       logHint: (path: string) => `場所：${path}。うまく動かないときは、不具合報告に添付してください。`,

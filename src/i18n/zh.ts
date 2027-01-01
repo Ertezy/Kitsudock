@@ -356,8 +356,11 @@ export const zh: Dictionary = {
     },
     about: {
       version: (v: string) => `版本 ${v}`,
-      updateAvailable: (v: string) => `${v} 已可用`,
-      download: "下载",
+      updates: "更新",
+      updateHint: "应用会自动发现新版本，但会晚几个小时。",
+      updateChecking: "正在检查…",
+      updateLatest: "已是最新版本。",
+      checkUpdates: "检查更新",
       repository: "代码仓库",
       log: "日志",
       logHint: (path: string) => `位于 ${path}。如果遇到问题，请在反馈时附上它。`,

@@ -302,6 +302,7 @@ pub fn run() {
             commands::open_log_folder,
             commands::open_screenshots,
             commands::report_ui_error,
+            commands::check_update,
             commands::install_update
         ])
         .build(tauri::generate_context!())

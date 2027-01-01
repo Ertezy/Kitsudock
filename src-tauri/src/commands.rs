@@ -1054,6 +1054,14 @@ pub async fn open_log_folder(app: AppHandle) -> Result<(), AppError> {
         .map_err(|e| AppError::with(code::OPEN_FOLDER_FAILED, e.to_string()))
 }
 
+/// Вышла ли версия новее: номер или `None`.
+#[tauri::command]
+pub async fn check_update(app: AppHandle) -> Result<Option<String>, AppError> {
+    crate::update::check(&app).await.inspect_err(|e| {
+        log::error!("[update] не удалось проверить: {e}");
+    })
+}
+
 /// Поставить вышедшую версию — только по нажатию «Обновить». На Windows
 /// удачная установка не отвечает: процесс завершается, и обновлённое
 /// приложение запускает установщик.

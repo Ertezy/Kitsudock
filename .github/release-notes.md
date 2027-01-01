@@ -6,6 +6,7 @@
 - **Notes.** Each game has room for a note at the bottom of the panel: who to level, what to save for.
 - **Energy counter.** Enter your Resin, Trailblaze Power or Battery Charge, and the panel works out when it's full. Turn it on in Settings → Behavior.
 - **Choose what the panel shows.** Hide the sections you don't need in Settings → Appearance.
+- **Check for updates yourself.** Settings → About asks GitHub right away instead of waiting a few hours.
 - **Weekly tasks.** A second row of marks under the dailies that clears on Monday. Turn it on in Settings → Behavior.
 - **About 10 MB in the tray instead of 300.** After five minutes in the tray the window closes and gives its memory back to your game; a click on the icon brings it back.
 - **Fixed: a hidden launcher took the keyboard.** Started together with Windows, it took focus away from the window you were typing in.
@@ -19,6 +20,7 @@
 - **Заметки.** У каждой игры внизу панели есть место для записи: кого прокачать, на кого копить.
 - **Счётчик энергии.** Впишите смолу, энергию освоения или заряд батареи, и панель посчитает, когда они заполнятся. Включается в Настройки → Поведение.
 - **Панель на свой вкус.** Ненужные разделы можно убрать: Настройки → Вид.
+- **Проверка обновлений вручную.** Настройки → О программе: кнопка спрашивает сразу у GitHub, а не через несколько часов.
 - **Недельные задания.** Вторая строка отметок под ежедневками, снимается в понедельник. Включается в Настройки → Поведение.
 - **Около 10 МБ в трее вместо 300.** Через пять минут в трее окно закрывается и возвращает память игре; щелчок по значку открывает его снова.
 - **Исправлено: спрятанный лаунчер забирал клавиатуру.** При запуске вместе с Windows он отбирал фокус у окна, в котором вы печатали.

@@ -159,6 +159,8 @@ export const api = {
   getAbout: () => invoke<About>("get_about"),
   /** Скачать и поставить вышедшую версию. Удачная установка не отвечает:
    *  приложение закрывается, установщик запускает новую версию. */
+  /** Номер версии новее работающей или `null`. */
+  checkUpdate: () => invoke<string | null>("check_update"),
   installUpdate: () => invoke<void>("install_update"),
   openLogFolder: () => invoke<void>("open_log_folder"),
   openScreenshots: (gameId: string) => invoke<void>("open_screenshots", { gameId }),

@@ -2740,8 +2740,6 @@ img.daily-icon { display: block; }
 .link-button:hover { text-decoration-color: currentColor; }
 .link-button:active { opacity: 0.7; }
 
-/* Сообщение о новой версии на строке номера в «О программе»: тише самого номера. */
-.about-update { font-weight: 400; color: var(--ink-dim); }
 
 /* Пустые места — панель без кодов, баннеров и видео, пустой список игр,
    поиск, который ничего не нашёл (`EmptyState`). Не голая строка, а маленькая

@@ -182,6 +182,7 @@ const APP_COMMANDS = [
   "open_log_folder",
   "open_screenshots",
   "report_ui_error",
+  "check_update",
   "install_update",
 ] as const;
 
@@ -570,6 +571,7 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
     report_ui_error: () => null,
     // Как в Rust, отказ — кодом с подробностью. Удачи на стенде нет: настоящая
     // удачная установка закрыла бы приложение.
+    check_update: () => (settings.update ? "0.2.0" : null),
     install_update: () =>
       new Promise((_, reject) => setTimeout(() => reject({ code: "updateFailed", detail: NO_INSTALL }), UPDATE_MS)),
   };

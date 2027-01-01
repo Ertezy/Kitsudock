@@ -358,8 +358,11 @@ export const ko: Dictionary = {
     },
     about: {
       version: (v: string) => `버전 ${v}`,
-      updateAvailable: (v: string) => `${v} 사용 가능`,
-      download: "다운로드",
+      updates: "업데이트",
+      updateHint: "새 버전은 자동으로 알려 주지만 몇 시간 늦습니다.",
+      updateChecking: "확인 중…",
+      updateLatest: "최신 버전입니다.",
+      checkUpdates: "업데이트 확인",
       repository: "저장소",
       log: "로그",
       logHint: (path: string) => `위치: ${path}. 문제가 있으면 버그 제보에 첨부해 주세요.`,

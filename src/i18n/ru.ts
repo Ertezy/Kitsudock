@@ -391,8 +391,11 @@ export const ru: Dictionary = {
     },
     about: {
       version: (v: string) => `Версия ${v}`,
-      updateAvailable: (v: string) => `доступна ${v}`,
-      download: "скачать",
+      updates: "Обновления",
+      updateHint: "Новые версии лаунчер замечает сам, но с опозданием в несколько часов.",
+      updateChecking: "Проверяю…",
+      updateLatest: "У вас последняя версия.",
+      checkUpdates: "Проверить обновления",
       repository: "Репозиторий",
       log: "Журнал",
       logHint: (path: string) => `Лежит в ${path}. Если что-то не работает, приложите его к сообщению о проблеме.`,

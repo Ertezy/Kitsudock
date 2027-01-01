@@ -28,23 +28,26 @@ fn failed(e: tauri_plugin_updater::Error) -> AppError {
     AppError::with(code::UPDATE_FAILED, e.to_string())
 }
 
+/// Вышедшая версия новее работающей, по `latest.json` последнего релиза.
+async fn latest(app: &AppHandle) -> Result<Option<tauri_plugin_updater::Update>, AppError> {
+    let updater = app.updater_builder().timeout(CHECK_TIMEOUT).build().map_err(failed)?;
+    updater.check().await.map_err(failed)
+}
+
+/// Только спросить: номер новой версии или `None`, если новее нет. Кнопка в
+/// настройках: файл данных узнаёт о релизе с опозданием в несколько часов.
+pub async fn check(app: &AppHandle) -> Result<Option<String>, AppError> {
+    Ok(latest(app).await?.map(|u| u.version))
+}
+
 /// Проверить, скачать и поставить вышедшую версию.
 ///
 /// На Windows удачная установка из функции не возвращается: плагин запускает
 /// установщик и завершает процесс. Возврат — всегда отказ, и его видит человек.
 pub async fn install(app: &AppHandle) -> Result<(), AppError> {
-    let updater = app
-        .updater_builder()
-        .timeout(CHECK_TIMEOUT)
-        .build()
-        .map_err(failed)?;
     // Новой версии нет: файл данных уже знает о релизе, а `latest.json` ещё
     // нет — релиз без файла обновления или ещё не опубликован.
-    let mut update = updater
-        .check()
-        .await
-        .map_err(failed)?
-        .ok_or_else(|| AppError::new(code::UPDATE_NOT_FOUND))?;
+    let mut update = latest(app).await?.ok_or_else(|| AppError::new(code::UPDATE_NOT_FOUND))?;
     update.timeout = Some(DOWNLOAD_TIMEOUT);
     log::info!("[update] {} -> {}", update.current_version, update.version);
 

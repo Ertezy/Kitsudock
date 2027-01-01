@@ -380,8 +380,11 @@ export const en = {
     },
     about: {
       version: (v: string) => `Version ${v}`,
-      updateAvailable: (v: string) => `${v} is available`,
-      download: "download",
+      updates: "Updates",
+      updateHint: "The launcher notices new versions on its own, but a few hours late.",
+      updateChecking: "Checking…",
+      updateLatest: "You have the latest version.",
+      checkUpdates: "Check for updates",
       repository: "Repository",
       log: "Log",
       logHint: (path: string) => `Located at ${path}. If something isn't working, attach it to your bug report.`,
