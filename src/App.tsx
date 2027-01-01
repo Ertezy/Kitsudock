@@ -318,6 +318,10 @@ export default function App() {
   // Меню игры: правая кнопка на её иконке в доке.
   const [menu, setMenu] = useState<{ id: string; centre: number; top: number } | null>(null);
   const [menuFailure, setMenuFailure] = useState<{ gameId: string; text: string } | null>(null);
+  // Как и ошибка трея: выбрали другую игру — отказ прежней устарел.
+  useEffect(() => {
+    setMenuFailure((current) => (current && current.gameId !== selectedId ? null : current));
+  }, [selectedId]);
   const openMenu = useCallback((id: string, centre: number, top: number) => {
     setMenuFailure(null);
     setMenu({ id, centre, top });
