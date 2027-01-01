@@ -49,7 +49,7 @@ export const en = {
     updateFailed: "Couldn't update",
     download: "Download",
     codes: "Codes",
-    noExpiry: "no expiry",
+    noExpiry: "expiry unknown",
     expiresIn: (t: string) => `expires in ${t}`,
     expiresDay: (day: string) => `expires ${day}`,
     timeRemaining: (t: string) => `${t} left`,

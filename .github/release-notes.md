@@ -11,6 +11,7 @@
 - **Fixed: no pictures on the very first start.** Icons, backgrounds and banners used to appear only after a restart.
 - **Fixed: games installed through Epic Games** no longer offer "Launches directly": started that way, they hung and kept Epic from opening them. They now always start through Epic.
 - **Fixed: colours.** The colour picker no longer closes at the first touch, text stays readable on any background, and the light theme reaches the window's title bar.
+- **Fixed: codes without a known end date** were labelled "no expiry". Many of them do expire, so they now say "expiry unknown".
 - Codes and banners are there as soon as the window opens, even on a slow connection: the saved data is shown first and refreshed right after.
 - Settings → About: "Report a problem" opens the GitHub form with your versions filled in, and "Question or idea" opens the discussions.
 - The open window takes about half the processor time it used to: the background no longer redraws at the full monitor rate.
@@ -29,6 +30,7 @@
 - **Исправлено: первый запуск без картинок.** Иконки, фон и баннеры появлялись только после перезапуска.
 - **Исправлено: у игр из Epic Games** больше нет способа «Напрямую»: так они зависали и не давали Epic открыть их снова. Теперь они всегда запускаются через Epic.
 - **Исправлено: цвета.** Выбор цвета больше не закрывается от первого касания, текст читается на любом фоне, а светлая тема доходит и до заголовка окна.
+- **Исправлено: коды без известного срока** были подписаны «бессрочный». Многие из них всё-таки сгорают, поэтому теперь там «срок неизвестен».
 - Коды и баннеры видны сразу, как открылось окно, даже при плохом интернете: сначала показываются сохранённые данные, а следом обновляются.
 - Настройки → О программе: «Сообщить о проблеме» открывает форму на GitHub с уже вписанными версиями, а «Вопрос или идея» — обсуждения.
 - Открытое окно примерно вдвое меньше нагружает процессор: фон больше не перерисовывается с частотой монитора.

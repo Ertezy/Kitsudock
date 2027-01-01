@@ -53,7 +53,7 @@ export const ru: Dictionary = {
     updateFailed: "Не удалось обновить",
     download: "Скачать",
     codes: "Промокоды",
-    noExpiry: "бессрочный",
+    noExpiry: "срок неизвестен",
     expiresIn: (t: string) => `сгорит через ${t}`,
     expiresDay: (day: string) => `сгорит ${day}`,
     timeRemaining: (t: string) => `осталось ${t}`,

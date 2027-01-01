@@ -42,7 +42,7 @@ export const zh: Dictionary = {
     updateFailed: "更新失败",
     download: "下载",
     codes: "兑换码",
-    noExpiry: "无期限",
+    noExpiry: "期限未知",
     expiresIn: (t: string) => `${t}后过期`,
     expiresDay: (day: string) => `${day}过期`,
     timeRemaining: (t: string) => `剩余 ${t}`,

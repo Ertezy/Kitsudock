@@ -60,9 +60,9 @@ describe("codeTimer — строка срока кода", () => {
   /** Местное время: вид «сегодня/завтра» считается по часам пользователя. */
   const local = (day: number, hour: number, minute = 0) => new Date(2026, 9, day, hour, minute).getTime() / 1000;
 
-  it("бессрочный код", () => {
-    expect(codeTimer({ expiresAt: null }, NOW, "ru")).toBe("бессрочный");
-    expect(codeTimer({ expiresAt: null }, NOW, "en")).toBe("no expiry");
+  it("срока нет в данных — так и сказано, а не обещано, что код вечный", () => {
+    expect(codeTimer({ expiresAt: null }, NOW, "ru")).toBe("срок неизвестен");
+    expect(codeTimer({ expiresAt: null }, NOW, "en")).toBe("expiry unknown");
   });
   it("точный срок: часы и минуты в последние сутки, дни раньше", () => {
     expect(codeTimer({ expiresAt: NOW + 3 * HOUR + 52 * 60 }, NOW, "ru")).toBe("сгорит через 3 ч 52 мин");

@@ -43,7 +43,7 @@ export const ko: Dictionary = {
     updateFailed: "업데이트하지 못했습니다",
     download: "다운로드",
     codes: "리딤 코드",
-    noExpiry: "기한 없음",
+    noExpiry: "기한 미상",
     expiresIn: (t: string) => `${t} 후 만료`,
     expiresDay: (day: string) => `${day} 만료`,
     timeRemaining: (t: string) => `${t} 남음`,

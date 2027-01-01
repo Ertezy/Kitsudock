@@ -42,7 +42,7 @@ export const ja: Dictionary = {
     updateFailed: "アップデートできませんでした",
     download: "ダウンロード",
     codes: "シリアルコード",
-    noExpiry: "期限なし",
+    noExpiry: "期限不明",
     expiresIn: (t: string) => `あと${t}で期限切れ`,
     expiresDay: (day: string) => `${day}で期限切れ`,
     timeRemaining: (t: string) => `残り${t}`,
