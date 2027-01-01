@@ -2846,7 +2846,8 @@ img.daily-icon { display: block; }
   gap: 10px 12px;
   padding: 6px 0 4px calc(var(--cal-game) + var(--cal-gap));
   background: var(--bg);
-  z-index: var(--z-ui);
+  /* Выше линий шкалы, но ниже прилипшей строки дат. */
+  z-index: var(--z-art);
 }
 .saving-field { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-xs); color: var(--ink-dim); }
 .saving-field .input { width: 130px; font-variant-numeric: tabular-nums; }

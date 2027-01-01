@@ -57,9 +57,15 @@ export function pullsAt(s: Saving, cost: number, atSec: number): number {
   return s.tickets + Math.floor(currencyAt(s, atSec) / cost);
 }
 
-/** Введённое в поле: остаются только цифры. */
+/** Введённое в поле: остаются только цифры. Японская и китайская раскладки
+ *  набирают цифры во всю ширину («１２») — они становятся обычными. */
 export function digits(text: string): string {
-  return text.replace(/\D/g, "").slice(0, MAX_DIGITS);
+  return text.normalize("NFKC").replace(/\D/g, "").slice(0, MAX_DIGITS);
+}
+
+/** Число для поля: не помещается — наибольшее, а не обрезанное до чужого. */
+export function forField(n: number): string {
+  return String(Math.min(n, 10 ** MAX_DIGITS - 1));
 }
 
 let current: Savings = {};

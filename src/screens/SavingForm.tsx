@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api } from "../lib/api";
-import { currencyAt, dailyReward, digits, saveSaving, type Saving } from "../lib/savings";
+import { currencyAt, dailyReward, digits, forField, saveSaving, type Saving } from "../lib/savings";
 import { useT } from "../i18n";
 import { errorText } from "../i18n/errors";
 import type { GameView } from "../types";
@@ -21,9 +21,9 @@ export default function SavingForm({ game, cost, saved, onDone }: Props) {
   const t = useT();
   const texts = t.calendar.saving;
   const nowSec = () => Math.floor(Date.now() / 1000);
-  const [currency, setCurrency] = useState(() => (saved ? digits(String(currencyAt(saved, nowSec()))) : ""));
-  const [tickets, setTickets] = useState(() => (saved ? String(saved.tickets) : ""));
-  const [perDay, setPerDay] = useState(() => String(saved ? saved.perDay : dailyReward(game.contentId)));
+  const [currency, setCurrency] = useState(() => (saved ? forField(currencyAt(saved, nowSec())) : ""));
+  const [tickets, setTickets] = useState(() => (saved ? forField(saved.tickets) : ""));
+  const [perDay, setPerDay] = useState(() => forField(saved ? saved.perDay : dailyReward(game.contentId)));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const first = useRef<HTMLInputElement>(null);
@@ -44,9 +44,12 @@ export default function SavingForm({ game, cost, saved, onDone }: Props) {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    void put({ currency: Number(currency), tickets: Number(tickets), perDay: Number(perDay), at: nowSec() });
+    const number = (text: string) => Number(digits(text));
+    void put({ currency: number(currency), tickets: number(tickets), perDay: number(perDay), at: nowSec() });
   };
 
+  // Пока число набирается через иероглифический ввод, текст не трогаем: замена
+  // значения посреди набора обрывает его. Лишнее уходит, когда набор кончился.
   const field = (label: string, value: string, set: (v: string) => void, ref?: typeof first) => (
     <label className="saving-field">
       <span>{label}</span>
@@ -57,7 +60,8 @@ export default function SavingForm({ game, cost, saved, onDone }: Props) {
         autoComplete="off"
         placeholder="0"
         value={value}
-        onChange={(e) => set(digits(e.target.value))}
+        onChange={(e) => set((e.nativeEvent as InputEvent).isComposing ? e.target.value : digits(e.target.value))}
+        onCompositionEnd={(e) => set(digits(e.currentTarget.value))}
       />
     </label>
   );

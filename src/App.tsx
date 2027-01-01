@@ -155,6 +155,8 @@ export default function App() {
   useEffect(() => {
     const unlisten = listen<{ gameId: string; error: unknown }>("tray-launch-failed", (e) => {
       setSelectedId(e.payload.gameId);
+      // В календаре кнопки Play нет, и ошибку было бы негде увидеть.
+      setScreen((current) => (current === "calendar" ? "main" : current));
       trayFailureId.current += 1;
       setTrayFailure({ gameId: e.payload.gameId, text: errorText(currentT(), e.payload.error), id: trayFailureId.current });
     });

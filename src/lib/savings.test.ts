@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { asSavings, currencyAt, digits, pullCost, pullsAt, saveSaving, savingsNow, setSavingsAll, type Saving } from "./savings";
+import { asSavings, currencyAt, digits, forField, pullCost, pullsAt, saveSaving, savingsNow, setSavingsAll, type Saving } from "./savings";
 
 const DAY = 86400;
 const saving = (over: Partial<Saving> = {}): Saving => ({ currency: 1600, tickets: 5, perDay: 60, at: 1000, ...over });
@@ -27,6 +27,15 @@ describe("прогноз круток", () => {
     expect(digits("12 800")).toBe("12800");
     expect(digits("-1e9")).toBe("19");
     expect(digits("123456789")).toBe("1234567");
+  });
+
+  it("цифры во всю ширину из японской раскладки — те же цифры", () => {
+    expect(digits("１２８００")).toBe("12800");
+  });
+
+  it("накопленное больше поля не превращается в вдесятеро меньшее", () => {
+    expect(forField(10_000_050)).toBe("9999999");
+    expect(forField(1600)).toBe("1600");
   });
 
   it("чужой ответ моста не роняет страницу", () => {
