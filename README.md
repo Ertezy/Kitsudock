@@ -122,6 +122,13 @@ unsigned (see [Install](#install)).*
 - **Banner calendar:** the banners of all your games on one timeline — what's running, what
   ends soon and what starts next. Enter the currency and tickets you have saved, and it
   estimates how many pulls you'll have when each banner starts.
+- **Energy and weekly tasks:** enter your Resin, Trailblaze Power or Battery Charge and see when
+  it's full; tick off weeklies next to the dailies. Both are off until you turn them on in
+  Settings → Behavior.
+- **Notes and screenshots:** a note for each game, and a button that opens the folder where the
+  game keeps its screenshots.
+- **Light in the tray:** after five minutes there the window closes, and the launcher takes
+  about 10 MB until you open it again.
 - **Languages:** interface in English, Russian, Simplified Chinese, Japanese or Korean —
   on first start it follows the Windows language; videos in English or Japanese. Data
   such as code rewards and banner names comes from English wikis and stays in English.
