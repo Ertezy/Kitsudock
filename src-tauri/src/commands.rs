@@ -673,6 +673,27 @@ pub async fn set_weekly_shown(app: AppHandle, shown: bool) -> Result<(), AppErro
     })
 }
 
+/// Вписанная энергия игры; `None` — забыть.
+#[tauri::command]
+pub async fn set_energy(app: AppHandle, game_id: String, energy: Option<config::Energy>) -> Result<(), AppError> {
+    config::update(&app, |cfg| {
+        match energy {
+            Some(energy) => cfg.dailies.energy.insert(game_id, energy),
+            None => cfg.dailies.energy.remove(&game_id),
+        };
+        cfg.dailies.keep_only(&cfg.games);
+        Ok(())
+    })
+}
+
+#[tauri::command]
+pub async fn set_energy_shown(app: AppHandle, shown: bool) -> Result<(), AppError> {
+    config::update(&app, |cfg| {
+        cfg.dailies.energy_shown = shown;
+        Ok(())
+    })
+}
+
 #[tauri::command]
 pub async fn set_dailies_shown(app: AppHandle, shown: bool) -> Result<(), AppError> {
     config::update(&app, |cfg| {

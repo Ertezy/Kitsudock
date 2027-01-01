@@ -5,6 +5,7 @@ import { tintOf } from "../../lib/gradient";
 import { timeLeft } from "../../lib/time";
 import { useLang, useT } from "../../i18n";
 import type { GameView } from "../../types";
+import EnergyRow from "./EnergyRow";
 import PanelSection from "./PanelSection";
 
 interface Props {
@@ -16,7 +17,8 @@ interface Props {
  * Ежедневки игр, за которыми следят (`trackingOf`), одной строкой: щелчок по значку — «на сегодня сделано».
  * Отметки снимаются сами, когда на сервере игры начинается новый день
  * (`lib/dailies.ts`). Под значками — ближайший сброс среди этих игр. Второй
- * строкой, если её включили в настройках, — недельные задания тех же игр.
+ * строкой, если её включили в настройках, — недельные задания тех же игр, а
+ * третьей — энергия (`EnergyRow`).
  */
 export default function DailiesRow({ games: all, nowSec }: Props) {
   const lang = useLang();
@@ -70,6 +72,7 @@ export default function DailiesRow({ games: all, nowSec }: Props) {
           <div className="dailies-reset">{t.panel.weeklyReset(timeLeft(weeklyReset, nowSec, lang))}</div>
         </div>
       )}
+      {dailies.energyShown && <EnergyRow games={games} nowSec={nowSec} />}
     </PanelSection>
   );
 }

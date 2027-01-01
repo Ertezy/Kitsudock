@@ -10,6 +10,7 @@ import type { About, AppConfig, AppRelease, Behaviour, FoundGame, GameView, HubD
 import type { Lang, VideoLang } from "../i18n/native";
 import type { CollapsePart, Collapsed } from "../lib/collapse";
 import type { Dailies, Tracking } from "../lib/dailies";
+import type { Energy } from "../lib/energy";
 import type { Saving } from "../lib/savings";
 import { artFromUrl } from "./art";
 import { baseArt, gameFromScan, makeGames, makeHub, makeScan, ownArt, ownIcon } from "./data";
@@ -155,6 +156,8 @@ const APP_COMMANDS = [
   "set_dailies_shown",
   "set_weekly",
   "set_weekly_shown",
+  "set_energy",
+  "set_energy_shown",
   "set_daily_server",
   "export_settings",
   "import_settings",
@@ -260,7 +263,7 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
     collapsed: Object.fromEntries(COLLAPSE_PARTS.map((part) => [part, settings.collapsed?.includes(part) ?? false])) as Collapsed,
     redeemed: [] as string[],
     dockCodes: true,
-    dailies: { shown: true, done: {}, weeklyShown: false, weekly: {}, servers: {} } as Dailies,
+    dailies: { shown: true, done: {}, weeklyShown: false, weekly: {}, energyShown: false, energy: {}, servers: {} } as Dailies,
     savings: {} as Record<string, Saving>,
     animation: settings.motion ?? DEFAULT_PARAMS.motion,
     storeArt: true,
@@ -465,6 +468,15 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
     set_weekly: ({ gameId, at }) => {
       if (at === null) delete state.dailies.weekly[String(gameId)];
       else state.dailies.weekly[String(gameId)] = Number(at);
+      return null;
+    },
+    set_energy: ({ gameId, energy }) => {
+      if (energy === null) delete state.dailies.energy[String(gameId)];
+      else state.dailies.energy[String(gameId)] = energy as Energy;
+      return null;
+    },
+    set_energy_shown: ({ shown }) => {
+      state.dailies.energyShown = Boolean(shown);
       return null;
     },
     set_weekly_shown: ({ shown }) => {

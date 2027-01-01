@@ -8,6 +8,7 @@ import { dictionary, useLang, type Lang } from "../i18n";
 import { clockTime } from "../i18n/format";
 import { api } from "./api";
 import { isDone, nextReset, serverOf, trackingOf, useDailies, type Dailies } from "./dailies";
+import { energyOf, isFull } from "./energy";
 import { isNewCode, useCodesSeen, type CodesSeen } from "./newCodes";
 import { activeCodes, hubTooOld } from "./panel";
 import { codeKey, useRedeemed } from "./redeemed";
@@ -49,6 +50,14 @@ export function trayStatus({ games, hub, redeemed, dailies, seen }: Source, nowS
     const reset = Math.min(...(waiting.length > 0 ? waiting : tracked).map((g) => nextReset(nowSec, serverOf(dailies, g.id), g.contentId)));
     const at = clockTime(lang, reset);
     lines.push(waiting.length > 0 ? t.dailies(waiting.length, at) : t.dailiesDone(at));
+  }
+  if (dailies.energyShown) {
+    const full = tracked.filter((g) => {
+      const rules = energyOf(g.contentId);
+      const saved = dailies.energy[g.id];
+      return rules !== null && saved !== undefined && isFull(saved, rules.rate, nowSec);
+    }).length;
+    if (full > 0) lines.push(t.energyFull(full));
   }
   return lines.join("\n");
 }

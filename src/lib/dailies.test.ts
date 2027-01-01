@@ -110,12 +110,14 @@ describe("за какими играми следить", () => {
 describe("отметки", () => {
   it("чужой ответ моста не роняет страницу", () => {
     for (const raw of [null, 7, "x", [], {}]) expect(asDailies(raw)).toEqual(NO_DAILIES);
-    const odd = { shown: false, done: { a: 1, b: "x" }, weeklyShown: true, weekly: { a: null, b: 2 }, servers: { a: "asia", b: "mars" } };
+    const odd = { shown: false, done: { a: 1, b: "x" }, weeklyShown: true, weekly: { a: null, b: 2 }, energyShown: 1, energy: { a: 5 }, servers: { a: "asia", b: "mars" } };
     expect(asDailies(odd)).toEqual({
       shown: false,
       done: { a: 1 },
       weeklyShown: true,
       weekly: { b: 2 },
+      energyShown: false,
+      energy: {},
       servers: { a: "asia" },
     });
   });

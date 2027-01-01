@@ -6,6 +6,7 @@ import type { About, AppConfig, Behaviour, FoundGame, GameView, HubData, LaunchW
 import { currentT, type Lang, type VideoLang } from "../i18n";
 import type { CollapsePart } from "./collapse";
 import type { Tracking } from "./dailies";
+import type { Energy } from "./energy";
 import type { Saving } from "./savings";
 import type { Mode, Theme } from "./theme";
 
@@ -106,6 +107,8 @@ export const api = {
   setDaily: (gameId: string, at: number | null) => invoke<void>("set_daily", { gameId, at }),
   setWeekly: (gameId: string, at: number | null) => invoke<void>("set_weekly", { gameId, at }),
   setWeeklyShown: (shown: boolean) => invoke<void>("set_weekly_shown", { shown }),
+  setEnergy: (gameId: string, energy: Energy | null) => invoke<void>("set_energy", { gameId, energy }),
+  setEnergyShown: (shown: boolean) => invoke<void>("set_energy_shown", { shown }),
   setDailiesShown: (shown: boolean) => invoke<void>("set_dailies_shown", { shown }),
   setDailyServer: (gameId: string, server: Tracking) => invoke<void>("set_daily_server", { gameId, server }),
 

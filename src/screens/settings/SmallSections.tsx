@@ -105,6 +105,21 @@ function DailiesCard() {
             </div>
           </div>
         )}
+        {dailies.shown && (
+          <div className="settings-row">
+            <div className="settings-row-text">
+              <span className="settings-row-title">{texts.energy}</span>
+              <span className="settings-row-hint">{texts.energyHint}</span>
+            </div>
+            <div className="settings-row-control">
+              <Switch
+                checked={dailies.energyShown}
+                label={texts.energy}
+                onChange={(energyShown) => change({ ...dailies, energyShown }, api.setEnergyShown(energyShown))}
+              />
+            </div>
+          </div>
+        )}
         {dailies.shown &&
           games.map((g) => {
             const server = trackingOf(dailies, g);

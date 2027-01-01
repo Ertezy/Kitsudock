@@ -3,6 +3,7 @@
 // новый игровой день — она сама перестаёт действовать, сбрасывать нечего.
 
 import { useSyncExternalStore } from "react";
+import { asEnergy, type Energy } from "./energy";
 
 const HOUR = 3600;
 const DAY = 86400;
@@ -40,11 +41,14 @@ export interface Dailies {
   weeklyShown: boolean;
   /** Когда отмечены недельные — как `done`. */
   weekly: Record<string, number>;
+  /** Показывать ли энергию (`lib/energy.ts`). */
+  energyShown: boolean;
+  energy: Record<string, Energy>;
   /** Что выбрано для игры; нет записи — решает `trackingOf`. */
   servers: Record<string, Tracking>;
 }
 
-export const NO_DAILIES: Dailies = { shown: true, done: {}, weeklyShown: false, weekly: {}, servers: {} };
+export const NO_DAILIES: Dailies = { shown: true, done: {}, weeklyShown: false, weekly: {}, energyShown: false, energy: {}, servers: {} };
 
 function entriesOf(raw: unknown): [string, unknown][] {
   return typeof raw === "object" && raw !== null && !Array.isArray(raw) ? Object.entries(raw) : [];
@@ -61,6 +65,8 @@ export function asDailies(raw: unknown): Dailies {
     done: marks(r.done),
     weeklyShown: r.weeklyShown === true,
     weekly: marks(r.weekly),
+    energyShown: r.energyShown === true,
+    energy: asEnergy(r.energy),
     servers: Object.fromEntries(entriesOf(r.servers).filter((e): e is [string, Tracking] => TRACKINGS.includes(e[1] as Tracking))),
   };
 }

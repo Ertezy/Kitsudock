@@ -39,6 +39,13 @@ describe("сводка в подсказке значка", () => {
     expect(line(new Set([codeKey(codes[0]!)]))).toBe("Коды: 1");
   });
 
+  it("полная энергия — отдельной строкой, и только когда её просили показывать", () => {
+    const energy = { hsr: { value: 290, cap: 300, at: NOW - 3600 }, zzz: { value: 0, cap: 240, at: NOW } };
+    const line = (d: Dailies) => trayStatus({ games, hub: null, redeemed: none, seen: {}, dailies: d }, NOW, "ru").split("\n").pop();
+    expect(line(dailies({ energyShown: true, energy }))).toBe("Энергия полная: 1");
+    expect(line(dailies({ energy }))).toMatch(/^Ежедневки/);
+  });
+
   it("протухшие данные о кодах не говорят ничего", () => {
     const old = hub(codes, NOW - 8 * 24 * HOUR);
     expect(trayStatus({ games, hub: old, redeemed: none, seen: {}, dailies: dailies({ shown: false }) }, NOW, "ru")).toBe("");

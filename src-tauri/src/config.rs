@@ -325,6 +325,15 @@ pub enum Server {
     Off,
 }
 
+/// Энергия в игре (смола, заряд батареи…): сколько было, когда вписали, и
+/// предел. Как она копится, знает страница (`lib/energy.ts`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Energy {
+    pub value: u32,
+    pub cap: u32,
+    pub at: i64,
+}
+
 /// Ежедневки: показывать ли раздел, когда какая игра отмечена (unix-секунды) и
 /// на каком она сервере. Ключ — идентификатор игры дока. То же — для недельных
 /// заданий: их строка включается отдельно.
@@ -337,12 +346,24 @@ pub struct Dailies {
     pub weekly_shown: bool,
     #[serde(default)]
     pub weekly: BTreeMap<String, i64>,
+    #[serde(default)]
+    pub energy_shown: bool,
+    #[serde(default)]
+    pub energy: BTreeMap<String, Energy>,
     pub servers: BTreeMap<String, Server>,
 }
 
 impl Default for Dailies {
     fn default() -> Self {
-        Dailies { shown: true, done: BTreeMap::new(), weekly_shown: false, weekly: BTreeMap::new(), servers: BTreeMap::new() }
+        Dailies {
+            shown: true,
+            done: BTreeMap::new(),
+            weekly_shown: false,
+            weekly: BTreeMap::new(),
+            energy_shown: false,
+            energy: BTreeMap::new(),
+            servers: BTreeMap::new(),
+        }
     }
 }
 
@@ -356,6 +377,10 @@ impl Dailies {
             done: entries("done").filter_map(|(k, v)| Some((k.clone(), v.as_i64()?))).collect(),
             weekly_shown: field("weeklyShown").and_then(|v| v.as_bool()).unwrap_or(false),
             weekly: entries("weekly").filter_map(|(k, v)| Some((k.clone(), v.as_i64()?))).collect(),
+            energy_shown: field("energyShown").and_then(|v| v.as_bool()).unwrap_or(false),
+            energy: entries("energy")
+                .filter_map(|(k, v)| Some((k.clone(), serde_json::from_value(v.clone()).ok()?)))
+                .collect(),
             servers: entries("servers")
                 .filter_map(|(k, v)| Some((k.clone(), serde_json::from_value(v.clone()).ok()?)))
                 .collect(),
@@ -367,6 +392,7 @@ impl Dailies {
         let known = |id: &String| games.iter().any(|g| &g.id == id);
         self.done.retain(|id, _| known(id));
         self.weekly.retain(|id, _| known(id));
+        self.energy.retain(|id, _| known(id));
         self.servers.retain(|id, _| known(id));
     }
 }
@@ -1609,11 +1635,13 @@ mod tests {
         let kept = read(serde_json::json!({
             "version": 3,
             "dailies": { "shown": false, "done": { "hsr": 100, "zzz": "x" }, "servers": { "hsr": "asia", "zzz": "mars", "dota": "off" },
-                         "weeklyShown": true, "weekly": { "zzz": 70, "hsr": null } }
+                         "weeklyShown": true, "weekly": { "zzz": 70, "hsr": null },
+                         "energyShown": true, "energy": { "hsr": { "value": 120, "cap": 300, "at": 50 }, "zzz": { "value": -1 } } }
         }));
         assert!(!kept.shown);
         assert_eq!(kept.done, BTreeMap::from([("hsr".to_string(), 100)]));
-        assert!(kept.weekly_shown);
+        assert!(kept.weekly_shown && kept.energy_shown);
+        assert_eq!(kept.energy, BTreeMap::from([("hsr".to_string(), Energy { value: 120, cap: 300, at: 50 })]));
         assert_eq!(kept.weekly, BTreeMap::from([("zzz".to_string(), 70)]));
         assert_eq!(kept.servers, BTreeMap::from([("dota".to_string(), Server::Off), ("hsr".to_string(), Server::Asia)]));
         let cfg = AppConfig { dailies: kept.clone(), ..AppConfig::default() };

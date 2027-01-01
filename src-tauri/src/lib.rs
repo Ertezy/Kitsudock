@@ -269,6 +269,8 @@ pub fn run() {
             commands::set_dailies_shown,
             commands::set_weekly,
             commands::set_weekly_shown,
+            commands::set_energy,
+            commands::set_energy_shown,
             commands::set_daily_server,
             commands::export_settings,
             commands::import_settings,

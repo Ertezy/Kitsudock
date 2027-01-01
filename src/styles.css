@@ -1913,6 +1913,45 @@ img.daily-icon { display: block; }
 }
 .daily[aria-pressed="true"] .daily-tick { opacity: 1; transform: none; }
 .weekly { margin-top: 12px; }
+
+/* Энергия: значок и число, под строкой — форма, где её вписывают. */
+.energy-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.energy {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px 3px 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: transform var(--move) var(--ease-spring);
+}
+.energy:hover { border-color: var(--line-strong); }
+.energy:active { transform: scale(0.96); transition-duration: var(--move-fast); }
+.energy[aria-expanded="true"] { border-color: var(--line-strong); background: var(--card); }
+.energy.is-full { border-color: var(--accent); color: var(--accent); }
+.energy-icon { width: 20px; height: 20px; border-radius: var(--r-pill); object-fit: cover; }
+.energy-icon.soon-letter { font-size: var(--text-xs); }
+.energy-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 9px; padding-left: var(--focus-room); font-size: var(--text-sm); }
+.energy-input {
+  width: 72px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.energy-input:hover { border-color: var(--line-strong); }
+.energy-error { flex: 0 0 100%; font-size: var(--text-xs); color: var(--danger); }
 .dailies-reset {
   margin-top: 9px;
   font-size: var(--text-xs);
