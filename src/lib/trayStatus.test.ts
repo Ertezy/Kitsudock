@@ -99,6 +99,11 @@ describe("сводка в подсказке значка", () => {
     const energy = { hsr: { value: 300, cap: 300, at: NOW } };
     expect(mark(dailies({ ...asia, energyShown: true, energy }))).toBe(true);
     expect(mark(dailies({ ...asia, energy }))).toBe(false);
+    // Вписали и забыли: через сутки после заполнения точка гаснет, строка остаётся.
+    const done = { hsr: NOW + 30 * HOUR, zzz: NOW + 30 * HOUR };
+    const forgotten = dailies({ ...asia, done, energyShown: true, energy: { hsr: { value: 290, cap: 300, at: NOW } } });
+    expect([0.5, 2, 24, 26].map((h) => mark(forgotten, NOW + h * HOUR))).toEqual([false, true, true, false]);
+    expect(trayStatus({ games, hub: null, redeemed: none, seen: {}, wishes: none, dailies: forgotten }, NOW + 26 * HOUR, "ru")).toContain("Энергия полная: 1");
   });
 
   it("на любом языке помещается в подсказку Windows", () => {

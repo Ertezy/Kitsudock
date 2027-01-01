@@ -8,7 +8,7 @@ import { dictionary, useLang, type Lang } from "../i18n";
 import { clockTime, dayMonth } from "../i18n/format";
 import { api } from "./api";
 import { isDone, nextReset, serverOf, trackingOf, useDailies, type Dailies } from "./dailies";
-import { energyOf, isFull } from "./energy";
+import { energyOf, fullAt, isFull } from "./energy";
 import { isNewCode, useCodesSeen, type CodesSeen } from "./newCodes";
 import { activeCodes, hubTooOld, plainSpaces } from "./panel";
 import { codeKey, useRedeemed } from "./redeemed";
@@ -87,6 +87,9 @@ export function trayStatus({ games, hub, redeemed, dailies, seen, wishes }: Sour
 
 /** Меньше этого до сброса или сгорания — пора напомнить. */
 const SOON = 3 * 3600;
+/** Дольше суток о полной энергии точка не напоминает: вписанное однажды и
+ *  забытое зажгло бы её навсегда. */
+const FULL_MARK = 86_400;
 
 /**
  * Нужна ли точка на значке: скоро пропадёт то, что ещё можно успеть, — или
@@ -99,7 +102,7 @@ export function trayMark({ games, hub, redeemed, dailies }: Source, nowSec: numb
   return (
     openCodes(games, hub, redeemed, nowSec).some((c) => c.expiresAt !== null && soon(c.expiresAt)) ||
     tracked.some((g) => !isDone(dailies, g, nowSec) && soon(nextReset(nowSec, serverOf(dailies, g.id), g.contentId))) ||
-    fullOf(tracked, dailies, nowSec).length > 0
+    fullOf(tracked, dailies, nowSec).some((g) => nowSec - fullAt(dailies.energy[g.id]!, energyOf(g.contentId)!.rate) < FULL_MARK)
   );
 }
 
