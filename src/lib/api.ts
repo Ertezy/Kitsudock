@@ -98,6 +98,9 @@ export const api = {
   setTrayStatus: (plan: [number, string][]) => invoke<void>("set_tray_status", { plan }),
   /** Отказ запуска из трея, случившийся, пока окна не было. */
   takeTrayFailure: () => invoke<{ gameId: string; error: unknown } | null>("take_tray_failure"),
+  /** Игра, на которой закрыли окно в трее; null — приложение только запущено. */
+  getSelected: () => invoke<string | null>("get_selected"),
+  rememberSelected: (gameId: string | null) => invoke<void>("remember_selected", { gameId }),
   /** Убранные разделы панели (`lib/panelParts.ts`). */
   getHiddenParts: () => invoke<unknown>("get_hidden_parts"),
   setPartHidden: (part: PanelPart, hidden: boolean) => invoke<void>("set_part_hidden", { part, hidden }),

@@ -217,9 +217,9 @@ pub fn restore(app: &AppHandle) {
         }
         return;
     };
-    crate::window::shown(app);
     let _ = window.show();
     let _ = window.unminimize();
+    crate::window::shown(app, &window);
     let _ = window.set_focus();
     let _ = app.emit(VISIBILITY_EVENT, true);
 }

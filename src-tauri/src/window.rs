@@ -40,6 +40,14 @@ pub struct Life {
     creating: AtomicBool,
     /// Его попросили показать — в том числе пока оно создавалось ради проверки.
     wanted: AtomicBool,
+    /// Каким окно было, когда его закрыли: развёрнутое возвращается развёрнутым.
+    /// Размер и место помнит плагин, а это — нет (см. `window_state_flags`).
+    maximized: AtomicBool,
+    /// Окно создано заново и человеку ещё не показано.
+    fresh: AtomicBool,
+    /// Игра, выбранная в доке. Живёт, пока живо приложение: новый запуск, как и
+    /// раньше, открывается на последней запущенной.
+    selected: Mutex<Option<String>>,
     /// Подсказка значка наперёд: с какого времени (unix-секунды) какой текст.
     plan: Mutex<Vec<(i64, String)>>,
 }
@@ -65,18 +73,25 @@ fn bump(app: &AppHandle) -> u64 {
     app.state::<Life>().epoch.fetch_add(1, Ordering::SeqCst) + 1
 }
 
-/// Окно показано — закрывать нечего.
-pub fn shown(app: &AppHandle) {
+/// Окно показано — закрывать нечего. Созданное заново возвращается таким, каким
+/// его прятали; разворачивать раньше показа нельзя: это само по себе показ.
+pub fn shown(app: &AppHandle, window: &tauri::WebviewWindow) {
     bump(app);
+    let life = app.state::<Life>();
+    if life.fresh.swap(false, Ordering::SeqCst) && life.maximized.load(Ordering::SeqCst) {
+        let _ = window.maximize();
+    }
 }
 
 /// Окно спрятано: если его не вернут за `RELEASE_AFTER`, оно закроется. Первый
 /// запуск не трогаем: выбранное на его экране ещё нигде не записано.
 pub fn hidden(app: &AppHandle) {
-    release_after(app, RELEASE_AFTER);
+    release_after(app, RELEASE_AFTER, true);
 }
 
-fn release_after(app: &AppHandle, delay: Duration) {
+/// `seen` — человек это окно видел, и его вид надо запомнить; окно ради проверки
+/// не показывалось, и запоминать у него нечего.
+fn release_after(app: &AppHandle, delay: Duration, seen: bool) {
     let epoch = bump(app);
     let app = app.clone();
     std::thread::spawn(move || {
@@ -87,11 +102,11 @@ fn release_after(app: &AppHandle, delay: Duration) {
         // В главном потоке: там же показывают окно по щелчку на значок, и между
         // проверкой и закрытием показ уже не вклинится.
         let handle = app.clone();
-        let _ = app.run_on_main_thread(move || release(&handle, epoch));
+        let _ = app.run_on_main_thread(move || release(&handle, epoch, seen));
     });
 }
 
-fn release(app: &AppHandle, epoch: u64) {
+fn release(app: &AppHandle, epoch: u64, seen: bool) {
     let life = app.state::<Life>();
     if life.epoch.load(Ordering::SeqCst) != epoch {
         return;
@@ -100,11 +115,24 @@ fn release(app: &AppHandle, epoch: u64) {
     if window.is_visible().unwrap_or(true) {
         return;
     }
+    if seen {
+        life.maximized.store(window.is_maximized().unwrap_or(false), Ordering::SeqCst);
+    }
     life.released.store(true, Ordering::SeqCst);
     if let Err(e) = window.destroy() {
         life.released.store(false, Ordering::SeqCst);
         log::warn!("[window] спрятанное окно не закрылось: {e}");
     }
+}
+
+/// Страница сообщает, какая игра выбрана.
+pub fn remember_selected(app: &AppHandle, game_id: Option<String>) {
+    *app.state::<Life>().selected.lock().unwrap() = game_id;
+}
+
+/// Игра, на которой окно закрыли; `None` — приложение только что запущено.
+pub fn selected(app: &AppHandle) -> Option<String> {
+    app.state::<Life>().selected.lock().unwrap().clone()
 }
 
 /// Последнее окно закрылось. Закрыли его мы — приложение остаётся в трее.
@@ -137,11 +165,12 @@ fn recreate(app: &AppHandle) {
         match built {
             Ok(_) => {
                 life.released.store(false, Ordering::SeqCst);
+                life.fresh.store(true, Ordering::SeqCst);
                 commands::paint_title_bar(&app, config::load(&app).theme.window_mode());
                 if life.wanted.swap(false, Ordering::SeqCst) {
                     tray::restore(&app);
                 } else {
-                    release_after(&app, REFRESH_STAY);
+                    release_after(&app, REFRESH_STAY, false);
                 }
             }
             Err(e) => log::error!("[window] не удалось создать окно заново: {e}"),

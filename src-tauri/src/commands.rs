@@ -813,6 +813,17 @@ pub async fn set_redeemed(app: AppHandle, key: String, redeemed: bool) -> Result
     })
 }
 
+/// Игра, выбранная в доке: окно, закрытое в трее, вернётся на ней (`window`).
+#[tauri::command]
+pub async fn get_selected(app: AppHandle) -> Option<String> {
+    crate::window::selected(&app)
+}
+
+#[tauri::command]
+pub fn remember_selected(app: AppHandle, game_id: Option<String>) {
+    crate::window::remember_selected(&app, game_id);
+}
+
 /// Разделы панели, которые человек убрал.
 #[tauri::command]
 pub async fn get_hidden_parts(app: AppHandle) -> Vec<config::PanelPart> {

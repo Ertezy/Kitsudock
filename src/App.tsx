@@ -174,6 +174,10 @@ export default function App() {
     };
   }, [showTrayFailure]);
 
+  useEffect(() => {
+    if (screen !== "loading") api.rememberSelected(selectedId).catch(() => {});
+  }, [screen, selectedId]);
+
   // Выбор другой игры гасит чужую ошибку трея: иначе при возврате к прежней
   // игре она всплыла бы снова, хотя могла давно устареть.
   useEffect(() => {
@@ -222,6 +226,9 @@ export default function App() {
         return;
       }
       await load();
+      // Окно закрывалось в трее и создано заново — возвращаемся на ту же игру.
+      const kept = await api.getSelected().catch(() => null);
+      if (kept !== null) setSelectedId(kept);
       setScreen("main");
       // Запускали из трея, когда окна не было: отказ дождался страницы. После
       // `load` — она выбирает игру, запущенную последней.

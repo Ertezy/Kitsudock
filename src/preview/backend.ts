@@ -148,6 +148,8 @@ const APP_COMMANDS = [
   "seen_update",
   "set_tray_status",
   "take_tray_failure",
+  "get_selected",
+  "remember_selected",
   "get_hidden_parts",
   "set_part_hidden",
   "get_notes",
@@ -462,6 +464,8 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
     seen_update: () => null,
     set_tray_status: () => null,
     take_tray_failure: () => null,
+    get_selected: () => null,
+    remember_selected: () => null,
     get_hidden_parts: () => clone(state.hiddenParts),
     set_part_hidden: ({ part, hidden }) => {
       state.hiddenParts = state.hiddenParts.filter((p) => p !== part);
