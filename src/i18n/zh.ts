@@ -170,6 +170,12 @@ export const zh: Dictionary = {
     reload: "重新加载",
     report: "反馈问题",
   },
+  tray: {
+    codes: (n: number) => `兑换码：${n}`,
+    codesBurning: (n: number, soon: number) => `兑换码：${n}，一天内过期：${soon}`,
+    dailies: (n: number, at: string) => `未完成每日：${n}，${at} 重置`,
+    dailiesDone: (at: string) => `每日已全部完成，${at} 重置`,
+  },
   calendar: {
     title: "卡池日历",
     today: "今天",

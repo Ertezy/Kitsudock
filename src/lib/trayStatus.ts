@@ -1,0 +1,74 @@
+// Сводка в подсказке значка в трее: сколько кодов не забрано и где ещё ждут
+// ежедневки. Лаунчер чаще всего спрятан, и ради этих двух чисел окно
+// открывать незачем.
+
+import { useEffect, useRef } from "react";
+import type { GameView, HubData } from "../types";
+import { dictionary, useLang, type Lang } from "../i18n";
+import { clockTime } from "../i18n/format";
+import { api } from "./api";
+import { isDone, nextReset, serverOf, trackingOf, useDailies, type Dailies } from "./dailies";
+import { activeCodes, hubTooOld } from "./panel";
+import { codeKey, useRedeemed } from "./redeemed";
+import { burnsToday } from "./time";
+
+/** Раз в минуту: сгоревший код и начавшийся игровой день меняют сводку сами. */
+const TICK_MS = 60_000;
+
+interface Source {
+  games: GameView[];
+  hub: HubData | null;
+  redeemed: ReadonlySet<string>;
+  dailies: Dailies;
+}
+
+/**
+ * Строки сводки, каждая — только когда ей есть что сказать. Считаются игры
+ * дока: коды игры, которой у человека нет, ему ни к чему. Сброс назван
+ * временем, а не остатком: остаток пришлось бы обновлять каждую минуту.
+ */
+export function trayStatus({ games, hub, redeemed, dailies }: Source, nowSec: number, lang: Lang): string {
+  const t = dictionary(lang).tray;
+  const lines: string[] = [];
+
+  if (hub && !hubTooOld(hub, nowSec)) {
+    const mine = new Set(games.map((g) => g.contentId));
+    const open = activeCodes(hub.codes, nowSec).filter((c) => mine.has(c.gameId) && !redeemed.has(codeKey(c)));
+    const burning = open.filter((c) => c.expiresAt !== null && burnsToday(c.expiresAt, nowSec)).length;
+    if (open.length > 0) lines.push(burning > 0 ? t.codesBurning(open.length, burning) : t.codes(open.length));
+  }
+
+  const tracked = dailies.shown ? games.filter((g) => trackingOf(dailies, g) !== "off") : [];
+  if (tracked.length > 0) {
+    const waiting = tracked.filter((g) => !isDone(dailies, g, nowSec));
+    // Ждут — важен ближайший сброс среди них; всё сделано — когда начнётся новое.
+    const reset = Math.min(...(waiting.length > 0 ? waiting : tracked).map((g) => nextReset(nowSec, serverOf(dailies, g.id), g.contentId)));
+    const at = clockTime(lang, reset);
+    lines.push(waiting.length > 0 ? t.dailies(waiting.length, at) : t.dailiesDone(at));
+  }
+  return lines.join("\n");
+}
+
+/** Держит подсказку значка в согласии с данными и отметками, в том числе пока
+ *  окно спрятано. В Rust уходит только изменившийся текст. */
+export function useTrayStatus(games: GameView[], hub: HubData | null): void {
+  const lang = useLang();
+  const redeemed = useRedeemed();
+  const dailies = useDailies();
+  const sent = useRef<string | null>(null);
+
+  useEffect(() => {
+    const send = () => {
+      const text = trayStatus({ games, hub, redeemed, dailies }, Math.floor(Date.now() / 1000), lang);
+      if (text === sent.current) return;
+      sent.current = text;
+      // Не дошло — следующая минута попробует снова.
+      api.setTrayStatus(text).catch(() => {
+        if (sent.current === text) sent.current = null;
+      });
+    };
+    send();
+    const id = window.setInterval(send, TICK_MS);
+    return () => window.clearInterval(id);
+  }, [games, hub, redeemed, dailies, lang]);
+}

@@ -171,6 +171,12 @@ export const ja: Dictionary = {
     reload: "再読み込み",
     report: "問題を報告",
   },
+  tray: {
+    codes: (n: number) => `コード：${n}`,
+    codesBurning: (n: number, soon: number) => `コード：${n}、24 時間以内に期限切れ：${soon}`,
+    dailies: (n: number, at: string) => `未完了のデイリー：${n}、${at} リセット`,
+    dailiesDone: (at: string) => `デイリー完了、${at} リセット`,
+  },
   calendar: {
     title: "ガチャカレンダー",
     today: "今日",

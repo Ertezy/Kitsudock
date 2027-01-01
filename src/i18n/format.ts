@@ -45,3 +45,8 @@ export function dayMonth(lang: Lang, sec: number): string {
     month: lang === "en" ? "short" : "long",
   }).format(date);
 }
+
+/** «08:00» / «8:00 AM» — время суток в часовом поясе пользователя. */
+export function clockTime(lang: Lang, sec: number): string {
+  return new Intl.DateTimeFormat(LOCALES[lang], { hour: "numeric", minute: "2-digit" }).format(new Date(sec * 1000));
+}

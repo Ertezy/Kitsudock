@@ -193,6 +193,12 @@ export const en = {
   // Экран настроек и первый запуск. Термины — те же, что везде; повторяющиеся
   // надписи (вкладки, «Дополнительно», «Сохранить», «Найти заново»)
   // используются из одного поля в нескольких местах.
+  tray: {
+    codes: (n: number) => `Codes: ${n}`,
+    codesBurning: (n: number, soon: number) => `Codes: ${n}, expiring within a day: ${soon}`,
+    dailies: (n: number, at: string) => `Dailies left: ${n}, reset at ${at}`,
+    dailiesDone: (at: string) => `Dailies done, reset at ${at}`,
+  },
   calendar: {
     title: "Banner calendar",
     today: "Today",

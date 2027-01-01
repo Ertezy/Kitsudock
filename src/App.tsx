@@ -7,6 +7,7 @@ import { setMotion } from "./lib/motion";
 import { hubTooOld } from "./lib/panel";
 import { watchWindowActivity } from "./lib/windowActive";
 import { REFRESH_EVERY_MS, backgroundsKey, finishCheck, sameHub, startCheck, shouldRefreshOnShow, shouldRefreshOnOnline, type HubCheck } from "./lib/hubRefresh";
+import { useTrayStatus } from "./lib/trayStatus";
 import SidePanel from "./components/SidePanel";
 import GameArt from "./components/GameArt";
 import PlayButton from "./components/PlayButton";
@@ -41,6 +42,7 @@ export default function App() {
     void api.getAbout().then((about) => setAppVersion(about.version)).catch(() => setAppVersion(null));
   }, []);
   const t = useT();
+  useTrayStatus(games, hub);
 
   // Когда данные панели проверялись последний раз и дошла ли проверка до
   // сервера — для проверки при возвращении окна и при появлении сети.

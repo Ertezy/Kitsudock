@@ -4,6 +4,7 @@
 - **Ending soon in other games.** The panel reminds you about codes and banners that end within three days in the games you haven't opened.
 - **Banner calendar.** The banners of all your games on one timeline: what's running, what ends soon and what starts next. The button is next to the settings gear.
 - **Pull forecast.** In the calendar, enter the currency and tickets you have saved: it shows roughly how many pulls you'll have when each banner starts.
+- **Tray icon.** Hover over it to see how many codes are left to redeem and which dailies are waiting, without opening the window.
 - **Keyboard.** `1`–`9` or the arrows pick a game, `Enter` launches it, `Ctrl`+`,` opens the settings, `Esc` closes them.
 - **Moving to another computer.** Settings → Data saves your games, themes and marks to a file and loads them back.
 - **Fixed: no pictures on the very first start.** Icons, backgrounds and banners used to appear only after a restart.
@@ -19,6 +20,7 @@
 - **Скоро в других играх.** Панель напоминает о кодах и баннерах, которые закончатся в ближайшие три дня в играх, которые сейчас не открыты.
 - **Календарь баннеров.** Баннеры всех ваших игр на одной шкале: что идёт, что скоро закончится и что начнётся следом. Кнопка — рядом с шестерёнкой.
 - **Прогноз круток.** Впишите в календаре накопленную валюту и билеты: он покажет, сколько примерно круток будет к началу каждого баннера.
+- **Значок в трее.** Наведите на него: видно, сколько кодов не забрано и сколько игр ждут ежедневок, без открытия окна.
 - **Клавиатура.** `1`–`9` или стрелки выбирают игру, `Enter` запускает её, `Ctrl`+`,` открывает настройки, `Esc` закрывает.
 - **Перенос на другой компьютер.** Настройки → Данные сохраняют игры, темы и отметки в файл и загружают обратно.
 - **Исправлено: первый запуск без картинок.** Иконки, фон и баннеры появлялись только после перезапуска.

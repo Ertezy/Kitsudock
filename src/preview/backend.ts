@@ -145,6 +145,7 @@ const APP_COMMANDS = [
   "set_collapsed",
   "get_just_updated",
   "seen_update",
+  "set_tray_status",
   "get_savings",
   "set_saving",
   "get_dailies",
@@ -440,6 +441,7 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
     },
     get_just_updated: () => false,
     seen_update: () => null,
+    set_tray_status: () => null,
     get_savings: () => clone(state.savings),
     set_saving: ({ gameId, saving }) => {
       if (saving === null) delete state.savings[String(gameId)];

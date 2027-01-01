@@ -203,6 +203,12 @@ export const ru: Dictionary = {
   },
   // Экран настроек и первый запуск (было в Settings.tsx и
   // src/screens/settings/*).
+  tray: {
+    codes: (n: number) => `Коды: ${n}`,
+    codesBurning: (n: number, soon: number) => `Коды: ${n}, сгорят за сутки: ${soon}`,
+    dailies: (n: number, at: string) => `Ежедневки: ${n}, сброс в ${at}`,
+    dailiesDone: (at: string) => `Ежедневки сделаны, сброс в ${at}`,
+  },
   calendar: {
     title: "Календарь баннеров",
     today: "Сегодня",

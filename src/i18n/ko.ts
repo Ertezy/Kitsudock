@@ -172,6 +172,12 @@ export const ko: Dictionary = {
     reload: "새로고침",
     report: "문제 신고",
   },
+  tray: {
+    codes: (n: number) => `코드: ${n}`,
+    codesBurning: (n: number, soon: number) => `코드: ${n}, 하루 안에 만료: ${soon}`,
+    dailies: (n: number, at: string) => `남은 일일 임무: ${n}, ${at} 초기화`,
+    dailiesDone: (at: string) => `일일 임무 완료, ${at} 초기화`,
+  },
   calendar: {
     title: "배너 일정",
     today: "오늘",

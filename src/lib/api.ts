@@ -92,6 +92,8 @@ export const api = {
   /** Первый ли это запуск после обновления; `seenUpdate` убирает строку о нём. */
   getJustUpdated: () => invoke<boolean>("get_just_updated"),
   seenUpdate: () => invoke<void>("seen_update"),
+  /** Сводка в подсказке значка в трее (`lib/trayStatus.ts`). */
+  setTrayStatus: (text: string) => invoke<void>("set_tray_status", { text }),
   /** Накопленное на крутки; разбирает `asSavings` (`lib/savings.ts`). */
   getSavings: () => invoke<unknown>("get_savings"),
   setSaving: (gameId: string, saving: Saving | null) => invoke<void>("set_saving", { gameId, saving }),

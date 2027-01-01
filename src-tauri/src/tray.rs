@@ -135,6 +135,31 @@ pub fn hide_main_window(app: &AppHandle) -> bool {
     true
 }
 
+/// Подсказка значка: название и строки сводки под ним. У Windows под неё 128
+/// знаков UTF-16 вместе с завершающим нулём, а библиотека лишнее просто
+/// обрезает — без нуля в конце. Поэтому не поместившаяся строка отбрасывается
+/// целиком: половина числа хуже, чем ничего.
+fn tooltip(status: &str) -> String {
+    let mut text = String::from("Kitsudock");
+    for line in status.lines().filter(|l| !l.trim().is_empty()) {
+        let longer = format!("{text}\n{line}");
+        if longer.encode_utf16().count() > 127 {
+            break;
+        }
+        text = longer;
+    }
+    text
+}
+
+/// Меняет сводку в подсказке значка. Саму сводку считает страница: у неё и
+/// данные, и отметки, и язык. Без трея — ничего не делает.
+pub fn set_status(app: &AppHandle, status: &str) -> tauri::Result<()> {
+    match app.tray_by_id("main") {
+        Some(tray) => tray.set_tooltip(Some(tooltip(status))),
+        None => Ok(()),
+    }
+}
+
 pub fn setup(app: &AppHandle) -> tauri::Result<()> {
     let menu = build_menu(app)?;
 
@@ -144,6 +169,7 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
     // будет найти через tray_by_id при перехвате закрытия окна.
     TrayIconBuilder::with_id("main")
         .icon(icon)
+        .tooltip(tooltip(""))
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id.as_ref() {
@@ -243,6 +269,18 @@ mod tests {
         let exe = exe.to_str().unwrap();
         let list = entries(&[game("mm", "Might & Magic", Some(exe))], Language::En);
         assert_eq!(list[0], Entry::Game { id: "mm".into(), text: "Might && Magic".into(), enabled: true });
+    }
+
+    #[test]
+    fn the_tooltip_keeps_whole_lines_and_fits_the_windows_limit() {
+        assert_eq!(tooltip(""), "Kitsudock");
+        assert_eq!(tooltip("Codes: 5\n\nDailies: 2"), "Kitsudock\nCodes: 5\nDailies: 2");
+        // Ровно 127 знаков помещаются, 128 — уже нет.
+        let fits = "я".repeat(127 - 10);
+        assert_eq!(tooltip(&fits).encode_utf16().count(), 127);
+        assert_eq!(tooltip(&format!("{fits}я")), "Kitsudock");
+        // Знак вне основной плоскости занимает два места.
+        assert_eq!(tooltip(&"🦊".repeat(59)), "Kitsudock");
     }
 
     #[test]

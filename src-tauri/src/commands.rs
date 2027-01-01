@@ -669,6 +669,12 @@ pub async fn set_daily_server(app: AppHandle, game_id: String, server: config::S
     })
 }
 
+/// Сводка в подсказке значка в трее: незабранные коды и ежедневки.
+#[tauri::command]
+pub async fn set_tray_status(app: AppHandle, text: String) -> Result<(), String> {
+    crate::tray::set_status(&app, &text).map_err(|e| e.to_string())
+}
+
 /// Накопленное на крутки по играм.
 #[tauri::command]
 pub async fn get_savings(app: AppHandle) -> std::collections::BTreeMap<String, config::Saving> {
