@@ -8,6 +8,7 @@ import { dictionary, useLang, type Lang } from "../i18n";
 import { clockTime } from "../i18n/format";
 import { api } from "./api";
 import { isDone, nextReset, serverOf, trackingOf, useDailies, type Dailies } from "./dailies";
+import { isNewCode, useCodesSeen, type CodesSeen } from "./newCodes";
 import { activeCodes, hubTooOld } from "./panel";
 import { codeKey, useRedeemed } from "./redeemed";
 import { burnsToday } from "./time";
@@ -20,6 +21,7 @@ interface Source {
   hub: HubData | null;
   redeemed: ReadonlySet<string>;
   dailies: Dailies;
+  seen: CodesSeen;
 }
 
 /**
@@ -27,7 +29,7 @@ interface Source {
  * дока: коды игры, которой у человека нет, ему ни к чему. Сброс назван
  * временем, а не остатком: остаток пришлось бы обновлять каждую минуту.
  */
-export function trayStatus({ games, hub, redeemed, dailies }: Source, nowSec: number, lang: Lang): string {
+export function trayStatus({ games, hub, redeemed, dailies, seen }: Source, nowSec: number, lang: Lang): string {
   const t = dictionary(lang).tray;
   const lines: string[] = [];
 
@@ -35,6 +37,8 @@ export function trayStatus({ games, hub, redeemed, dailies }: Source, nowSec: nu
     const mine = new Set(games.map((g) => g.contentId));
     const open = activeCodes(hub.codes, nowSec).filter((c) => mine.has(c.gameId) && !redeemed.has(codeKey(c)));
     const burning = open.filter((c) => c.expiresAt !== null && burnsToday(c.expiresAt, nowSec)).length;
+    const fresh = open.filter((c) => isNewCode(seen, c, nowSec)).length;
+    if (fresh > 0) lines.push(t.codesNew(fresh));
     if (open.length > 0) lines.push(burning > 0 ? t.codesBurning(open.length, burning) : t.codes(open.length));
   }
 
@@ -55,11 +59,12 @@ export function useTrayStatus(games: GameView[], hub: HubData | null): void {
   const lang = useLang();
   const redeemed = useRedeemed();
   const dailies = useDailies();
+  const seen = useCodesSeen();
   const sent = useRef<string | null>(null);
 
   useEffect(() => {
     const send = () => {
-      const text = trayStatus({ games, hub, redeemed, dailies }, Math.floor(Date.now() / 1000), lang);
+      const text = trayStatus({ games, hub, redeemed, dailies, seen }, Math.floor(Date.now() / 1000), lang);
       if (text === sent.current) return;
       sent.current = text;
       // Не дошло — следующая минута попробует снова.
@@ -70,5 +75,5 @@ export function useTrayStatus(games: GameView[], hub: HubData | null): void {
     send();
     const id = window.setInterval(send, TICK_MS);
     return () => window.clearInterval(id);
-  }, [games, hub, redeemed, dailies, lang]);
+  }, [games, hub, redeemed, dailies, seen, lang]);
 }

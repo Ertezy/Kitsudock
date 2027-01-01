@@ -271,6 +271,7 @@ mod tests {
             dock_codes: true,
             dailies: Default::default(),
             savings: Default::default(),
+            codes_seen: Default::default(),
             last_version: None,
             language: Language::En,
             video_language: VideoLanguage::En,

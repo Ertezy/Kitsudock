@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../../lib/api";
 import { copyAnnouncement, copyFeedbackOver, feedbackMs, isCopied, isCopyFailed, type Copied } from "../../lib/copyFeedback";
+import { isNewCode, useCodesSeen } from "../../lib/newCodes";
 import { activeCodes, codeHasClock, plainSpaces } from "../../lib/panel";
 import { SETTLE_MS, codeKey, markRedeemed, splitCodes, useRedeemed } from "../../lib/redeemed";
 import { burnsToday, codeShareLeft, codeTimer } from "../../lib/time";
@@ -43,6 +44,7 @@ export default function CodeList({ codes, games, nowSec }: Props) {
     };
   }, []);
   const redeemed = useRedeemed();
+  const seen = useCodesSeen();
   const [settling, setSettling] = useState<ReadonlySet<string>>(new Set());
   const settleTimers = useRef(new Map<string, number>());
   useEffect(() => {
@@ -180,6 +182,7 @@ export default function CodeList({ codes, games, nowSec }: Props) {
           {/* Не скопировалось — строка срока на время говорит об этом:
               та же строка, поэтому карточка не меняет высоту. */}
           <div className={failed ? "code-timer is-failed" : soon ? "code-timer soon" : "code-timer"}>
+            {!failed && !taken && isNewCode(seen, c, nowSec) && <span className="code-new">{t.panel.newCode}</span>}
             {clockShare !== null && <DeadlineClock share={clockShare} hot={soon} />}
             {failed ? t.panel.copyFailed : codeTimer(c, nowSec, lang)}
           </div>

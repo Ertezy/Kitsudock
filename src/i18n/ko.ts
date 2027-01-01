@@ -48,6 +48,7 @@ export const ko: Dictionary = {
     expiresDay: (day: string) => `${day} 만료`,
     timeRemaining: (t: string) => `${t} 남음`,
     regionOnly: (region: string) => `${region} 전용`,
+    newCode: "신규",
     copyCode: "코드 복사",
     codeCopied: (code: string) => `코드 ${code} 복사됨`,
     copyFailed: "복사하지 못했습니다",
@@ -173,6 +174,7 @@ export const ko: Dictionary = {
     report: "문제 신고",
   },
   tray: {
+    codesNew: (n: number) => `새 코드: ${n}`,
     codes: (n: number) => `코드: ${n}`,
     codesBurning: (n: number, soon: number) => `코드: ${n}, 하루 안에 만료: ${soon}`,
     dailies: (n: number, at: string) => `남은 일일 임무: ${n}, ${at} 초기화`,

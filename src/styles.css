@@ -2182,6 +2182,15 @@ img.daily-icon { display: block; }
   margin-top: 3px;
 }
 .code-timer.soon { color: var(--accent); }
+/* Код появился меньше суток назад (`lib/newCodes.ts`). */
+.code-new {
+  flex: none;
+  padding: 0 6px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: var(--r-pill);
+  font-weight: 600;
+  color: var(--accent);
+}
 .code-region { font-size: var(--text-xs); letter-spacing: 0.02em; color: var(--ink-faint); margin-top: 3px; }
 
 /* Часики сроков (`panel/DeadlineClock.tsx`) — слева от срока кода и от остатка

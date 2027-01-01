@@ -58,6 +58,7 @@ export const ru: Dictionary = {
     expiresDay: (day: string) => `сгорит ${day}`,
     timeRemaining: (t: string) => `осталось ${t}`,
     regionOnly: (region: string) => `только ${region}`,
+    newCode: "новый",
     copyCode: "Копировать код",
     codeCopied: (code: string) => `Код ${code} скопирован`,
     copyFailed: "Не удалось скопировать",
@@ -204,6 +205,7 @@ export const ru: Dictionary = {
   // Экран настроек и первый запуск (было в Settings.tsx и
   // src/screens/settings/*).
   tray: {
+    codesNew: (n: number) => `Новые коды: ${n}`,
     codes: (n: number) => `Коды: ${n}`,
     codesBurning: (n: number, soon: number) => `Коды: ${n}, сгорят за сутки: ${soon}`,
     dailies: (n: number, at: string) => `Ежедневки: ${n}, сброс в ${at}`,

@@ -18,30 +18,38 @@ describe("сводка в подсказке значка", () => {
   const codes = [code("hsr", "FOX", NOW + 5 * HOUR), code("hsr", "CAT", null), code("zzz", "OLD", NOW - 1), code("genshin", "NOT_MINE", null)];
 
   it("считает незабранные коды игр дока и отдельно — горящие", () => {
-    const line = (redeemed: ReadonlySet<string>) => trayStatus({ games, hub: hub(codes), redeemed, dailies: dailies({ shown: false }) }, NOW, "ru");
+    const line = (redeemed: ReadonlySet<string>) => trayStatus({ games, hub: hub(codes), redeemed, seen: {}, dailies: dailies({ shown: false }) }, NOW, "ru");
     expect(line(none)).toBe("Коды: 2, сгорят за сутки: 1");
     expect(line(new Set([codeKey(codes[0]!)]))).toBe("Коды: 1");
     expect(line(new Set(codes.map(codeKey)))).toBe("");
   });
 
   it("ежедневки: сколько игр ждёт и когда сброс; сделано всё — так и сказано", () => {
-    const line = (d: Dailies) => trayStatus({ games, hub: null, redeemed: none, dailies: d }, NOW, "en");
+    const line = (d: Dailies) => trayStatus({ games, hub: null, redeemed: none, seen: {}, dailies: d }, NOW, "en");
     expect(line(dailies())).toMatch(/^Dailies left: 2, reset at /);
     expect(line(dailies({ done: { hsr: NOW - HOUR } }))).toMatch(/^Dailies left: 1, reset at /);
     expect(line(dailies({ done: { hsr: NOW - HOUR, zzz: NOW - HOUR } }))).toMatch(/^Dailies done, reset at /);
     expect(line(dailies({ servers: { hsr: "off", zzz: "off" } }))).toBe("");
   });
 
+  it("новые коды — отдельной строкой, забранный новым уже не считается", () => {
+    const seen = { [codeKey(codes[0]!)]: NOW, [codeKey(codes[1]!)]: 0, [codeKey(codes[3]!)]: NOW };
+    const line = (redeemed: ReadonlySet<string>) => trayStatus({ games, hub: hub(codes), redeemed, seen, dailies: dailies({ shown: false }) }, NOW, "ru");
+    expect(line(none)).toBe("Новые коды: 1\nКоды: 2, сгорят за сутки: 1");
+    expect(line(new Set([codeKey(codes[0]!)]))).toBe("Коды: 1");
+  });
+
   it("протухшие данные о кодах не говорят ничего", () => {
     const old = hub(codes, NOW - 8 * 24 * HOUR);
-    expect(trayStatus({ games, hub: old, redeemed: none, dailies: dailies({ shown: false }) }, NOW, "ru")).toBe("");
+    expect(trayStatus({ games, hub: old, redeemed: none, seen: {}, dailies: dailies({ shown: false }) }, NOW, "ru")).toBe("");
   });
 
   it("на любом языке помещается в подсказку Windows", () => {
     const many = Array.from({ length: 120 }, (_, i) => code("hsr", `C${i}`, NOW + HOUR));
     for (const lang of LANGS) {
-      const text = `Kitsudock\n${trayStatus({ games, hub: hub(many), redeemed: none, dailies: dailies() }, NOW, lang)}`;
-      expect(text.split("\n"), lang).toHaveLength(3);
+      const seen = Object.fromEntries(many.map((c) => [codeKey(c), NOW]));
+      const text = `Kitsudock\n${trayStatus({ games, hub: hub(many), redeemed: none, seen, dailies: dailies() }, NOW, lang)}`;
+      expect(text.split("\n"), lang).toHaveLength(4);
       expect(text.length, lang).toBeLessThan(128);
     }
   });

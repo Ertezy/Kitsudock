@@ -54,6 +54,7 @@ export const en = {
     expiresDay: (day: string) => `expires ${day}`,
     timeRemaining: (t: string) => `${t} left`,
     regionOnly: (region: string) => `${region} only`,
+    newCode: "new",
     copyCode: "Copy code",
     codeCopied: (code: string) => `Code ${code} copied`,
     // Буфер обмена не принял код: строка на карточке коротко, диктору — полностью.
@@ -194,6 +195,7 @@ export const en = {
   // надписи (вкладки, «Дополнительно», «Сохранить», «Найти заново»)
   // используются из одного поля в нескольких местах.
   tray: {
+    codesNew: (n: number) => `New codes: ${n}`,
     codes: (n: number) => `Codes: ${n}`,
     codesBurning: (n: number, soon: number) => `Codes: ${n}, expiring within a day: ${soon}`,
     dailies: (n: number, at: string) => `Dailies left: ${n}, reset at ${at}`,

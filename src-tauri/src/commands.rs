@@ -764,6 +764,21 @@ pub async fn set_redeemed(app: AppHandle, key: String, redeemed: bool) -> Result
     })
 }
 
+/// Когда какой код появился в данных (`config::note_codes`).
+#[tauri::command]
+pub async fn get_codes_seen(app: AppHandle) -> std::collections::BTreeMap<String, i64> {
+    config::load(&app).codes_seen
+}
+
+/// Запомнить коды из свежих данных; отвечает обновлённым списком.
+#[tauri::command]
+pub async fn note_codes(app: AppHandle, keys: Vec<String>, now: i64) -> Result<std::collections::BTreeMap<String, i64>, AppError> {
+    config::update(&app, |cfg| {
+        config::note_codes(&mut cfg.codes_seen, &keys, now);
+        Ok(cfg.codes_seen.clone())
+    })
+}
+
 /// Включён ли автозапуск — по реестру, а не по конфигу.
 #[tauri::command]
 pub async fn get_autostart() -> bool {

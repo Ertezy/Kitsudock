@@ -47,6 +47,7 @@ export const ja: Dictionary = {
     expiresDay: (day: string) => `${day}で期限切れ`,
     timeRemaining: (t: string) => `残り${t}`,
     regionOnly: (region: string) => `${region}のみ`,
+    newCode: "新着",
     copyCode: "コードをコピー",
     codeCopied: (code: string) => `コード ${code} をコピーしました`,
     copyFailed: "コピーできませんでした",
@@ -172,6 +173,7 @@ export const ja: Dictionary = {
     report: "問題を報告",
   },
   tray: {
+    codesNew: (n: number) => `新しいコード：${n}`,
     codes: (n: number) => `コード：${n}`,
     codesBurning: (n: number, soon: number) => `コード：${n}、24 時間以内に期限切れ：${soon}`,
     dailies: (n: number, at: string) => `未完了のデイリー：${n}、${at} リセット`,

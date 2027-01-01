@@ -413,6 +413,37 @@ pub fn mark_redeemed(list: &mut Vec<String>, key: &str, redeemed: bool) {
     }
 }
 
+/// Сколько кодов помнит `codes_seen`. Живых кодов десятки, и тысячи хватает на
+/// годы: забываются сначала те, которых в данных уже нет.
+const MAX_CODES_SEEN: usize = 1000;
+
+/// Запоминает коды, которых раньше не было. Самый первый список — точка отсчёта,
+/// а не новинки: ему ставится ноль, иначе новыми назвались бы сразу все.
+pub fn note_codes(seen: &mut BTreeMap<String, i64>, keys: &[String], now: i64) {
+    let at = if seen.is_empty() { 0 } else { now };
+    for key in keys.iter().filter(|k| !k.is_empty() && k.len() <= MAX_REDEEMED_LEN) {
+        seen.entry(key.clone()).or_insert(at);
+    }
+    let extra = seen.len().saturating_sub(MAX_CODES_SEEN);
+    if extra > 0 {
+        let mut gone: Vec<(i64, String)> =
+            seen.iter().filter(|(k, _)| !keys.contains(k)).map(|(k, at)| (*at, k.clone())).collect();
+        gone.sort();
+        for (_, key) in gone.into_iter().take(extra) {
+            seen.remove(&key);
+        }
+    }
+}
+
+/// Из файла поштучно: чужая запись пропускается, остальные остаются.
+fn codes_seen_from(raw: Option<&serde_json::Value>) -> BTreeMap<String, i64> {
+    raw.and_then(|v| v.as_object())
+        .into_iter()
+        .flatten()
+        .filter_map(|(k, v)| Some((k.clone(), v.as_i64()?)))
+        .collect()
+}
+
 /// Отметки из файла: чужое пропускается поштучно, остальные остаются.
 fn redeemed_from(raw: Option<&serde_json::Value>) -> Vec<String> {
     let mut list = Vec::new();
@@ -472,6 +503,9 @@ pub struct AppConfig {
     /// Накопленное на крутки; ключ — идентификатор игры дока.
     #[serde(default)]
     pub savings: BTreeMap<String, Saving>,
+    /// Когда какой промокод появился в данных впервые: «игра:код» → unix-секунды.
+    #[serde(default)]
+    pub codes_seen: BTreeMap<String, i64>,
     /// Версия приложения, которая запускалась последней, — чтобы после
     /// обновления один раз сказать, что нового.
     #[serde(default)]
@@ -501,6 +535,7 @@ impl Default for AppConfig {
             dock_codes: true,
             dailies: Default::default(),
             savings: Default::default(),
+            codes_seen: Default::default(),
             last_version: None,
             language: Language::En,
             video_language: VideoLanguage::En,
@@ -594,6 +629,7 @@ pub fn migrate_v1(raw: &serde_json::Value) -> Option<AppConfig> {
         dock_codes: true,
         dailies: Default::default(),
         savings: Default::default(),
+        codes_seen: Default::default(),
         last_version: None,
         language: Language::En,
         video_language: VideoLanguage::En,
@@ -650,6 +686,7 @@ pub fn migrate_v2(raw: &serde_json::Value) -> Option<AppConfig> {
         dock_codes: true,
         dailies: Default::default(),
         savings: Default::default(),
+        codes_seen: Default::default(),
         last_version: None,
         language: Language::En,
         video_language: VideoLanguage::En,
@@ -849,6 +886,7 @@ fn assemble_current(raw: &serde_json::Value, version: u32, games: Vec<Game>) -> 
             .unwrap_or_default(),
         dailies: Dailies::from_raw(raw.get("dailies")),
         savings: savings_from(raw.get("savings")),
+        codes_seen: codes_seen_from(raw.get("codesSeen")),
         last_version: raw.get("lastVersion").and_then(|v| v.as_str()).map(str::to_string),
         redeemed: redeemed_from(raw.get("redeemed")),
         // Блок `look` от прежней настройки цвета намеренно не читается. У тех,
@@ -1112,6 +1150,7 @@ mod tests {
             dock_codes: true,
             dailies: Default::default(),
             savings: Default::default(),
+            codes_seen: Default::default(),
             last_version: None,
             language: Language::En,
             video_language: VideoLanguage::En,
@@ -1257,6 +1296,7 @@ mod tests {
             dock_codes: true,
             dailies: Default::default(),
             savings: Default::default(),
+            codes_seen: Default::default(),
             last_version: None,
             language: Language::En,
             video_language: VideoLanguage::En,
@@ -1601,6 +1641,30 @@ mod tests {
         assert_eq!(cfg.savings.keys().collect::<Vec<_>>(), ["zzz"]);
         set_saving(&mut cfg, "zzz".into(), None);
         assert!(cfg.savings.is_empty());
+    }
+
+    #[test]
+    fn a_code_is_new_only_when_it_joins_a_known_list() {
+        let keys = |list: &[&str]| list.iter().map(|k| k.to_string()).collect::<Vec<_>>();
+        let mut seen = BTreeMap::new();
+        note_codes(&mut seen, &keys(&["hsr:A", "hsr:B"]), 100);
+        assert!(seen.values().all(|at| *at == 0));
+        note_codes(&mut seen, &keys(&["hsr:B", "hsr:C", "", &"x".repeat(MAX_REDEEMED_LEN + 1)]), 200);
+        note_codes(&mut seen, &keys(&["hsr:C"]), 300);
+        let expected = [("hsr:A", 0), ("hsr:B", 0), ("hsr:C", 200)];
+        assert_eq!(seen, expected.iter().map(|(k, at)| (k.to_string(), *at)).collect());
+
+        let cfg = AppConfig { codes_seen: seen.clone(), ..AppConfig::default() };
+        assert_eq!(assemble_current(&serde_json::to_value(&cfg).unwrap(), 3, Vec::new()).codes_seen, seen);
+        let odd = serde_json::json!({ "version": 3, "codesSeen": { "hsr:A": "вчера", "hsr:B": 5 } });
+        assert_eq!(assemble_current(&odd, 3, Vec::new()).codes_seen, BTreeMap::from([("hsr:B".to_string(), 5)]));
+
+        // Переполнение: уходят давние, которых в данных уже нет; живой остаётся.
+        for i in 0..MAX_CODES_SEEN {
+            note_codes(&mut seen, &keys(&["hsr:A", &format!("zzz:{i}")]), 1000 + i as i64);
+        }
+        assert_eq!(seen.len(), MAX_CODES_SEEN);
+        assert!(seen.contains_key("hsr:A") && !seen.contains_key("hsr:B"));
     }
 
     #[test]

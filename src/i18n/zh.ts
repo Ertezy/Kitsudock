@@ -47,6 +47,7 @@ export const zh: Dictionary = {
     expiresDay: (day: string) => `${day}过期`,
     timeRemaining: (t: string) => `剩余 ${t}`,
     regionOnly: (region: string) => `仅限 ${region}`,
+    newCode: "新",
     copyCode: "复制兑换码",
     codeCopied: (code: string) => `已复制兑换码 ${code}`,
     copyFailed: "复制失败",
@@ -171,6 +172,7 @@ export const zh: Dictionary = {
     report: "反馈问题",
   },
   tray: {
+    codesNew: (n: number) => `新兑换码：${n}`,
     codes: (n: number) => `兑换码：${n}`,
     codesBurning: (n: number, soon: number) => `兑换码：${n}，一天内过期：${soon}`,
     dailies: (n: number, at: string) => `未完成每日：${n}，${at} 重置`,

@@ -146,6 +146,8 @@ const APP_COMMANDS = [
   "get_just_updated",
   "seen_update",
   "set_tray_status",
+  "get_codes_seen",
+  "note_codes",
   "get_savings",
   "set_saving",
   "get_dailies",
@@ -442,6 +444,10 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
     get_just_updated: () => false,
     seen_update: () => null,
     set_tray_status: () => null,
+    // Два кода новые — чтобы метку было видно.
+    get_codes_seen: () => ({}),
+    note_codes: ({ keys, now }) =>
+      Object.fromEntries((keys as string[]).map((k) => [k, k.endsWith(":RAILSFROST") || k.endsWith(":LANTERNFEST") ? Number(now) : 0])),
     get_savings: () => clone(state.savings),
     set_saving: ({ gameId, saving }) => {
       if (saving === null) delete state.savings[String(gameId)];

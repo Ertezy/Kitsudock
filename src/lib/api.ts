@@ -94,6 +94,9 @@ export const api = {
   seenUpdate: () => invoke<void>("seen_update"),
   /** Сводка в подсказке значка в трее (`lib/trayStatus.ts`). */
   setTrayStatus: (text: string) => invoke<void>("set_tray_status", { text }),
+  /** Когда какой код появился; разбирает `asCodesSeen` (`lib/newCodes.ts`). */
+  getCodesSeen: () => invoke<unknown>("get_codes_seen"),
+  noteCodes: (keys: string[], now: number) => invoke<unknown>("note_codes", { keys, now }),
   /** Накопленное на крутки; разбирает `asSavings` (`lib/savings.ts`). */
   getSavings: () => invoke<unknown>("get_savings"),
   setSaving: (gameId: string, saving: Saving | null) => invoke<void>("set_saving", { gameId, saving }),
