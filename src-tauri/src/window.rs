@@ -83,6 +83,40 @@ pub fn apply_plan(app: &AppHandle) -> tauri::Result<()> {
     tray::set_status(app, &text, mark && config::load(app).behaviour.tray_mark)
 }
 
+/// Во сколько раз на самом деле увеличить страницу. Она рассчитана на окно не
+/// меньше `min`: увеличенной, ей нужно окно во столько же раз больше, и на
+/// маленький экран оно не поместится — тогда увеличение меньше выбранного.
+fn fitting(wanted: f64, screen: (f64, f64), min: (f64, f64)) -> f64 {
+    wanted.min((screen.0 / min.0).min(screen.1 / min.1)).max(wanted.min(1.0))
+}
+
+/// Ставит выбранный размер интерфейса и под него — наименьший размер окна.
+pub fn apply_scale(app: &AppHandle) {
+    let Some(window) = app.get_webview_window("main") else { return };
+    let conf = app.config().app.windows.first().expect("окно описано в tauri.conf.json");
+    let min = (conf.min_width.unwrap_or(conf.width), conf.min_height.unwrap_or(conf.height));
+    let wanted = f64::from(config::load(app).scale) / 100.0;
+    let zoom = match window.current_monitor() {
+        Ok(Some(monitor)) => {
+            let screen = monitor.work_area().size.to_logical::<f64>(monitor.scale_factor());
+            fitting(wanted, (screen.width, screen.height), min)
+        }
+        _ => wanted,
+    };
+    let least = tauri::LogicalSize::new(min.0 * zoom, min.1 * zoom);
+    let sized = window.set_zoom(zoom).and_then(|()| window.set_min_size(Some(least))).and_then(|()| {
+        // Открытое окно само до нового наименьшего размера не растёт.
+        let now = window.inner_size()?.to_logical::<f64>(window.scale_factor()?);
+        if window.is_maximized()? || (now.width >= least.width && now.height >= least.height) {
+            return Ok(());
+        }
+        window.set_size(tauri::LogicalSize::new(now.width.max(least.width), now.height.max(least.height)))
+    });
+    if let Err(e) = sized {
+        log::warn!("[window] размер интерфейса не поставлен: {e}");
+    }
+}
+
 /// Показали или спрятали: прежнее отложенное закрытие больше не действует.
 fn bump(app: &AppHandle) -> u64 {
     app.state::<Life>().epoch.fetch_add(1, Ordering::SeqCst) + 1
@@ -182,6 +216,7 @@ fn recreate(app: &AppHandle) {
                 life.released.store(false, Ordering::SeqCst);
                 life.fresh.store(true, Ordering::SeqCst);
                 commands::paint_title_bar(&app, config::load(&app).theme.window_mode());
+                apply_scale(&app);
                 if life.wanted.swap(false, Ordering::SeqCst) {
                     tray::restore(&app);
                 } else {
@@ -229,6 +264,18 @@ pub fn start_clock(app: &AppHandle) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_interface_grows_only_as_far_as_the_screen_allows() {
+        let min = (940.0, 600.0);
+        assert_eq!(fitting(1.25, (1920.0, 1040.0), min), 1.25);
+        // Ноутбук 1366×768: по высоте помещается, по ширине тоже, с запасом.
+        assert_eq!(fitting(1.25, (1366.0, 728.0), min), 728.0 / 600.0);
+        // Экран меньше окна: увеличивать нечего, но и мельче обычного не делаем.
+        assert_eq!(fitting(1.25, (800.0, 560.0), min), 1.0);
+        assert_eq!(fitting(0.9, (1920.0, 1040.0), min), 0.9);
+        assert_eq!(fitting(0.9, (800.0, 560.0), min), 0.9);
+    }
 
     #[test]
     fn the_planned_text_is_the_latest_that_has_begun() {

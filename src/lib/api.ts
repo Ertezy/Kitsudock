@@ -89,6 +89,9 @@ export const api = {
   getStoreArt: () => invoke<boolean>("get_store_art"),
   setStoreArt: (enabled: boolean) => invoke<void>("set_store_art", { enabled }),
 
+  /** Размер интерфейса, проценты (`config::SCALES`). */
+  getScale: () => invoke<number>("get_scale"),
+  setScale: (percent: number) => invoke<void>("set_scale", { percent }),
   getAnimation: () => invoke<boolean>("get_animation"),
   setAnimation: (enabled: boolean) => invoke<void>("set_animation", { enabled }),
 

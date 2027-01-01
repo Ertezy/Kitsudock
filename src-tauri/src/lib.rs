@@ -211,6 +211,7 @@ pub fn run() {
             // Заголовок — в тон теме, пока окно ещё скрыто: иначе у светлой темы
             // он на миг показался бы тёмным.
             commands::paint_title_bar(&handle, config::load(&handle).theme.window_mode());
+            window::apply_scale(&handle);
             // Окно создаётся скрытым (tauri.conf.json). Показать его, если это
             // не автозапуск, если трея нет, или если во время старта уже
             // пришла просьба показать окно — иначе приложение было бы нечем
@@ -259,6 +260,8 @@ pub fn run() {
             commands::set_behaviour,
             commands::get_store_art,
             commands::set_store_art,
+            commands::get_scale,
+            commands::set_scale,
             commands::get_animation,
             commands::set_animation,
             commands::get_language,

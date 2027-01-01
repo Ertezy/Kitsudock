@@ -554,6 +554,24 @@ pub async fn set_store_art(app: AppHandle, enabled: bool) -> Result<(), AppError
     })
 }
 
+/// Размер интерфейса, проценты.
+#[tauri::command]
+pub async fn get_scale(app: AppHandle) -> u32 {
+    config::load(&app).scale
+}
+
+#[tauri::command]
+pub async fn set_scale(app: AppHandle, percent: u32) -> Result<(), AppError> {
+    // Чужого числа страница не пришлёт, а записанное оно всё равно прочиталось бы как 100.
+    let scale = config::SCALES.into_iter().find(|s| *s == percent).unwrap_or(100);
+    config::update(&app, |cfg| {
+        cfg.scale = scale;
+        Ok::<_, AppError>(())
+    })?;
+    crate::window::apply_scale(&app);
+    Ok(())
+}
+
 #[tauri::command]
 pub async fn get_animation(app: AppHandle) -> bool {
     config::load(&app).animation
@@ -800,6 +818,7 @@ pub async fn import_settings(app: AppHandle, path: String) -> Result<(), AppErro
     let own = config::config_path(&app).map_err(|e| AppError::with(code::CONFIG_SAVE_FAILED, e))?;
     config::replace_at(&own, &crate::transfer::backup_path(&own), &cfg)?;
     crate::tray::rebuild_menu(&app);
+    crate::window::apply_scale(&app);
     Ok(())
 }
 

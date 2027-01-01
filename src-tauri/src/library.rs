@@ -275,6 +275,7 @@ mod tests {
             wishes: Vec::new(),
             notes: Default::default(),
             hidden_parts: Vec::new(),
+            scale: 100,
             last_version: None,
             language: Language::En,
             video_language: VideoLanguage::En,

@@ -296,6 +296,8 @@ export const ko: Dictionary = {
     look: {
       storeArt: "스토어 및 런처 배경 사용",
       storeArtHint: "원신, 붕괴: 스타레일, 젠레스 존 제로는 공식 HoYoPlay 런처의 현재 배경을 사용합니다(애니메이션이 켜져 있으면 영상). Steam과 Epic Games의 다른 게임은 스토어 아트워크를 사용합니다. 사용자 이미지나 영상이 항상 우선합니다.",
+      scale: "인터페이스 크기",
+      scaleHint: "글자, 버튼, 아이콘이 함께 바뀝니다. 작은 화면에서는 들어갈 만큼만 커집니다.",
       animation: "애니메이션",
       animationHint: "배경 영상, 이미지의 느린 움직임, 독 아이콘 확대, 톱니바퀴 회전. Windows 설정은 이 앱에 영향을 주지 않습니다.",
       dockCodes: "독에 교환하지 않은 코드 표시",

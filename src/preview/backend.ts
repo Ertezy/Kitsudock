@@ -133,6 +133,8 @@ const APP_COMMANDS = [
   "set_behaviour",
   "get_store_art",
   "set_store_art",
+  "get_scale",
+  "set_scale",
   "get_animation",
   "set_animation",
   "get_language",
@@ -281,6 +283,7 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
     dockCodes: true,
     dailies: { shown: true, done: {}, streaks: {}, weeklyShown: false, weekly: {}, energyShown: false, energy: {}, servers: {} } as Dailies,
     savings: {} as Record<string, Saving>,
+    scale: 100,
     animation: settings.motion ?? DEFAULT_PARAMS.motion,
     storeArt: true,
     behaviour: { closeToTray: true, trayOnLaunch: false, trayMark: true } as Behaviour,
@@ -432,6 +435,11 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
     get_store_art: () => state.storeArt,
     set_store_art: ({ enabled }) => {
       state.storeArt = Boolean(enabled);
+      return null;
+    },
+    get_scale: () => state.scale,
+    set_scale: ({ percent }) => {
+      state.scale = Number(percent);
       return null;
     },
     get_animation: () => state.animation,

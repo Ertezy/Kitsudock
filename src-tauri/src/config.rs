@@ -151,6 +151,13 @@ impl Game {
 /// Крестик по умолчанию прячет окно в трей. После запуска игры окно по
 /// умолчанию остаётся: так другую игру можно запустить сразу, не доставая окно
 /// из трея. Это умолчание действует с 0.1.1, первой публичной версии.
+/// Размеры интерфейса на выбор, в процентах.
+pub const SCALES: [u32; 4] = [90, 100, 110, 125];
+
+fn full_size() -> u32 {
+    100
+}
+
 /// Умолчания нужны только свежей установке и конфигу без блока поведения;
 /// сохранённое человеком значение никогда не меняется.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -624,6 +631,9 @@ pub struct AppConfig {
     /// Разделы панели, которые человек убрал.
     #[serde(default)]
     pub hidden_parts: Vec<PanelPart>,
+    /// Размер интерфейса в процентах, один из `SCALES`.
+    #[serde(default = "full_size")]
+    pub scale: u32,
     /// Заметки к играм; ключ — идентификатор игры дока.
     #[serde(default)]
     pub notes: BTreeMap<String, String>,
@@ -666,6 +676,7 @@ impl Default for AppConfig {
             wishes: Vec::new(),
             notes: Default::default(),
             hidden_parts: Vec::new(),
+            scale: full_size(),
             last_version: None,
             language: Language::En,
             video_language: VideoLanguage::En,
@@ -763,6 +774,7 @@ pub fn migrate_v1(raw: &serde_json::Value) -> Option<AppConfig> {
         wishes: Vec::new(),
         notes: Default::default(),
         hidden_parts: Vec::new(),
+        scale: full_size(),
         last_version: None,
         language: Language::En,
         video_language: VideoLanguage::En,
@@ -823,6 +835,7 @@ pub fn migrate_v2(raw: &serde_json::Value) -> Option<AppConfig> {
         wishes: Vec::new(),
         notes: Default::default(),
         hidden_parts: Vec::new(),
+        scale: full_size(),
         last_version: None,
         language: Language::En,
         video_language: VideoLanguage::En,
@@ -1027,6 +1040,11 @@ fn assemble_current(raw: &serde_json::Value, version: u32, games: Vec<Game>) -> 
         wishes: redeemed_from(raw.get("wishes")),
         notes: notes_from(raw.get("notes")),
         hidden_parts: hidden_from(raw.get("hiddenParts")),
+        scale: raw
+            .get("scale")
+            .and_then(|v| v.as_u64())
+            .and_then(|v| SCALES.into_iter().find(|s| u64::from(*s) == v))
+            .unwrap_or_else(full_size),
         last_version: raw.get("lastVersion").and_then(|v| v.as_str()).map(str::to_string),
         redeemed: redeemed_from(raw.get("redeemed")),
         // Блок `look` от прежней настройки цвета намеренно не читается. У тех,
@@ -1294,6 +1312,7 @@ mod tests {
             wishes: Vec::new(),
             notes: Default::default(),
             hidden_parts: Vec::new(),
+            scale: full_size(),
             last_version: None,
             language: Language::En,
             video_language: VideoLanguage::En,
@@ -1443,6 +1462,7 @@ mod tests {
             wishes: Vec::new(),
             notes: Default::default(),
             hidden_parts: Vec::new(),
+            scale: full_size(),
             last_version: None,
             language: Language::En,
             video_language: VideoLanguage::En,
@@ -2164,5 +2184,17 @@ mod tests {
         assert!(text.contains("\"storeArt\":true"), "поле должно писаться: {text}");
         let back: AppConfig = serde_json::from_str(&text).unwrap();
         assert_eq!(back.games[0].video, Some(std::path::PathBuf::from(r"D:\walls\a.mp4")));
+    }
+
+    #[test]
+    fn the_scale_is_read_back_and_an_unknown_one_means_full_size() {
+        let read = |scale: serde_json::Value| assemble_current(&serde_json::json!({ "version": 3, "games": [], "scale": scale }), 3, Vec::new()).scale;
+        for scale in SCALES {
+            assert_eq!(read(scale.into()), scale);
+        }
+        for odd in [serde_json::json!(5000), serde_json::json!(-1), serde_json::json!("125"), serde_json::Value::Null] {
+            assert_eq!(read(odd), 100);
+        }
+        assert_eq!(assemble_current(&serde_json::json!({ "version": 3, "games": [] }), 3, Vec::new()).scale, 100);
     }
 }

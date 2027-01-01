@@ -294,6 +294,8 @@ export const zh: Dictionary = {
     look: {
       storeArt: "使用商店和启动器的背景",
       storeArtHint: "原神、崩坏：星穹铁道和绝区零使用官方 HoYoPlay 启动器的当前背景（开启动画时为视频）；来自 Steam 和 Epic Games 的其他游戏使用商店的宣传图。自定义图片或视频始终优先。",
+      scale: "界面大小",
+      scaleHint: "文字、按钮和图标一起缩放。在小屏幕上只会放大到能容纳的程度。",
       animation: "动画",
       animationHint: "背景视频、图片缓慢移动、游戏栏图标放大和齿轮旋转。Windows 的设置不会影响本应用。",
       dockCodes: "在游戏栏显示未兑换的兑换码",

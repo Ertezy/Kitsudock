@@ -318,6 +318,8 @@ export const en = {
     look: {
       storeArt: "Use store and launcher backgrounds",
       storeArtHint: "For Genshin Impact, Honkai: Star Rail and Zenless Zone Zero the current background of the official HoYoPlay launcher is used (a video when animation is on); for other games from Steam and Epic Games, the store's artwork. A custom image or video always takes priority.",
+      scale: "Interface size",
+      scaleHint: "Text, buttons and icons together. On a small screen the launcher grows only as far as it fits.",
       animation: "Animation",
       animationHint: "Background video, slow image movement, dock icon zoom and the gear spinning. The Windows setting doesn't affect the app.",
       dockCodes: "Unredeemed codes in the dock",

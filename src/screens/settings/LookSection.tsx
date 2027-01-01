@@ -18,6 +18,9 @@ import ThemeSection from "./ThemeSection";
 import EmptyState from "../../components/EmptyState";
 import type { GameView } from "../../types";
 
+/** Размеры интерфейса на выбор — те же, что в Rust (`config::SCALES`). */
+const SCALES = ["90", "100", "110", "125"] as const;
+
 /** Вкладка «Вид»: всё про фоны в одном месте. */
 export default function LookSection() {
   const [games, setGames] = useState<GameView[]>([]);
@@ -25,6 +28,7 @@ export default function LookSection() {
   const [loaded, setLoaded] = useState(false);
   const [storeArt, setStoreArt] = useState<boolean | null>(null);
   const [animation, setAnimation] = useState<boolean | null>(null);
+  const [scale, setScale] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const t = useT();
@@ -70,15 +74,17 @@ export default function LookSection() {
 
   const reload = useCallback(async () => {
     try {
-      const [list, storeArtEnabled, animationEnabled] = await Promise.all([
+      const [list, storeArtEnabled, animationEnabled, percent] = await Promise.all([
         api.getGames(),
         api.getStoreArt(),
         api.getAnimation(),
+        api.getScale(),
       ]);
       setGames(list);
       setLoaded(true);
       setStoreArt(storeArtEnabled);
       setAnimation(animationEnabled);
+      setScale(percent);
       setError("");
     } catch (e) {
       // `currentT()`, а не `t`: `reload` не должна меняться при смене языка,
@@ -177,6 +183,23 @@ export default function LookSection() {
       <ThemeSection />
 
       <div className="settings-card">
+        <div className="settings-row">
+          <div className="settings-row-text">
+            <span className="settings-row-title">{t.settings.look.scale}</span>
+            <span className="settings-row-hint">{t.settings.look.scaleHint}</span>
+          </div>
+          <div className="settings-row-control">
+            {scale !== null && (
+              <Segmented
+                options={SCALES.map((s) => ({ value: s, label: `${s}%` }))}
+                value={String(scale) as (typeof SCALES)[number]}
+                label={t.settings.look.scale}
+                disabled={busy}
+                onChange={(next) => void run(() => api.setScale(Number(next)))}
+              />
+            )}
+          </div>
+        </div>
         <div className="settings-row">
           <div className="settings-row-text">
             <span className="settings-row-title">{t.settings.look.storeArt}</span>
