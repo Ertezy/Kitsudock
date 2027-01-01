@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../../lib/api";
+import { redeemLink } from "../../lib/allCodes";
 import { copyAnnouncement, copyFeedbackOver, feedbackMs, isCopied, isCopyFailed, type Copied } from "../../lib/copyFeedback";
 import { isNewCode, useCodesSeen } from "../../lib/newCodes";
 import { activeCodes, codeHasClock, plainSpaces } from "../../lib/panel";
@@ -104,9 +105,7 @@ export default function CodeList({ codes, games, nowSec }: Props) {
   const redeem = async (code: Code) => {
     const template = gameOf(code.gameId)?.redeemUrl;
     if (!template) return;
-    // Код приходит из недоверенного файла: символ & или # в нём поменял бы
-    // смысл ссылки. Подставляем через процентное кодирование.
-    await api.openSafeUrl(template.replace("{code}", encodeURIComponent(code.code)));
+    await api.openSafeUrl(redeemLink(template, code.code));
   };
 
   const settle = (key: string, on: boolean) =>

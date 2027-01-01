@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import EmptyState from "../components/EmptyState";
+import RedeemRun from "../components/RedeemRun";
 import CodeList from "../components/panel/CodeList";
 import { codesByGame } from "../lib/allCodes";
 import { tintOf } from "../lib/gradient";
@@ -57,7 +58,9 @@ export default function AllCodes({ hub, games, onClose }: Props) {
       ) : (
         <div className="calendar-scroll">
           <div className="all-codes">
-            {list.map(({ game, codes }) => (
+            {list.map(({ game, codes }) => {
+              const redeemUrl = hub.games.find((g) => g.id === game.contentId)?.redeemUrl;
+              return (
               <section key={game.id} aria-label={game.title}>
                 <div className="all-codes-game">
                   {game.iconPath ? (
@@ -70,9 +73,11 @@ export default function AllCodes({ hub, games, onClose }: Props) {
                   <span className="calendar-name">{game.title}</span>
                   <span className="all-codes-left">{codes.filter((c) => !redeemed.has(codeKey(c))).length}</span>
                 </div>
+                {redeemUrl && <RedeemRun codes={codes} redeemUrl={redeemUrl} />}
                 <CodeList codes={codes} games={hub.games} nowSec={nowSec} />
               </section>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}

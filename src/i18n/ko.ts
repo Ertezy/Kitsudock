@@ -202,6 +202,12 @@ export const ko: Dictionary = {
     energyFull: (n: number) => `스태미나 가득 참: ${n}`,
   },
   allCodes: {
+    run: "차례로 받기",
+    runHint: "첫 번째 코드의 페이지를 엽니다. 받은 뒤 다시 누르면 코드가 표시되고 다음 페이지가 열립니다.",
+    runNext: "완료, 다음",
+    runLast: "완료",
+    runNow: (code: string) => `현재 열림: ${code}`,
+    runFailed: "페이지를 열지 못했습니다",
     title: "모든 코드",
     emptyTitle: "아직 코드가 없습니다",
     emptyHint: "독에 있는 게임 중 데이터가 있는 게임의 코드가 여기에 표시됩니다.",

@@ -200,6 +200,12 @@ export const zh: Dictionary = {
     energyFull: (n: number) => `体力已满：${n}`,
   },
   allCodes: {
+    run: "逐个兑换",
+    runHint: "打开第一个兑换码的页面。兑换后再次点击：该码会被标记，并打开下一个页面。",
+    runNext: "完成，下一个",
+    runLast: "完成",
+    runNow: (code: string) => `当前打开：${code}`,
+    runFailed: "无法打开页面",
     title: "全部兑换码",
     emptyTitle: "暂无兑换码",
     emptyHint: "启动栏中有数据的游戏，其兑换码会显示在这里。",

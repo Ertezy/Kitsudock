@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { codesByGame } from "./allCodes";
+import { codesByGame, nextCode, redeemLink } from "./allCodes";
+import { codeKey } from "./redeemed";
 import type { Code, GameView, HubData } from "../types";
 
 const NOW = 1_800_000_000;
@@ -28,5 +29,20 @@ describe("коды всех игр", () => {
     expect(codesByGame(data, [game("wuthering"), game("endfield")], NOW)).toEqual([]);
     expect(codesByGame(hub(data.codes, NOW - 8 * 86400), [game("hsr")], NOW)).toEqual([]);
     expect(codesByGame(null, [game("hsr")], NOW)).toEqual([]);
+  });
+
+  it("очередь: следующий — первый незабранный, кроме открытого сейчас", () => {
+    const [a, b, c] = ["A", "B", "C"].map((name) => code("hsr", name, null));
+    const done = (...codes: Code[]) => new Set(codes.map(codeKey));
+    expect(nextCode([a, b, c], done(), null)).toBe(a);
+    expect(nextCode([a, b, c], done(), codeKey(a))).toBe(b);
+    // Средний отметили кружком сами — очередь его пропускает.
+    expect(nextCode([a, b, c], done(b), codeKey(a))).toBe(c);
+    expect(nextCode([a, b, c], done(a, b), codeKey(c))).toBeNull();
+  });
+
+  it("код в ссылке не может поменять её смысл", () => {
+    expect(redeemLink("https://x.test/gift?code={code}", "A&B#C")).toBe("https://x.test/gift?code=A%26B%23C");
+    expect(redeemLink("https://x.test/gift?code={code}", "$&")).toBe("https://x.test/gift?code=%24%26");
   });
 });

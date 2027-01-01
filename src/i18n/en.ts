@@ -223,6 +223,12 @@ export const en = {
     energyFull: (n: number) => `Energy full: ${n}`,
   },
   allCodes: {
+    run: "Redeem one by one",
+    runHint: "Opens the page for the first code. When you have redeemed it, press the button again: the code is ticked off and the next page opens.",
+    runNext: "Done, next",
+    runLast: "Done",
+    runNow: (code: string) => `Open now: ${code}`,
+    runFailed: "Couldn't open the page",
     title: "All codes",
     emptyTitle: "No codes right now",
     emptyHint: "Codes appear here for the games in your dock that we have data for.",

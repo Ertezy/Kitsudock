@@ -3,6 +3,7 @@
 
 import type { Code, GameView, HubData } from "../types";
 import { activeCodes, codesFor, hubTooOld } from "./panel";
+import { codeKey } from "./redeemed";
 
 export interface GameCodes {
   game: GameView;
@@ -26,4 +27,15 @@ export function codesByGame(hub: HubData | null, games: GameView[], nowSec: numb
     if (codes.length > 0) list.push({ game, codes });
   }
   return list;
+}
+
+/** Страница, где код забирают. Код приходит из недоверенного файла: символ & или
+ *  # в нём поменял бы смысл ссылки, поэтому он кодируется. */
+export function redeemLink(template: string, code: string): string {
+  return template.replace("{code}", () => encodeURIComponent(code));
+}
+
+/** Какой код забирать следующим; `current` — тот, чья страница открыта сейчас. */
+export function nextCode(codes: Code[], redeemed: ReadonlySet<string>, current: string | null): Code | null {
+  return codes.find((c) => codeKey(c) !== current && !redeemed.has(codeKey(c))) ?? null;
 }

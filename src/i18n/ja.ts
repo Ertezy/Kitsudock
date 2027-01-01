@@ -201,6 +201,12 @@ export const ja: Dictionary = {
     energyFull: (n: number) => `スタミナ全回復：${n}`,
   },
   allCodes: {
+    run: "順番に受け取る",
+    runHint: "最初のコードのページを開きます。受け取ったらもう一度押すと、コードに印が付き、次のページが開きます。",
+    runNext: "完了、次へ",
+    runLast: "完了",
+    runNow: (code: string) => `表示中：${code}`,
+    runFailed: "ページを開けませんでした",
     title: "すべてのコード",
     emptyTitle: "コードはまだありません",
     emptyHint: "ドックにあるゲームのうち、データのあるもののコードがここに表示されます。",

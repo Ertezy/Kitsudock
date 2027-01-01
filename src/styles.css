@@ -3112,6 +3112,8 @@ img.daily-icon { display: block; }
 .all-codes > section { min-width: 0; }
 .all-codes-game { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .all-codes-left { margin-left: auto; font-size: var(--text-sm); font-variant-numeric: tabular-nums; color: var(--ink-dim); }
+.all-codes-run { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 10px; }
+.all-codes-now { min-width: 0; font-size: var(--text-xs); color: var(--ink-dim); overflow-wrap: anywhere; }
 .all-codes .codes-box { max-height: none; overflow-y: visible; }
 
 /* Экран настроек. Размеры — переменными здесь, а не числами по месту: так же
