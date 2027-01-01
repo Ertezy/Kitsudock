@@ -325,6 +325,14 @@ pub enum Server {
     Off,
 }
 
+/// Сколько дней подряд закрыты ежедневки и начало последнего из этих игровых
+/// дней (unix-секунды). Считает страница (`lib/dailies.ts`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Streak {
+    pub count: u32,
+    pub day: i64,
+}
+
 /// Энергия в игре (смола, заряд батареи…): сколько было, когда вписали, и
 /// предел. Как она копится, знает страница (`lib/energy.ts`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -343,6 +351,8 @@ pub struct Dailies {
     pub shown: bool,
     pub done: BTreeMap<String, i64>,
     #[serde(default)]
+    pub streaks: BTreeMap<String, Streak>,
+    #[serde(default)]
     pub weekly_shown: bool,
     #[serde(default)]
     pub weekly: BTreeMap<String, i64>,
@@ -358,6 +368,7 @@ impl Default for Dailies {
         Dailies {
             shown: true,
             done: BTreeMap::new(),
+            streaks: BTreeMap::new(),
             weekly_shown: false,
             weekly: BTreeMap::new(),
             energy_shown: false,
@@ -375,6 +386,9 @@ impl Dailies {
         Dailies {
             shown: field("shown").and_then(|v| v.as_bool()).unwrap_or(true),
             done: entries("done").filter_map(|(k, v)| Some((k.clone(), v.as_i64()?))).collect(),
+            streaks: entries("streaks")
+                .filter_map(|(k, v)| Some((k.clone(), serde_json::from_value(v.clone()).ok()?)))
+                .collect(),
             weekly_shown: field("weeklyShown").and_then(|v| v.as_bool()).unwrap_or(false),
             weekly: entries("weekly").filter_map(|(k, v)| Some((k.clone(), v.as_i64()?))).collect(),
             energy_shown: field("energyShown").and_then(|v| v.as_bool()).unwrap_or(false),
@@ -391,6 +405,7 @@ impl Dailies {
     pub fn keep_only(&mut self, games: &[Game]) {
         let known = |id: &String| games.iter().any(|g| &g.id == id);
         self.done.retain(|id, _| known(id));
+        self.streaks.retain(|id, _| known(id));
         self.weekly.retain(|id, _| known(id));
         self.energy.retain(|id, _| known(id));
         self.servers.retain(|id, _| known(id));
@@ -1719,12 +1734,14 @@ mod tests {
         let kept = read(serde_json::json!({
             "version": 3,
             "dailies": { "shown": false, "done": { "hsr": 100, "zzz": "x" }, "servers": { "hsr": "asia", "zzz": "mars", "dota": "off" },
+                         "streaks": { "hsr": { "count": 4, "day": 90 }, "zzz": { "count": -1, "day": 0 } },
                          "weeklyShown": true, "weekly": { "zzz": 70, "hsr": null },
                          "energyShown": true, "energy": { "hsr": { "value": 120, "cap": 300, "at": 50 }, "zzz": { "value": -1 } } }
         }));
         assert!(!kept.shown);
         assert_eq!(kept.done, BTreeMap::from([("hsr".to_string(), 100)]));
         assert!(kept.weekly_shown && kept.energy_shown);
+        assert_eq!(kept.streaks, BTreeMap::from([("hsr".to_string(), Streak { count: 4, day: 90 })]));
         assert_eq!(kept.energy, BTreeMap::from([("hsr".to_string(), Energy { value: 120, cap: 300, at: 50 })]));
         assert_eq!(kept.weekly, BTreeMap::from([("zzz".to_string(), 70)]));
         assert_eq!(kept.servers, BTreeMap::from([("dota".to_string(), Server::Off), ("hsr".to_string(), Server::Asia)]));

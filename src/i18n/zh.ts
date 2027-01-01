@@ -67,6 +67,7 @@ export const zh: Dictionary = {
     dailyDone: (title: string) => `${title}：今日已完成`,
     dailiesReset: (t: string) => `${t} 后重置`,
     dailiesAllDone: (t: string) => `今日全部完成 · ${t} 后重置`,
+    streak: (d: string) => `连续 ${d}`,
     weeklyDone: (title: string) => `${title}：本周任务已完成`,
     weeklyReset: (t: string) => `每周任务 · ${t} 后重置`,
     energy: "体力",

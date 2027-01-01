@@ -67,6 +67,7 @@ export const ja: Dictionary = {
     dailyDone: (title: string) => `${title}：今日は完了`,
     dailiesReset: (t: string) => `あと ${t} でリセット`,
     dailiesAllDone: (t: string) => `今日はすべて完了 · あと ${t} でリセット`,
+    streak: (d: string) => `${d}連続`,
     weeklyDone: (title: string) => `${title}：ウィークリー完了`,
     weeklyReset: (t: string) => `ウィークリー · あと ${t} でリセット`,
     energy: "スタミナ",

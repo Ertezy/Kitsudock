@@ -76,6 +76,7 @@ export const en = {
     dailyDone: (title: string) => `${title}: today's dailies are done`,
     dailiesReset: (t: string) => `Resets in ${t}`,
     dailiesAllDone: (t: string) => `All done for today · resets in ${t}`,
+    streak: (d: string) => `${d} in a row`,
     weeklyDone: (title: string) => `${title}: weekly tasks done`,
     weeklyReset: (t: string) => `Weekly · resets in ${t}`,
     energy: "Energy",

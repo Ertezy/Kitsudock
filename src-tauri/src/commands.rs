@@ -639,10 +639,15 @@ pub async fn get_dailies(app: AppHandle) -> config::Dailies {
     config::load(&app).dailies
 }
 
-/// Отметить ежедневки игры (`at` — когда) или снять отметку (`None`).
+/// Отметить ежедневки игры (`at` — когда) или снять отметку (`None`). Серия дней
+/// пишется вместе с отметкой: врозь они разошлись бы.
 #[tauri::command]
-pub async fn set_daily(app: AppHandle, game_id: String, at: Option<i64>) -> Result<(), AppError> {
+pub async fn set_daily(app: AppHandle, game_id: String, at: Option<i64>, streak: Option<config::Streak>) -> Result<(), AppError> {
     config::update(&app, |cfg| {
+        match streak {
+            Some(streak) => cfg.dailies.streaks.insert(game_id.clone(), streak),
+            None => cfg.dailies.streaks.remove(&game_id),
+        };
         match at {
             Some(at) => cfg.dailies.done.insert(game_id, at),
             None => cfg.dailies.done.remove(&game_id),

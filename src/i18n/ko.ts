@@ -68,6 +68,7 @@ export const ko: Dictionary = {
     dailyDone: (title: string) => `${title}: 오늘 완료`,
     dailiesReset: (t: string) => `${t} 후 초기화`,
     dailiesAllDone: (t: string) => `오늘 모두 완료 · ${t} 후 초기화`,
+    streak: (d: string) => `${d} 연속`,
     weeklyDone: (title: string) => `${title}: 주간 임무 완료`,
     weeklyReset: (t: string) => `주간 · ${t} 후 초기화`,
     energy: "스태미나",

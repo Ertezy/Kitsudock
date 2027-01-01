@@ -5,7 +5,7 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import type { About, AppConfig, Behaviour, FoundGame, GameView, HubData, LaunchWay } from "../types";
 import { currentT, type Lang, type VideoLang } from "../i18n";
 import type { CollapsePart } from "./collapse";
-import type { Tracking } from "./dailies";
+import type { Streak, Tracking } from "./dailies";
 import type { Energy } from "./energy";
 import type { PanelPart } from "./panelParts";
 import type { Saving } from "./savings";
@@ -119,7 +119,7 @@ export const api = {
   /** Ежедневки; разбирает `asDailies` (`lib/dailies.ts`). */
   getDailies: () => invoke<unknown>("get_dailies"),
   /** `at` — когда отмечено; `null` снимает отметку. */
-  setDaily: (gameId: string, at: number | null) => invoke<void>("set_daily", { gameId, at }),
+  setDaily: (gameId: string, at: number | null, streak: Streak | null) => invoke<void>("set_daily", { gameId, at, streak }),
   setWeekly: (gameId: string, at: number | null) => invoke<void>("set_weekly", { gameId, at }),
   setWeeklyShown: (shown: boolean) => invoke<void>("set_weekly_shown", { shown }),
   setEnergy: (gameId: string, energy: Energy | null) => invoke<void>("set_energy", { gameId, energy }),

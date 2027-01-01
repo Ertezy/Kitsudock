@@ -9,7 +9,7 @@ import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import type { About, AppConfig, AppRelease, Behaviour, FoundGame, GameView, HubData, LaunchWay } from "../types";
 import type { Lang, VideoLang } from "../i18n/native";
 import type { CollapsePart, Collapsed } from "../lib/collapse";
-import type { Dailies, Tracking } from "../lib/dailies";
+import type { Dailies, Streak, Tracking } from "../lib/dailies";
 import type { Energy } from "../lib/energy";
 import type { Saving } from "../lib/savings";
 import { artFromUrl } from "./art";
@@ -277,7 +277,7 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
     notes: {} as Record<string, string>,
     hiddenParts: [] as string[],
     dockCodes: true,
-    dailies: { shown: true, done: {}, weeklyShown: false, weekly: {}, energyShown: false, energy: {}, servers: {} } as Dailies,
+    dailies: { shown: true, done: {}, streaks: {}, weeklyShown: false, weekly: {}, energyShown: false, energy: {}, servers: {} } as Dailies,
     savings: {} as Record<string, Saving>,
     animation: settings.motion ?? DEFAULT_PARAMS.motion,
     storeArt: true,
@@ -495,7 +495,9 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
       return null;
     },
     get_dailies: () => clone(state.dailies),
-    set_daily: ({ gameId, at }) => {
+    set_daily: ({ gameId, at, streak }) => {
+      if (streak === null) delete state.dailies.streaks[String(gameId)];
+      else state.dailies.streaks[String(gameId)] = streak as Streak;
       if (at === null) delete state.dailies.done[String(gameId)];
       else state.dailies.done[String(gameId)] = Number(at);
       return null;

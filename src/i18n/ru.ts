@@ -79,6 +79,7 @@ export const ru: Dictionary = {
     dailyDone: (title: string) => `${title}: на сегодня сделано`,
     dailiesReset: (t: string) => `Сброс через ${t}`,
     dailiesAllDone: (t: string) => `На сегодня всё · сброс через ${t}`,
+    streak: (d: string) => `${d} подряд`,
     weeklyDone: (title: string) => `${title}: недельные задания сделаны`,
     weeklyReset: (t: string) => `Недельные · сброс через ${t}`,
     energy: "Энергия",

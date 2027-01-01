@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { NO_DAILIES, trackingOf, asDailies, dailiesNow, guessServer, isDone, isWeeklyDone, lastReset, lastWeeklyReset, markDone, nextReset, nextWeeklyReset, setDailiesAll, type Dailies } from "./dailies";
+import { NO_DAILIES, trackingOf, asDailies, dailiesNow, grownStreak, guessServer, isDone, isWeeklyDone, lastReset, lastWeeklyReset, markDone, nextReset, nextWeeklyReset, setDailiesAll, shrunkStreak, streakOf, type Dailies } from "./dailies";
 
 const at = (iso: string) => Date.parse(iso) / 1000;
 const on = (server: "europe" | "america" | "asia", done: Record<string, number> = {}): Dailies => ({ ...NO_DAILIES, done, servers: { hsr: server } });
@@ -53,6 +53,42 @@ describe("сброс ежедневок", () => {
     const now = at("2027-01-10T10:00:00Z");
     expect(isDone(on("europe", done), HSR, now)).toBe(true);
     expect(isDone(on("america", done), HSR, now)).toBe(false);
+  });
+});
+
+describe("серия дней", () => {
+  const D = 86400;
+  const day = at("2027-01-10T03:00:00Z");
+
+  it("растёт день за днём, повторная отметка того же дня её не меняет, пропуск начинает заново", () => {
+    const one = grownStreak(undefined, day);
+    const two = grownStreak(one, day + D);
+    expect([one.count, two.count, grownStreak(two, day + D).count]).toEqual([1, 2, 2]);
+    expect(grownStreak(two, day + 3 * D)).toEqual({ count: 1, day: day + 3 * D });
+  });
+
+  it("снятая отметка забирает только сегодняшний день", () => {
+    expect(shrunkStreak({ count: 5, day }, day)).toEqual({ count: 4, day: day - D });
+    expect(shrunkStreak({ count: 1, day }, day)).toBeNull();
+    expect(shrunkStreak({ count: 5, day: day - D }, day)).toEqual({ count: 5, day: day - D });
+  });
+
+  it("сменили сервер — серия не рвётся", () => {
+    const asia = day - 7 * 3600;
+    expect(grownStreak({ count: 3, day }, asia + D).count).toBe(4);
+  });
+
+  it("жива, пока не пропущен целый день", () => {
+    const d: Dailies = { ...NO_DAILIES, streaks: { hsr: { count: 7, day } }, servers: { hsr: "europe" } };
+    expect(streakOf(d, HSR, day + 3600)).toBe(7);
+    expect(streakOf(d, HSR, day + D + 3600)).toBe(7);
+    expect(streakOf(d, HSR, day + 2 * D + 3600)).toBe(0);
+  });
+
+  it("не сохранилось — возвращаются и отметка, и серия", async () => {
+    setDailiesAll({ ...NO_DAILIES, done: { hsr: 5 }, streaks: { hsr: { count: 2, day } } });
+    await markDone("done", "hsr", null, () => Promise.reject(new Error("диск полон")), { count: 1, day: day - D });
+    expect(dailiesNow()).toMatchObject({ done: { hsr: 5 }, streaks: { hsr: { count: 2, day } } });
   });
 });
 
@@ -110,10 +146,11 @@ describe("за какими играми следить", () => {
 describe("отметки", () => {
   it("чужой ответ моста не роняет страницу", () => {
     for (const raw of [null, 7, "x", [], {}]) expect(asDailies(raw)).toEqual(NO_DAILIES);
-    const odd = { shown: false, done: { a: 1, b: "x" }, weeklyShown: true, weekly: { a: null, b: 2 }, energyShown: 1, energy: { a: 5 }, servers: { a: "asia", b: "mars" } };
+    const odd = { shown: false, done: { a: 1, b: "x" }, streaks: { a: { count: 2, day: 5 }, b: { count: 0, day: 5 } }, weeklyShown: true, weekly: { a: null, b: 2 }, energyShown: 1, energy: { a: 5 }, servers: { a: "asia", b: "mars" } };
     expect(asDailies(odd)).toEqual({
       shown: false,
       done: { a: 1 },
+      streaks: { a: { count: 2, day: 5 } },
       weeklyShown: true,
       weekly: { b: 2 },
       energyShown: false,

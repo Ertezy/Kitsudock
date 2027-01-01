@@ -32,11 +32,20 @@ export interface DailyGame {
   contentId: string | null;
 }
 
+/** Имена — как в Rust (`config::Streak`). */
+export interface Streak {
+  count: number;
+  /** Начало последнего закрытого игрового дня, unix-секунды. */
+  day: number;
+}
+
 export interface Dailies {
   /** Показывать ли раздел на панели. */
   shown: boolean;
   /** Когда отмечено, unix-секунды; ключ — игра дока. */
   done: Record<string, number>;
+  /** Серии: сколько дней подряд закрыто. */
+  streaks: Record<string, Streak>;
   /** Показывать ли под ежедневками ещё и недельные задания. */
   weeklyShown: boolean;
   /** Когда отмечены недельные — как `done`. */
@@ -48,7 +57,7 @@ export interface Dailies {
   servers: Record<string, Tracking>;
 }
 
-export const NO_DAILIES: Dailies = { shown: true, done: {}, weeklyShown: false, weekly: {}, energyShown: false, energy: {}, servers: {} };
+export const NO_DAILIES: Dailies = { shown: true, done: {}, streaks: {}, weeklyShown: false, weekly: {}, energyShown: false, energy: {}, servers: {} };
 
 function entriesOf(raw: unknown): [string, unknown][] {
   return typeof raw === "object" && raw !== null && !Array.isArray(raw) ? Object.entries(raw) : [];
@@ -63,6 +72,12 @@ export function asDailies(raw: unknown): Dailies {
   return {
     shown: r.shown !== false,
     done: marks(r.done),
+    streaks: Object.fromEntries(
+      entriesOf(r.streaks).filter((e): e is [string, Streak] => {
+        const s = (e[1] ?? {}) as Partial<Streak>;
+        return typeof s.count === "number" && s.count > 0 && typeof s.day === "number";
+      }),
+    ),
     weeklyShown: r.weeklyShown === true,
     weekly: marks(r.weekly),
     energyShown: r.energyShown === true,
@@ -137,6 +152,31 @@ export function isWeeklyDone(d: Dailies, game: DailyGame, nowSec: number): boole
   return at !== undefined && at >= from && at < from + 7 * DAY;
 }
 
+// Дни сравниваются с допуском в полдня: сменили сервер — начало дня сдвинулось
+// на часы, а серия от этого не рвётся.
+const sameDay = (a: number, b: number) => Math.abs(a - b) < DAY / 2;
+
+/** Серия после отметки дня `day`: вчера тоже было закрыто — растёт, пропуск —
+ *  начинается заново. */
+export function grownStreak(prev: Streak | undefined, day: number): Streak {
+  if (prev && sameDay(prev.day, day)) return prev;
+  return { count: prev && sameDay(prev.day + DAY, day) ? prev.count + 1 : 1, day };
+}
+
+/** Серия после снятой отметки дня `day`: сегодняшний день из неё уходит. */
+export function shrunkStreak(prev: Streak | undefined, day: number): Streak | null {
+  if (!prev || !sameDay(prev.day, day)) return prev ?? null;
+  return prev.count > 1 ? { count: prev.count - 1, day: day - DAY } : null;
+}
+
+/** Сколько дней подряд закрыто сейчас; вчера пропущено — ноль. Сегодня ещё не
+ *  закрыто — серия жива: день не кончился. */
+export function streakOf(d: Dailies, game: DailyGame, nowSec: number): number {
+  const streak = d.streaks[game.id];
+  const day = lastReset(nowSec, serverOf(d, game.id), game.contentId);
+  return streak && (sameDay(streak.day, day) || sameDay(streak.day + DAY, day)) ? streak.count : 0;
+}
+
 let current: Dailies = NO_DAILIES;
 const listeners = new Set<() => void>();
 
@@ -158,21 +198,28 @@ function without<T>(map: Record<string, T>, key: string): Record<string, T> {
  * Отметить игру (`at` — сейчас) или снять отметку (`null`) и сохранить (`save` —
  * мост). Не сохранилось — возвращается прежнее: отметка, пропавшая после
  * перезапуска, обманула бы. `kind` — что отмечают: ежедневные или недельные.
+ * `streak` — какой станет серия; у недельных её нет.
  */
 export async function markDone(
   kind: "done" | "weekly",
   gameId: string,
   at: number | null,
   save: (gameId: string, at: number | null) => Promise<void>,
+  streak?: Streak | null,
 ): Promise<void> {
   const before = current[kind][gameId];
+  const streakBefore = current.streaks[gameId];
+  const putStreak = (value: Streak | null | undefined) =>
+    setDailiesAll({ ...current, streaks: value == null ? without(current.streaks, gameId) : { ...current.streaks, [gameId]: value } });
   const put = (value: number | null | undefined) =>
     setDailiesAll({ ...current, [kind]: value == null ? without(current[kind], gameId) : { ...current[kind], [gameId]: value } });
   put(at);
+  if (streak !== undefined) putStreak(streak);
   try {
     await save(gameId, at);
   } catch {
     put(before);
+    if (streak !== undefined) putStreak(streakBefore);
   }
 }
 
