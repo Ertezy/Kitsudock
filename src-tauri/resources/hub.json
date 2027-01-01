@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798742456,
+  "updatedAt": 1798791068,
   "games": [
     {
       "id": "genshin",
@@ -167,8 +167,8 @@
         ]
       },
       "background": {
-        "image": "https://fastcdn.hoyoverse.com/static-resource-v2/2026/11/30/f4d339e8f6fe9f94d123abb5ebef49d1_1654432811875979207.webp",
-        "video": "https://fastcdn.hoyoverse.com/static-resource-v2/2026/11/30/5ec745ea3d0e834498370b88a8ee767c_7681296575276399853.webm"
+        "image": "https://fastcdn.hoyoverse.com/static-resource-v2/2026/12/29/139a2e4582741854d42384f4e7ab6edc_2182086723408764974.webp",
+        "video": "https://fastcdn.hoyoverse.com/static-resource-v2/2026/12/29/ba158b1a89e1beb6f4cc4ffae8a940e3_7912434807464418359.webm"
       },
       "socials": {
         "ru": [
@@ -730,7 +730,7 @@
         "Kafka"
       ],
       "rarity": 5,
-      "image": null,
+      "image": "https://static.wikia.nocookie.net/zenless-zone-zero/images/8/87/Final_Act%27s_Nocturne.png/revision/latest/scale-to-width-down/400?cb=20261231235112",
       "startsAt": 1798801200,
       "endsAt": 1800539999,
       "url": "https://zenless-zone-zero.fandom.com/wiki/Final_Act's_Nocturne/2027-01-01"
@@ -773,7 +773,7 @@
     },
     {
       "gameId": "endfield",
-      "title": "[[Precious Scarlet]]",
+      "title": "Precious Scarlet",
       "featured": [
         "Rossi"
       ],
@@ -785,6 +785,26 @@
     }
   ],
   "videos": [
+    {
+      "gameId": "genshin",
+      "lang": "en",
+      "title": "Blooms to Welcome the New Year #GenshinImpact #Xianyun #Ganyu",
+      "url": "https://www.youtube.com/shorts/chV19iftsNY",
+      "thumb": "https://i4.ytimg.com/vi/chV19iftsNY/hqdefault.jpg",
+      "publishedAt": 1798776022,
+      "duration": null,
+      "premiere": false
+    },
+    {
+      "gameId": "genshin",
+      "lang": "en",
+      "title": "Cutscene Animation: \"The Continuation of Fate\" | Genshin Impact #Anastasya #TeyvatVSPhanes",
+      "url": "https://www.youtube.com/watch?v=4igAR_NdCkI",
+      "thumb": "https://i1.ytimg.com/vi/4igAR_NdCkI/hqdefault.jpg",
+      "publishedAt": 1798776017,
+      "duration": null,
+      "premiere": false
+    },
     {
       "gameId": "genshin",
       "lang": "en",
@@ -827,21 +847,11 @@
     },
     {
       "gameId": "genshin",
-      "lang": "en",
-      "title": "Genshin Impact Special EP - \"And the Snow Falls\" MV #Anastasya #TeyvatVSPhanes #TeamCryoArchon",
-      "url": "https://www.youtube.com/watch?v=M0zSvKh2HHs",
-      "thumb": "https://i2.ytimg.com/vi/M0zSvKh2HHs/hqdefault.jpg",
-      "publishedAt": 1798603238,
-      "duration": null,
-      "premiere": false
-    },
-    {
-      "gameId": "genshin",
-      "lang": "en",
-      "title": "Cutscene Animation: \"The False Horned Steed\" | Genshin Impact #TeyvatVSPhanes #TeamCryoArchon",
-      "url": "https://www.youtube.com/watch?v=t6748THl-80",
-      "thumb": "https://i1.ytimg.com/vi/t6748THl-80/hqdefault.jpg",
-      "publishedAt": 1798538415,
+      "lang": "ja",
+      "title": "【原神】ストーリームービー「運命の続き」",
+      "url": "https://www.youtube.com/watch?v=3dfH_clbBjM",
+      "thumb": "https://i4.ytimg.com/vi/3dfH_clbBjM/hqdefault.jpg",
+      "publishedAt": 1798776030,
       "duration": null,
       "premiere": false
     },
@@ -892,16 +902,6 @@
       "url": "https://www.youtube.com/watch?v=ThZtqSCZsMs",
       "thumb": "https://i1.ytimg.com/vi/ThZtqSCZsMs/hqdefault.jpg",
       "publishedAt": 1798626608,
-      "duration": null,
-      "premiere": false
-    },
-    {
-      "gameId": "genshin",
-      "lang": "ja",
-      "title": "【原神】ストーリームービー「無垢なる夜明けに捧ぐ」",
-      "url": "https://www.youtube.com/watch?v=m2HcJZ9Y9ck",
-      "thumb": "https://i2.ytimg.com/vi/m2HcJZ9Y9ck/hqdefault.jpg",
-      "publishedAt": 1798624831,
       "duration": null,
       "premiere": false
     },
@@ -1088,6 +1088,16 @@
     {
       "gameId": "zzz",
       "lang": "ja",
+      "title": "『ゼンレスゾーンゼロ』声優さんからの新年お祝いメッセージ - レミエール編",
+      "url": "https://www.youtube.com/watch?v=360pw9uCZc0",
+      "thumb": "https://i4.ytimg.com/vi/360pw9uCZc0/hqdefault.jpg",
+      "publishedAt": 1798768825,
+      "duration": null,
+      "premiere": false
+    },
+    {
+      "gameId": "zzz",
+      "lang": "ja",
       "title": "エリー撮影メイキング",
       "url": "https://www.youtube.com/shorts/cQ0NKTb6E2Y",
       "thumb": "https://i4.ytimg.com/vi/cQ0NKTb6E2Y/hqdefault.jpg",
@@ -1136,12 +1146,22 @@
       "premiere": false
     },
     {
-      "gameId": "zzz",
-      "lang": "ja",
-      "title": "『ゼンレスゾーンゼロ』声優さんからの新年お祝いメッセージ - リナ編",
-      "url": "https://www.youtube.com/watch?v=AsGlfoTiZ0E",
-      "thumb": "https://i2.ytimg.com/vi/AsGlfoTiZ0E/hqdefault.jpg",
-      "publishedAt": 1798596035,
+      "gameId": "wuthering",
+      "lang": "en",
+      "title": "Wuthering Waves Story Cinematics | Now or Never",
+      "url": "https://www.youtube.com/watch?v=W620bRo9-3k",
+      "thumb": "https://i4.ytimg.com/vi/W620bRo9-3k/hqdefault.jpg",
+      "publishedAt": 1798779624,
+      "duration": null,
+      "premiere": false
+    },
+    {
+      "gameId": "wuthering",
+      "lang": "en",
+      "title": "Wuthering Waves Story Cinematics | Old Dreams in a Haze",
+      "url": "https://www.youtube.com/watch?v=YTeo4fZQgSw",
+      "thumb": "https://i2.ytimg.com/vi/YTeo4fZQgSw/hqdefault.jpg",
+      "publishedAt": 1798776037,
       "duration": null,
       "premiere": false
     },
@@ -1187,21 +1207,21 @@
     },
     {
       "gameId": "wuthering",
-      "lang": "en",
-      "title": "Wuthering Waves Chapter New Federation OST Vol.1 \"Rustbound Trail, Westbound\"",
-      "url": "https://www.youtube.com/watch?v=MrjnNo8Kexs",
-      "thumb": "https://i2.ytimg.com/vi/MrjnNo8Kexs/hqdefault.jpg",
-      "publishedAt": 1798460051,
+      "lang": "ja",
+      "title": "『鳴潮』カットシーン｜Now or Never",
+      "url": "https://www.youtube.com/watch?v=jMu-3SHJPdQ",
+      "thumb": "https://i3.ytimg.com/vi/jMu-3SHJPdQ/hqdefault.jpg",
+      "publishedAt": 1798779623,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "wuthering",
-      "lang": "en",
-      "title": "Midnight Podcast | Anna",
-      "url": "https://www.youtube.com/watch?v=PVIWbT80RyA",
-      "thumb": "https://i1.ytimg.com/vi/PVIWbT80RyA/hqdefault.jpg",
-      "publishedAt": 1798282837,
+      "lang": "ja",
+      "title": "『鳴潮』カットシーン｜ピンボケした古き夢",
+      "url": "https://www.youtube.com/watch?v=15kmRZaNRis",
+      "thumb": "https://i2.ytimg.com/vi/15kmRZaNRis/hqdefault.jpg",
+      "publishedAt": 1798776033,
       "duration": null,
       "premiere": false
     },
@@ -1246,22 +1266,22 @@
       "premiere": false
     },
     {
-      "gameId": "wuthering",
-      "lang": "ja",
-      "title": "『鳴潮』ネオユニオン編OST Vol.1「錆と灰を辿り、古き邦の西へ Rustbound Trail, Westbound」",
-      "url": "https://www.youtube.com/watch?v=mNG7IagkKcQ",
-      "thumb": "https://i2.ytimg.com/vi/mNG7IagkKcQ/hqdefault.jpg",
-      "publishedAt": 1798459249,
+      "gameId": "endfield",
+      "lang": "en",
+      "title": "The planet beyond the window is slowly rising.",
+      "url": "https://www.youtube.com/shorts/lMRoFaoEJMY",
+      "thumb": "https://i1.ytimg.com/vi/lMRoFaoEJMY/hqdefault.jpg",
+      "publishedAt": 1798776029,
       "duration": null,
       "premiere": false
     },
     {
-      "gameId": "wuthering",
-      "lang": "ja",
-      "title": "［招待……受諾完了］",
-      "url": "https://www.youtube.com/shorts/qEYzrw5vEC4",
-      "thumb": "https://i2.ytimg.com/vi/qEYzrw5vEC4/hqdefault.jpg",
-      "publishedAt": 1798279206,
+      "gameId": "endfield",
+      "lang": "en",
+      "title": "// Warfarin - Operator Showcase",
+      "url": "https://www.youtube.com/shorts/g3AoVMsQyQM",
+      "thumb": "https://i4.ytimg.com/vi/g3AoVMsQyQM/hqdefault.jpg",
+      "publishedAt": 1798772438,
       "duration": null,
       "premiere": false
     },
@@ -1307,21 +1327,21 @@
     },
     {
       "gameId": "endfield",
-      "lang": "en",
-      "title": "// Operator Outfit: Sunshine's Regression",
-      "url": "https://www.youtube.com/shorts/42YM5_3BCv0",
-      "thumb": "https://i1.ytimg.com/vi/42YM5_3BCv0/hqdefault.jpg",
-      "publishedAt": 1798689602,
+      "lang": "ja",
+      "title": "窓の向こうに昇る惑星とともに、新たな物語が始まる。さあ、旅を続けよう。まだ見ぬ地平の彼方へ。",
+      "url": "https://www.youtube.com/shorts/dOxoufvAHuU",
+      "thumb": "https://i1.ytimg.com/vi/dOxoufvAHuU/hqdefault.jpg",
+      "publishedAt": 1798776028,
       "duration": null,
       "premiere": false
     },
     {
       "gameId": "endfield",
-      "lang": "en",
-      "title": "Arknights: Endfield Anniversary Celebration & Version 2.0 Preview Special Program Recap",
-      "url": "https://www.youtube.com/watch?v=axuvpBxZX9c",
-      "thumb": "https://i2.ytimg.com/vi/axuvpBxZX9c/hqdefault.jpg",
-      "publishedAt": 1798686389,
+      "lang": "ja",
+      "title": "//ワルファリン - オペレーター実演",
+      "url": "https://www.youtube.com/shorts/Xhnky5mc_pg",
+      "thumb": "https://i1.ytimg.com/vi/Xhnky5mc_pg/hqdefault.jpg",
+      "publishedAt": 1798772435,
       "duration": null,
       "premiere": false
     },
@@ -1362,26 +1382,6 @@
       "url": "https://www.youtube.com/watch?v=B3pz2U_4_kg",
       "thumb": "https://i3.ytimg.com/vi/B3pz2U_4_kg/hqdefault.jpg",
       "publishedAt": 1798692371,
-      "duration": null,
-      "premiere": false
-    },
-    {
-      "gameId": "endfield",
-      "lang": "ja",
-      "title": "『アークナイツ：エンドフィールド』バージョン「蒼白の終焉」周年祭特典まとめ",
-      "url": "https://www.youtube.com/shorts/B3N4cjUGKMI",
-      "thumb": "https://i3.ytimg.com/vi/B3N4cjUGKMI/hqdefault.jpg",
-      "publishedAt": 1798689934,
-      "duration": null,
-      "premiere": false
-    },
-    {
-      "gameId": "endfield",
-      "lang": "ja",
-      "title": "『アークナイツ：エンドフィールド』特別PV「着任」",
-      "url": "https://www.youtube.com/watch?v=7nVfpetLTU4",
-      "thumb": "https://i4.ytimg.com/vi/7nVfpetLTU4/hqdefault.jpg",
-      "publishedAt": 1798689613,
       "duration": null,
       "premiere": false
     }
