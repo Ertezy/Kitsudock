@@ -14,6 +14,8 @@ interface Props {
   hub: HubData | null;
   selectedId: string | null;
   onSelect: (id: string) => void;
+  /** Меню игры: центр её иконки и верх дока, в точках окна. */
+  onMenu: (id: string, centre: number, top: number) => void;
 }
 
 /** Докуда достаёт увеличение, в пикселях от курсора до центра иконки. */
@@ -54,7 +56,7 @@ function measure(dock: HTMLElement, glass: HTMLElement | null): Rest {
   };
 }
 
-export default function GameDock({ games, hub, selectedId, onSelect }: Props) {
+export default function GameDock({ games, hub, selectedId, onSelect, onMenu }: Props) {
   const dockRef = useRef<HTMLDivElement>(null);
   const glassRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState<Zoom>(REST_ZOOM);
@@ -132,6 +134,13 @@ export default function GameDock({ games, hub, selectedId, onSelect }: Props) {
               className={`dock-item${g.missing ? " missing" : ""}`}
               style={style}
               onClick={() => onSelect(g.id)}
+              // Сюда же приходит клавиша меню и Shift+F10 на иконке с фокусом.
+              onContextMenu={(e) => {
+                e.preventDefault();
+                const icon = e.currentTarget.getBoundingClientRect();
+                // Верх — у видимой подложки: вокруг неё оставлено место под рост иконок.
+                onMenu(g.id, icon.left + icon.width / 2, glassRef.current?.getBoundingClientRect().top ?? icon.top);
+              }}
               title={g.missing ? t.main.dockFileMissing(g.title) : badge ? t.main.dockCodes(g.title, badge.left) : g.title}
               aria-current={i === selected ? "true" : undefined}
             >

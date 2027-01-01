@@ -11,9 +11,11 @@ type Tab = "games" | "look" | "behaviour" | "data" | "about";
 
 interface Props {
   onClose: () => void;
+  /** Игра, чью строку открыть сразу: настройки позвали из её меню. */
+  game?: string | null;
 }
 
-export default function Settings({ onClose }: Props) {
+export default function Settings({ onClose, game = null }: Props) {
   const [tab, setTab] = useState<Tab>("games");
   const t = useT();
   const tabs = useRef<HTMLDivElement>(null);
@@ -98,7 +100,7 @@ export default function Settings({ onClose }: Props) {
       {/* Каждый раздел — свой корневой элемент: при смене вкладки он появляется
           заново и поднимается на место (`.settings-body > *` в стилях). */}
       <div className="settings-body" ref={body}>
-        {tab === "games" && <GamesSection />}
+        {tab === "games" && <GamesSection open={game} />}
         {tab === "look" && <LookSection />}
         {tab !== "games" && tab !== "look" && <SmallSections tab={tab} />}
       </div>

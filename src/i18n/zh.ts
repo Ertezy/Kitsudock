@@ -121,6 +121,7 @@ export const zh: Dictionary = {
     relocate: "重新查找",
     pickManually: "手动指定",
     screenshots: "截图",
+    menu: { play: "开始游戏", folder: "打开游戏文件夹", settings: "游戏设置" },
     background: {
       source: { video: "自定义视频", picture: "自定义图片", fill: "渐变" },
       videoMissing: (source: string) => `${source}，找不到视频文件`,

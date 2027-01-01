@@ -7,6 +7,7 @@ import "@fontsource-variable/golos-text";
 import App from "./App";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { api } from "./lib/api";
+import { hideBrowserMenu } from "./lib/contextMenu";
 import { asLang, setLanguage } from "./i18n";
 import { asVideoLang, setVideoLanguage } from "./lib/videoLanguage";
 import { NOTHING_COLLAPSED, asCollapsed, setCollapsedAll } from "./lib/collapse";
@@ -19,6 +20,8 @@ import { asWishes, setWishesAll } from "./lib/wishes";
 import { asSavings, setSavingsAll } from "./lib/savings";
 import { DEFAULT_THEME, asTheme, setThemeAll, startTheme } from "./lib/theme";
 import "./styles.css";
+
+hideBrowserMenu(document);
 
 // Язык читается до первой отрисовки: иначе при запуске на миг мелькнул бы
 // английский у того, кто выбрал русский. Свёрнутые разделы — тоже: свёрнутое

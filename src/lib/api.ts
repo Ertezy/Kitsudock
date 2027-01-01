@@ -168,6 +168,7 @@ export const api = {
   checkUpdate: () => invoke<string | null>("check_update"),
   installUpdate: () => invoke<void>("install_update"),
   openLogFolder: () => invoke<void>("open_log_folder"),
+  openGameFolder: (gameId: string) => invoke<void>("open_game_folder", { gameId }),
   openScreenshots: (gameId: string) => invoke<void>("open_screenshots", { gameId }),
   /** Записать в журнал приложения, из-за чего упал интерфейс (Rust режет и чистит текст). */
   reportUiError: (message: string) => invoke<void>("report_ui_error", { message }),

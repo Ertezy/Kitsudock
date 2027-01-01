@@ -121,6 +121,7 @@ export const ja: Dictionary = {
     relocate: "もう一度探す",
     pickManually: "手動で指定",
     screenshots: "スクリーンショット",
+    menu: { play: "プレイ", folder: "ゲームのフォルダーを開く", settings: "ゲームの設定" },
     background: {
       source: { video: "カスタム動画", picture: "カスタム画像", fill: "グラデーション" },
       videoMissing: (source: string) => `${source}、動画ファイルが見つかりません`,

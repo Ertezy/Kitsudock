@@ -183,6 +183,7 @@ const APP_COMMANDS = [
   "clear_image_cache",
   "get_about",
   "open_log_folder",
+  "open_game_folder",
   "open_screenshots",
   "report_ui_error",
   "check_update",
@@ -572,6 +573,7 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
     }),
     open_log_folder: () => null,
     // У одной игры снимков ещё нет — чтобы было видно и отказ.
+    open_game_folder: () => null,
     open_screenshots: ({ gameId }) => {
       if (gameId === "wuthering") throw { code: "screenshotsMissing" };
       return null;

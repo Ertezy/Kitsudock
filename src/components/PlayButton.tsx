@@ -33,9 +33,11 @@ interface Props {
   onChooseWay: (way: LaunchWay) => Promise<string | null>;
   /** Есть ли у игры своя папка снимков: про остальные игры это неизвестно. */
   screenshots: boolean;
+  /** Отказ действия из меню игры: папка не открылась. */
+  menuFailure: string | null;
 }
 
-export default function PlayButton({ gameId, note, onLaunch, onFixed, disabled, externalFailure, artShown, choices, onChooseWay, screenshots }: Props) {
+export default function PlayButton({ gameId, note, onLaunch, onFixed, disabled, externalFailure, artShown, choices, onChooseWay, screenshots, menuFailure }: Props) {
   const [busy, setBusy] = useState(false);
   const [fixing, setFixing] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -145,7 +147,7 @@ export default function PlayButton({ gameId, note, onLaunch, onFixed, disabled, 
       )}
       {/* Выбор способа не сохранился — без выходов «найти заново»: файл тут ни при чём. */}
       {wayFailure && <div className="play-error">{wayFailure}</div>}
-      {shotsFailure && <div className="play-error">{shotsFailure}</div>}
+      {(shotsFailure ?? menuFailure) && <div className="play-error">{shotsFailure ?? menuFailure}</div>}
       {/* Подпись и кнопка — колонка шириной с кнопку: подпись своей ширины в
           неё не вносит, а панель способов над подписью встаёт ровно по кнопке.
           Есть из чего выбирать — подпись сама переключатель; кнопка у всех игр

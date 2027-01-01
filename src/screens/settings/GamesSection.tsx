@@ -8,10 +8,15 @@ import FirstRunView from "./FirstRunView";
 import EmptyState from "../../components/EmptyState";
 import type { GameView, HubGame } from "../../types";
 
-export default function GamesSection() {
+interface Props {
+  /** Игра, чья строка развёрнута с самого начала. */
+  open: string | null;
+}
+
+export default function GamesSection({ open }: Props) {
   const [games, setGames] = useState<GameView[]>([]);
   const [hubGames, setHubGames] = useState<HubGame[]>([]);
-  const [expanded, setExpanded] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<string | null>(open);
   const [error, setError] = useState("");
   // Список уже прочитан: до этого пустой массив значит «ещё не знаем», а не
   // «игр нет», и пустое место не должно мелькнуть перед списком. Не прочитался —
@@ -52,6 +57,12 @@ export default function GamesSection() {
     })();
   }, [reload]);
 
+  // Список длинный, и нужная строка могла оказаться ниже края окна.
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (loaded && open !== null) list.current?.querySelector(".game-row.is-open")?.scrollIntoView({ block: "nearest" });
+  }, [loaded, open]);
+
   const commitOrder = useCallback(async () => {
     const from = dragFrom.current;
     const to = dragTo.current;
@@ -84,7 +95,7 @@ export default function GamesSection() {
   }
 
   return (
-    <div>
+    <div ref={list}>
       <h2 className="settings-section-title">{t.settings.tabs.games}</h2>
       {/* Подсказка про порядок нужна, только когда есть что упорядочивать;
           пустой список вместо неё показывает, что сделать. До ответа нет ни

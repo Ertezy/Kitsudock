@@ -122,6 +122,7 @@ export const ko: Dictionary = {
     relocate: "다시 찾기",
     pickManually: "직접 지정",
     screenshots: "스크린샷",
+    menu: { play: "플레이", folder: "게임 폴더 열기", settings: "게임 설정" },
     background: {
       source: { video: "사용자 영상", picture: "사용자 이미지", fill: "그라데이션" },
       videoMissing: (source: string) => `${source}, 영상 파일을 찾을 수 없음`,

@@ -1062,6 +1062,31 @@ pub async fn get_about(app: AppHandle) -> About {
     }
 }
 
+/// Папка игры: куда она установлена, а если это неизвестно — где лежит её файл.
+fn folder_of(game: Game) -> Option<std::path::PathBuf> {
+    game.install_path.or_else(|| game.exe_path.and_then(|p| p.parent().map(std::path::PathBuf::from)))
+}
+
+/// Открыть в проводнике папку игры.
+#[tauri::command]
+pub async fn open_game_folder(app: AppHandle, game_id: String) -> Result<(), AppError> {
+    use tauri_plugin_opener::OpenerExt;
+
+    let game = config::load(&app)
+        .games
+        .into_iter()
+        .find(|g| g.id == game_id)
+        .ok_or_else(|| AppError::new(code::GAME_NOT_FOUND))?;
+    let dir = folder_of(game).ok_or_else(|| AppError::new(code::OPEN_FOLDER_FAILED))?;
+    // Именно папка: файл по этому пути проводник бы запустил.
+    if !dir.is_dir() {
+        return Err(AppError::with(code::OPEN_FOLDER_FAILED, dir.display().to_string()));
+    }
+    app.opener()
+        .open_path(dir.to_string_lossy(), None::<&str>)
+        .map_err(|e| AppError::with(code::OPEN_FOLDER_FAILED, e.to_string()))
+}
+
 /// Открыть в проводнике папку снимков экрана игры (`screenshots::find`).
 #[tauri::command]
 pub async fn open_screenshots(app: AppHandle, game_id: String) -> Result<(), AppError> {
@@ -1072,7 +1097,7 @@ pub async fn open_screenshots(app: AppHandle, game_id: String) -> Result<(), App
         .into_iter()
         .find(|g| g.id == game_id)
         .ok_or_else(|| AppError::new(code::GAME_NOT_FOUND))?;
-    let root = game.install_path.or_else(|| game.exe_path.and_then(|p| p.parent().map(std::path::PathBuf::from)));
+    let root = folder_of(game);
     // Поиск идёт по диску, у жёсткого — секунды: рабочий поток ждать не должен.
     let found = blocking(move || Ok(root.and_then(|r| crate::screenshots::find(&r))))
         .await

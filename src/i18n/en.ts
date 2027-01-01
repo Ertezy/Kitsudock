@@ -134,6 +134,7 @@ export const en = {
     relocate: "Find again",
     pickManually: "Specify manually",
     screenshots: "Screenshots",
+    menu: { play: "Play", folder: "Open game folder", settings: "Game settings" },
     background: {
       source: { video: "custom video", picture: "custom image", fill: "gradient" },
       videoMissing: (source: string) => `${source}, video file not found`,

@@ -138,6 +138,7 @@ export const ru: Dictionary = {
     relocate: "Найти заново",
     pickManually: "Указать вручную",
     screenshots: "Скриншоты",
+    menu: { play: "Играть", folder: "Открыть папку игры", settings: "Настройки игры" },
     background: {
       source: { video: "своё видео", picture: "своя картинка", fill: "заливка" },
       videoMissing: (source: string) => `${source}, файл видео не найден`,

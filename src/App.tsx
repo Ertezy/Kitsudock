@@ -13,6 +13,7 @@ import SidePanel from "./components/SidePanel";
 import GameArt from "./components/GameArt";
 import PlayButton from "./components/PlayButton";
 import GameDock from "./components/GameDock";
+import GameMenu, { type MenuItem } from "./components/GameMenu";
 import SocialLinks from "./components/SocialLinks";
 import AllCodes from "./screens/AllCodes";
 import Calendar from "./screens/Calendar";
@@ -314,12 +315,58 @@ export default function App() {
     [selected, t, reloadGames],
   );
 
+  // Меню игры: правая кнопка на её иконке в доке.
+  const [menu, setMenu] = useState<{ id: string; centre: number; top: number } | null>(null);
+  const [menuFailure, setMenuFailure] = useState<{ gameId: string; text: string } | null>(null);
+  const openMenu = useCallback((id: string, centre: number, top: number) => {
+    setMenuFailure(null);
+    setMenu({ id, centre, top });
+  }, []);
+  const closeMenu = (back: boolean) => {
+    const index = games.findIndex((g) => g.id === menu?.id);
+    setMenu(null);
+    if (back) mainRef.current?.querySelectorAll<HTMLElement>(".dock-item")[index]?.focus({ preventScroll: true });
+  };
+  // «Играть» из меню сперва выбирает игру, а потом нажимает ту же кнопку: ошибка
+  // запуска и защита от второго нажатия живут в ней.
+  const [launchNext, setLaunchNext] = useState<string | null>(null);
+  useEffect(() => {
+    if (launchNext === null || selected?.id !== launchNext) return;
+    setLaunchNext(null);
+    mainRef.current?.querySelector<HTMLElement>(".play")?.click();
+  }, [launchNext, selected?.id]);
+  /** Чьи настройки открыть; null — настройки открыты шестерёнкой. */
+  const [settingsGame, setSettingsGame] = useState<string | null>(null);
+  const menuItems = (game: GameView): MenuItem[] => {
+    // Отказ виден у кнопки «Играть» этой игры, поэтому она и выбирается.
+    const folder = (open: (id: string) => Promise<void>) => () => {
+      pick(game.id);
+      open(game.id).catch((e: unknown) => setMenuFailure({ gameId: game.id, text: errorText(currentT(), e) }));
+    };
+    const play = () => {
+      pick(game.id);
+      setLaunchNext(game.id);
+    };
+    const settings = () => {
+      setSettingsGame(game.id);
+      setScreen("settings");
+    };
+    return [
+      { key: "play", label: t.main.menu.play, run: play },
+      { key: "folder", label: t.main.menu.folder, run: folder(api.openGameFolder) },
+      ...(game.contentId !== null ? [{ key: "shots", label: t.main.screenshots, run: folder(api.openScreenshots) }] : []),
+      { key: "settings", label: t.main.menu.settings, run: settings },
+    ];
+  };
+  const menuGame = menu && games.find((g) => g.id === menu.id);
+
   // Возврат из настроек обязан перечитать список игр: человек мог там всё
   // поменять (добавить, убрать, переименовать, отвязать от хаба, сменить фон).
   // Куда встанет фокус, когда главный экран вернётся; null — возвращаться не откуда.
   const returnFocus = useRef<string | null>(null);
   const closeSettings = useCallback(() => {
     returnFocus.current = ".panel-gear";
+    setSettingsGame(null);
     setScreen("main");
     void load();
   }, [load]);
@@ -400,7 +447,7 @@ export default function App() {
   }
 
   if (screen === "settings") {
-    return <Settings onClose={closeSettings} />;
+    return <Settings onClose={closeSettings} game={settingsGame} />;
   }
 
   if (screen === "codes") {
@@ -441,6 +488,7 @@ export default function App() {
             choices={wayChoices(t, selected)}
             onChooseWay={chooseWay}
             screenshots={selected.contentId !== null}
+            menuFailure={menuFailure?.gameId === selected.id ? menuFailure.text : null}
             onLaunch={launch}
             onFixed={load}
             externalFailure={trayFailure?.gameId === selected.id ? { id: trayFailure.id, text: trayFailure.text } : null}
@@ -451,7 +499,17 @@ export default function App() {
             не различает и оставляет на экране лишнюю копию. */}
         {selected && <SocialLinks key={`socials:${selected.id}`} socials={selectedHub?.socials} />}
         {error && <div className="banner">{t.main.loadFailed(error)}</div>}
-        <GameDock games={games} hub={hub} selectedId={selected?.id ?? null} onSelect={select} />
+        <GameDock games={games} hub={hub} selectedId={selected?.id ?? null} onSelect={select} onMenu={openMenu} />
+        {menu && menuGame && (
+          <GameMenu
+            key={menu.id}
+            title={menuGame.title}
+            centre={menu.centre}
+            top={menu.top}
+            items={menuItems(menuGame)}
+            onClose={closeMenu}
+          />
+        )}
       </main>
     </div>
   );
