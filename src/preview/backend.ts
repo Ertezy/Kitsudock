@@ -175,6 +175,7 @@ const APP_COMMANDS = [
   "clear_image_cache",
   "get_about",
   "open_log_folder",
+  "open_screenshots",
   "report_ui_error",
   "install_update",
 ] as const;
@@ -541,6 +542,11 @@ export function createHandlers(scenario: Scenario, settings: StandSettings = {})
       logPath: "C:\\Users\\you\\AppData\\Roaming\\Kitsudock\\logs",
     }),
     open_log_folder: () => null,
+    // У одной игры снимков ещё нет — чтобы было видно и отказ.
+    open_screenshots: ({ gameId }) => {
+      if (gameId === "wuthering") throw { code: "screenshotsMissing" };
+      return null;
+    },
     report_ui_error: () => null,
     // Как в Rust, отказ — кодом с подробностью. Удачи на стенде нет: настоящая
     // удачная установка закрыла бы приложение.

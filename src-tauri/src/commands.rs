@@ -981,6 +981,27 @@ pub async fn get_about(app: AppHandle) -> About {
     }
 }
 
+/// Открыть в проводнике папку снимков экрана игры (`screenshots::find`).
+#[tauri::command]
+pub async fn open_screenshots(app: AppHandle, game_id: String) -> Result<(), AppError> {
+    use tauri_plugin_opener::OpenerExt;
+
+    let game = config::load(&app)
+        .games
+        .into_iter()
+        .find(|g| g.id == game_id)
+        .ok_or_else(|| AppError::new(code::GAME_NOT_FOUND))?;
+    let root = game.install_path.or_else(|| game.exe_path.and_then(|p| p.parent().map(std::path::PathBuf::from)));
+    // Поиск идёт по диску, у жёсткого — секунды: рабочий поток ждать не должен.
+    let found = blocking(move || Ok(root.and_then(|r| crate::screenshots::find(&r))))
+        .await
+        .map_err(|e: String| AppError::with(code::INTERNAL, e))?;
+    let dir = found.ok_or_else(|| AppError::new(code::SCREENSHOTS_MISSING))?;
+    app.opener()
+        .open_path(dir.to_string_lossy(), None::<&str>)
+        .map_err(|e| AppError::with(code::OPEN_FOLDER_FAILED, e.to_string()))
+}
+
 /// Открыть папку журнала в проводнике.
 #[tauri::command]
 pub async fn open_log_folder(app: AppHandle) -> Result<(), AppError> {

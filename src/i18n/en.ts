@@ -129,6 +129,7 @@ export const en = {
     loadFailed: (detail: string) => `The game list didn't load. ${detail}`,
     relocate: "Find again",
     pickManually: "Specify manually",
+    screenshots: "Screenshots",
     background: {
       source: { video: "custom video", picture: "custom image", fill: "gradient" },
       videoMissing: (source: string) => `${source}, video file not found`,
@@ -186,6 +187,7 @@ export const en = {
     cacheReadFailed: (d?: string) => (d ? `Couldn't read the cache: ${d}` : "Couldn't read the cache"),
     logFolderMissing: (d?: string) => (d ? `Couldn't find the log folder: ${d}` : "Couldn't find the log folder"),
     openFolderFailed: (d?: string) => (d ? `Couldn't open the folder: ${d}` : "Couldn't open the folder"),
+    screenshotsMissing: (_d?: string) => "No screenshots folder yet. Take a screenshot in the game first.",
     configSaveFailed: (d?: string) => (d ? `Couldn't save the settings: ${d}` : "Couldn't save the settings"),
     settingsFileBad: (_d?: string) => "This file isn't Kitsudock settings, or it's damaged. Your settings haven't changed.",
     settingsFileNewer: (_d?: string) => "This file was saved by a newer version of Kitsudock. Update the app and try again.",

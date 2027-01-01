@@ -116,6 +116,7 @@ export const ja: Dictionary = {
     loadFailed: (detail: string) => `ゲーム一覧を読み込めませんでした。${detail}`,
     relocate: "もう一度探す",
     pickManually: "手動で指定",
+    screenshots: "スクリーンショット",
     background: {
       source: { video: "カスタム動画", picture: "カスタム画像", fill: "グラデーション" },
       videoMissing: (source: string) => `${source}、動画ファイルが見つかりません`,
@@ -168,6 +169,7 @@ export const ja: Dictionary = {
     cacheReadFailed: (d?: string) => (d ? `キャッシュを読み込めませんでした：${d}` : "キャッシュを読み込めませんでした"),
     logFolderMissing: (d?: string) => (d ? `ログフォルダーが見つかりません：${d}` : "ログフォルダーが見つかりません"),
     openFolderFailed: (d?: string) => (d ? `フォルダーを開けませんでした：${d}` : "フォルダーを開けませんでした"),
+    screenshotsMissing: (_d?: string) => "スクリーンショットのフォルダーがまだありません。先にゲーム内で撮影してください。",
     configSaveFailed: (d?: string) => (d ? `設定を保存できませんでした：${d}` : "設定を保存できませんでした"),
     settingsFileBad: (_d?: string) => "Kitsudock の設定ファイルではないか、ファイルが壊れています。現在の設定は変わっていません。",
     settingsFileNewer: (_d?: string) => "このファイルは新しいバージョンの Kitsudock で保存されています。アプリを更新してからお試しください。",

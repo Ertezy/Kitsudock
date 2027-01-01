@@ -427,6 +427,7 @@ export default function App() {
             note={launchNote(t, selected)}
             choices={wayChoices(t, selected)}
             onChooseWay={chooseWay}
+            screenshots={selected.contentId !== null}
             onLaunch={launch}
             onFixed={load}
             externalFailure={trayFailure?.gameId === selected.id ? { id: trayFailure.id, text: trayFailure.text } : null}

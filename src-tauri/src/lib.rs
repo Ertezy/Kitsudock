@@ -16,6 +16,7 @@ mod library;
 mod localcopy;
 mod migrate;
 mod pe;
+mod screenshots;
 mod stores;
 mod storeart;
 mod transfer;
@@ -288,6 +289,7 @@ pub fn run() {
             commands::clear_image_cache,
             commands::get_about,
             commands::open_log_folder,
+            commands::open_screenshots,
             commands::report_ui_error,
             commands::install_update
         ])

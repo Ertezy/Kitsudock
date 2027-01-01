@@ -133,6 +133,7 @@ export const ru: Dictionary = {
     loadFailed: (detail: string) => `Список игр не загрузился. ${detail}`,
     relocate: "Найти заново",
     pickManually: "Указать вручную",
+    screenshots: "Скриншоты",
     background: {
       source: { video: "своё видео", picture: "своя картинка", fill: "заливка" },
       videoMissing: (source: string) => `${source}, файл видео не найден`,
@@ -194,6 +195,7 @@ export const ru: Dictionary = {
     cacheReadFailed: (d?: string) => (d ? `Не удалось прочитать кеш: ${d}` : "Не удалось прочитать кеш"),
     logFolderMissing: (d?: string) => (d ? `Папка журнала не найдена: ${d}` : "Папка журнала не найдена"),
     openFolderFailed: (d?: string) => (d ? `Не удалось открыть папку: ${d}` : "Не удалось открыть папку"),
+    screenshotsMissing: (_d?: string) => "Папки со скриншотами пока нет. Сначала сделайте снимок в самой игре.",
     // Раньше человек видел один голый текст ошибки сохранения, без слов о том,
     // что именно не сохранилось. Теперь — как в английском: что случилось, затем
     // подробность.

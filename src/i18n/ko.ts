@@ -117,6 +117,7 @@ export const ko: Dictionary = {
     loadFailed: (detail: string) => `게임 목록을 불러오지 못했습니다. ${detail}`,
     relocate: "다시 찾기",
     pickManually: "직접 지정",
+    screenshots: "스크린샷",
     background: {
       source: { video: "사용자 영상", picture: "사용자 이미지", fill: "그라데이션" },
       videoMissing: (source: string) => `${source}, 영상 파일을 찾을 수 없음`,
@@ -169,6 +170,7 @@ export const ko: Dictionary = {
     cacheReadFailed: (d?: string) => (d ? `캐시를 읽지 못했습니다: ${d}` : "캐시를 읽지 못했습니다"),
     logFolderMissing: (d?: string) => (d ? `로그 폴더를 찾지 못했습니다: ${d}` : "로그 폴더를 찾지 못했습니다"),
     openFolderFailed: (d?: string) => (d ? `폴더를 열지 못했습니다: ${d}` : "폴더를 열지 못했습니다"),
+    screenshotsMissing: (_d?: string) => "스크린샷 폴더가 아직 없습니다. 먼저 게임에서 스크린샷을 찍어 주세요.",
     configSaveFailed: (d?: string) => (d ? `설정을 저장하지 못했습니다: ${d}` : "설정을 저장하지 못했습니다"),
     settingsFileBad: (_d?: string) => "Kitsudock 설정 파일이 아니거나 파일이 손상되었습니다. 현재 설정은 바뀌지 않았습니다.",
     settingsFileNewer: (_d?: string) => "더 새로운 버전의 Kitsudock에서 저장한 파일입니다. 앱을 업데이트한 뒤 다시 시도하세요.",

@@ -22,6 +22,7 @@ pub mod code {
     pub const CACHE_READ_FAILED: &str = "cacheReadFailed";
     pub const LOG_FOLDER_MISSING: &str = "logFolderMissing";
     pub const OPEN_FOLDER_FAILED: &str = "openFolderFailed";
+    pub const SCREENSHOTS_MISSING: &str = "screenshotsMissing";
     pub const CONFIG_SAVE_FAILED: &str = "configSaveFailed";
     // Загрузка настроек из файла (`transfer`).
     pub const SETTINGS_FILE_BAD: &str = "settingsFileBad";

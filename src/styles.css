@@ -841,6 +841,7 @@ body::after {
    выбрать с клавиатуры. Ошибка запуска и выходы из неё не ждут никогда: это
    ответ на действие человека. */
 .play-area.is-waiting .play-note,
+.play-area.is-waiting .play-shots,
 .play-area.is-waiting .play {
   visibility: hidden;
   animation: none;
@@ -1097,6 +1098,7 @@ body::after {
    расширило бы кнопку. Кнопка — внизу колонки, на одном месте у всех игр:
    переключатель способа запуска — сама подпись, под кнопкой ничего нет. */
 .play-core {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -1133,6 +1135,29 @@ body::after {
    куда выедет панель, и переворачивается, пока панель открыта. Нажимаемой
    подпись выдают стрелка, подсветка под курсором и вдавливание. Строка от
    этого не становится второй кнопкой: ни цвета действия, ни своей рамки. */
+/* Снимки экрана: круглая кнопка слева от «Играть», на той же плашке, что подпись. */
+.play-shots {
+  position: absolute;
+  right: calc(100% + 12px);
+  bottom: 7px;
+  isolation: isolate;
+  width: 42px;
+  height: 42px;
+  padding: 10px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--plate);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--glass-edge);
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform var(--move-fast) var(--ease-spring);
+  animation: play-rise var(--move-slow) var(--ease-out) var(--move) backwards;
+}
+.play-shots svg { display: block; width: 22px; height: 22px; }
+.play-shots:hover { transform: scale(1.06); }
+.play-shots:active { transform: scale(0.94); }
+
 .ways {
   position: relative;
   display: flex;

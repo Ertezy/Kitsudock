@@ -152,6 +152,7 @@ export const api = {
    *  приложение закрывается, установщик запускает новую версию. */
   installUpdate: () => invoke<void>("install_update"),
   openLogFolder: () => invoke<void>("open_log_folder"),
+  openScreenshots: (gameId: string) => invoke<void>("open_screenshots", { gameId }),
   /** Записать в журнал приложения, из-за чего упал интерфейс (Rust режет и чистит текст). */
   reportUiError: (message: string) => invoke<void>("report_ui_error", { message }),
 

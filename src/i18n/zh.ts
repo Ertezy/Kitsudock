@@ -116,6 +116,7 @@ export const zh: Dictionary = {
     loadFailed: (detail: string) => `游戏列表未能加载。${detail}`,
     relocate: "重新查找",
     pickManually: "手动指定",
+    screenshots: "截图",
     background: {
       source: { video: "自定义视频", picture: "自定义图片", fill: "渐变" },
       videoMissing: (source: string) => `${source}，找不到视频文件`,
@@ -167,6 +168,7 @@ export const zh: Dictionary = {
     cacheReadFailed: (d?: string) => (d ? `无法读取缓存：${d}` : "无法读取缓存"),
     logFolderMissing: (d?: string) => (d ? `找不到日志文件夹：${d}` : "找不到日志文件夹"),
     openFolderFailed: (d?: string) => (d ? `无法打开文件夹：${d}` : "无法打开文件夹"),
+    screenshotsMissing: (_d?: string) => "还没有截图文件夹。请先在游戏中截图。",
     configSaveFailed: (d?: string) => (d ? `无法保存设置：${d}` : "无法保存设置"),
     settingsFileBad: (_d?: string) => "这不是 Kitsudock 的设置文件，或文件已损坏。您的设置没有改变。",
     settingsFileNewer: (_d?: string) => "此文件由更新版本的 Kitsudock 保存。请更新应用后重试。",

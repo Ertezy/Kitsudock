@@ -31,9 +31,11 @@ interface Props {
   choices: WayChoice[];
   /** Запомнить выбранный способ. Ответ — текст ошибки или `null`. */
   onChooseWay: (way: LaunchWay) => Promise<string | null>;
+  /** Есть ли у игры своя папка снимков: про остальные игры это неизвестно. */
+  screenshots: boolean;
 }
 
-export default function PlayButton({ gameId, note, onLaunch, onFixed, disabled, externalFailure, artShown, choices, onChooseWay }: Props) {
+export default function PlayButton({ gameId, note, onLaunch, onFixed, disabled, externalFailure, artShown, choices, onChooseWay, screenshots }: Props) {
   const [busy, setBusy] = useState(false);
   const [fixing, setFixing] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -107,6 +109,16 @@ export default function PlayButton({ gameId, note, onLaunch, onFixed, disabled, 
     setWayFailure(await onChooseWay(way));
   };
 
+  const [shotsFailure, setShotsFailure] = useState<string | null>(null);
+  const openScreenshots = async () => {
+    setShotsFailure(null);
+    try {
+      await api.openScreenshots(gameId);
+    } catch (e) {
+      setShotsFailure(errorText(t, e));
+    }
+  };
+
   const pickManually = () =>
     runFix(async () => {
       const exe = await api.pickExe();
@@ -133,11 +145,26 @@ export default function PlayButton({ gameId, note, onLaunch, onFixed, disabled, 
       )}
       {/* Выбор способа не сохранился — без выходов «найти заново»: файл тут ни при чём. */}
       {wayFailure && <div className="play-error">{wayFailure}</div>}
+      {shotsFailure && <div className="play-error">{shotsFailure}</div>}
       {/* Подпись и кнопка — колонка шириной с кнопку: подпись своей ширины в
           неё не вносит, а панель способов над подписью встаёт ровно по кнопке.
           Есть из чего выбирать — подпись сама переключатель; кнопка у всех игр
           стоит на одном месте. */}
       <div className="play-core">
+        {screenshots && (
+          <button
+            type="button"
+            className="play-shots"
+            aria-label={t.main.screenshots}
+            title={t.main.screenshots}
+            onClick={() => void openScreenshots()}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 7.5h3.2L9 5h6l1.8 2.5H20a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 17.5V9A1.5 1.5 0 0 1 4 7.5z" />
+              <circle cx="12" cy="13" r="3.4" />
+            </svg>
+          </button>
+        )}
         <div className="play-note-row">
           {choices.length > 1 ? (
             <LaunchWays choices={choices} note={note} onChoose={(way) => void chooseWay(way)} onShift={setWaysShift} />
